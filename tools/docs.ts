@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Writes docs/commands.md from the commands themselves:  node tools/docs.ts
-import { writeFileSync } from 'node:fs'
+// The same for a page elsewhere, in every language:       node tools/docs.ts --json
+import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { commandHelp } from '../src/cli/help.ts'
+import about from '../packages/cli/package.json' with { type: 'json' }
+import { commandHelp, moreOf, summaryOf, takesOf, usageOf } from '../src/cli/help.ts'
 import { REASONS } from '../src/cli/refusal.ts'
 import { shown } from '../src/cli/text.ts'
 import { COMMANDS } from '../src/commands/index.ts'
-import { wordsOf } from '../src/words/index.ts'
+import { LANGUAGES, wordsOf } from '../src/words/index.ts'
 
 export const DOCS = fileURLToPath(new URL('../docs/commands.md', import.meta.url))
 
@@ -42,4 +44,32 @@ ${Object.entries(REASONS).map(([reason, { retryable }]) => `| \`${reason}\` | ${
 ${COMMANDS.map((one) => `## cliux ${one.name}\n\n\`\`\`\n${shown(commandHelp(one, words), false)}\n\`\`\`\n`).join('\n')}`
 }
 
-if (import.meta.main) writeFileSync(DOCS, commandsPage())
+/** The files docs/github.md shows, by the name each has in a repository. */
+function workflows(): Record<string, string> {
+  const page = readFileSync(new URL('../docs/github.md', import.meta.url), 'utf8')
+  const files = [...page.matchAll(/`\.github\/workflows\/([\w.-]+)`[^`]*```yaml\n([\s\S]*?)```/g)].map(([, name, text]) => [name, text])
+  if (files.length !== page.split('```yaml').length - 1) throw new Error('docs/github.md shows a file it does not name')
+  return Object.fromEntries(files)
+}
+
+/** Every command with its words in every language it speaks. */
+export const reference = () => ({
+  version: about.version,
+  node: about.engines.node.replace(/^\D+/, ''),
+  workflows: workflows(),
+  asks: Object.fromEntries(LANGUAGES.map((language) => [language, wordsOf(language).help.approval])),
+  commands: COMMANDS.map((one) => ({
+    name: one.name,
+    usage: usageOf(one),
+    approval: one.approval,
+    needs: one.needs,
+    examples: one.examples,
+    words: Object.fromEntries(LANGUAGES.map((language) => [language, { summary: summaryOf(one, wordsOf(language)), about: moreOf(one, wordsOf(language)), takes: takesOf(one, wordsOf(language)) }])),
+  })),
+  reasons: Object.keys(REASONS),
+})
+
+if (import.meta.main) {
+  if (process.argv.includes('--json')) process.stdout.write(`${JSON.stringify(reference(), null, 1)}\n`)
+  else writeFileSync(DOCS, commandsPage())
+}

@@ -50,11 +50,21 @@ export const usageOf = (command: AnyCommand): string => {
   return ['cliux', command.name, ...flags.filter((flag) => flag.place).map(placeAs), ...flags.filter((flag) => !flag.place).map((flag) => (flag.required ? typedAs(flag) : `[${typedAs(flag)}]`))].join(' ')
 }
 
+const fallbackOf = (flag: Flag, words: Words) => (flag.fallback === undefined || flag.kind === 'switch' || String(flag.fallback) === '' ? '' : `(${words.help.unless} ${String(flag.fallback)})`)
+/** What it takes, as it is typed, and what each means. */
+export const takesOf = (command: AnyCommand, words: Words): Array<[typed: string, meaning: string]> =>
+  flagsOf(command)
+    .sort((a, b) => Number(!!b.place) - Number(!!a.place))
+    .map((flag) => [flag.place ? placeAs(flag) : typedAs(flag), [meaningOf(command, flag, words), fallbackOf(flag, words)].filter(Boolean).join(' ')])
+
 export function commandHelp(command: AnyCommand, words: Words): string {
   const flags = flagsOf(command)
   const places = flags.filter((flag) => flag.place)
   const named = flags.filter((flag) => !flag.place)
-  const meaning = (flag: Flag) => meaningOf(command, flag, words) + (flag.fallback === undefined || flag.kind === 'switch' || String(flag.fallback) === '' ? '' : ` ${faint(`(${words.help.unless} ${String(flag.fallback)})`)}`)
+  const meaning = (flag: Flag) => {
+    const fallback = fallbackOf(flag, words)
+    return meaningOf(command, flag, words) + (fallback && ` ${faint(fallback)}`)
+  }
   const more = moreOf(command, words)
   return [
     summaryOf(command, words),

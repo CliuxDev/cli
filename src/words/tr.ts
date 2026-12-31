@@ -40,7 +40,7 @@ const ABOUT = {
   code/public/<ad>.js       birkaçının ortak kullandığı kod: burada export,
                             orada import { price } from 'public/<ad>'
 
-code/public/ içindeki yeni bir dosya yeni bir modüldür. Sayfa ise düzenleyicide açılır, dosyası ondan sonra gelir.`,
+code/public/ içindeki yeni bir dosya yeni bir modüldür. Sayfa ise editörde açılır, dosyası ondan sonra gelir.`,
   contentPush: `Yeni olan yeni bir dosyadır ve kimliği yoktur. Bir yazı content/posts/<adres>.md dosyasıdır:
 
   ---
@@ -91,7 +91,7 @@ export const tr: Words = {
       summary: 'Web sitesi yayında mı, neler henüz yayında değil, gösterir',
       input: { site: SITE, website: WEBSITE, sites: SITES, allSites: 'Bu bilgisayarın erişebildiği bütün web siteleri, her biri bir satırda' },
     },
-    open: { summary: 'Web sitesini, yönetim panelini ya da düzenleyicisini tarayıcıda açar', input: { what: 'Açılacak yer: console (yönetim paneli), editor (düzenleyici) ya da site', site: SITE, website: WEBSITE } },
+    open: { summary: 'Web sitesini, panelini ya da editörünü tarayıcıda açar', input: { what: 'Açılacak yer: console (panel), editor (editör) ya da site', site: SITE, website: WEBSITE } },
     preview: {
       summary: 'Kaydedilmiş hâli, elinde bağlantı olan herkese gösteren bir bağlantı oluşturur',
       input: { page: 'Açılacağı sayfa; adresi ya da adı. Belirtilmezse ana sayfa', days: 'Kaç gün çalışacağı', dryRun: DRY, yes: YES, site: SITE, website: WEBSITE },
@@ -555,7 +555,7 @@ export const tr: Words = {
     takeOffQuestion: (name, site) => `${name} denemesi, orada sakladığı verilerle birlikte "${site}" sitesinden kaldırılsın mı?`,
     tried: (slug, version, site) => `${slug} ${version} artık "${site}" sitesinde.`,
     takenOff: (slug, site) => `${slug} artık "${site}" sitesinde denenmiyor.`,
-    whoSees: 'Onu yalnız siteye giriş yapanlar, düzenleyicide ve yönetim panelinde görür. Ziyaretçiler görmez.',
+    whoSees: 'Onu yalnız siteye giriş yapanlar, editörde ve panelde görür. Ziyaretçiler görmez.',
   },
 
   code: {
@@ -668,7 +668,7 @@ export const tr: Words = {
 
 ${day} günü Cliux'ta kayıtlı olan her şey; yayınlanmış olsun olmasın.
 
-- \`pages/\`: her sayfanın nasıl yapıldığı, düzenleyicinin tuttuğu biçimde
+- \`pages/\`: her sayfanın nasıl yapıldığı, editörün tuttuğu biçimde
 - \`code/\`: web sitesinin kodu
 - \`content/\`: yazılar, öğeler, ürünler, çeviriler ve ötekiler
 - \`archive.json\`: burada ne olduğu, programlar için
