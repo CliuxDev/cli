@@ -31,5 +31,9 @@ export const settled = {
 export const onlineChange = z.object({ at: z.string(), by: z.string().nullable(), from: z.string().nullable() })
 /** Why a file that is here cannot be sent over the one on Cliux. */
 export const why = z.enum(['changed', 'older', 'no_history', 'gone', 'no_page'])
+/** Why an entry that is here cannot be sent over the one on Cliux. */
+export const contentWhy = z.enum(['changed', 'older', 'no_history', 'gone'])
+/** What keeps a file of `content/` from being read: a rule by its name, and what it is about. */
+export const contentProblem = z.object({ file: z.string(), line: z.number().nullable(), rule: z.string(), facts: z.record(z.string(), z.union([z.string(), z.number()])) })
 /** One thing `code check` says about a file. */
 export const found = z.object({ rule: z.string(), file: z.string(), line: z.number(), column: z.number(), facts: z.record(z.string(), z.union([z.string(), z.number()])) })

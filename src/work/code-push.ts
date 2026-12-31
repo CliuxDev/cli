@@ -8,9 +8,10 @@ import { ask } from '../api/client.ts'
 import type { CodeSent, WebsiteCode } from '../api/types.ts'
 import { agree } from '../cli/ask.ts'
 import { compareLines, counted } from '../cli/diff.ts'
-import { Refusal, type Reason } from '../cli/refusal.ts'
+import { Refusal } from '../cli/refusal.ts'
 import { bold, columns, faint } from '../cli/text.ts'
 import { when } from '../cli/when.ts'
+import { inTheWay } from '../code/blocked.ts'
 import { checkCode } from '../code/check.ts'
 import { compare, isReplaceable, wordFor, type Local, type One } from '../code/compare.ts'
 import { keepSeen, mapIn, plain, seenOf, written, type Mapped } from '../code/copy.ts'
@@ -173,17 +174,7 @@ function allow({ given, git, many }: Run, plans: readonly Plan[]): void {
     }
     return
   }
-  const data = answer('stopped', plans, { replace })
-  const no = (reason: Reason, facts: Refusal['facts'], next: string | null) => new Refusal(reason, facts, { ...(next ? { next } : {}), data })
-  const whys = new Set(all.map(({ one }) => one.why ?? 'changed'))
-  if (whys.has('no_page')) throw no('not_found', { what: 'page_file' }, 'cliux code pull')
-  // `code diff` and `code pull` know the website of the folder, and no other.
-  if (whys.has('gone')) throw no('changed_online', { count: all.length }, many ? null : 'cliux code pull')
-  if (whys.has('changed')) throw no('changed_online', { count: all.length }, many ? null : 'cliux code diff')
-  const commit = all.map(({ one }) => one.online?.sent?.commit).find(Boolean)?.slice(0, 7) ?? ''
-  if (whys.has('older')) throw no('older_commit', { commit }, 'git pull')
-  const how = !git ? 'no_git' : !commit ? 'uncommitted' : git.shallow ? 'shallow' : 'unknown'
-  throw no('history_needed', { commit, how }, how === 'shallow' ? 'git fetch --unshallow' : how === 'unknown' ? 'git fetch' : many ? null : 'cliux code diff')
+  throw inTheWay(all.map(({ one }) => ({ why: one.why, commit: one.online?.sent?.commit ?? null })), { git, group: 'code', here: !many, data: answer('stopped', plans, { replace }) })
 }
 
 /** The files that go are held against what the website will have, not against what lies here. */

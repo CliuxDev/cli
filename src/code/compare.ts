@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createHash } from 'node:crypto'
 import type { OnlineFile, WebsiteCode } from '../api/types.ts'
-import { FROM_LENGTH, mapOf, pathsOf, plain, revOf, type Mapped, type Seen } from './copy.ts'
+import { mapOf, pathsOf, plain, revOf, type Mapped, type Seen } from './copy.ts'
 import type { CodeKind, CodeText } from './files.ts'
 import type { Git } from './git.ts'
+import { FROM_LENGTH, groundOf, type Unsure } from './ground.ts'
 
 /**
  * Where one file stands, between this folder and Cliux:
@@ -17,8 +18,7 @@ import type { Git } from './git.ts'
  *   no_page      a page's file, and no page is known by it
  */
 export type State = 'same' | 'here' | 'new' | 'online' | 'only_online' | 'both' | 'gone' | 'no_page'
-/** Why it is not certain that what is here holds what is on Cliux. */
-export type Why = 'changed' | 'older' | 'no_history' | 'gone' | 'no_page'
+export type Why = Unsure | 'gone' | 'no_page'
 
 export interface One {
   path: string
@@ -49,17 +49,7 @@ export interface Known {
   git: Git | null
 }
 
-/**
- * Every file of the website and of the folder, one against the other.
- *
- * To send a file over what is on Cliux, it has to be certain that whoever wrote
- * it had that before them. Any of three things proves it:
- *   1. this computer saw it, and what is checked out is no older than that day;
- *   2. it was sent from a commit, and that commit is part of what is checked out;
- *      or it was sent before it was in one, and was committed after that;
- *   3. it was written in the panel, and `cliux.json` says the file was made from
- *      it, in a commit that came after the last one that was sent.
- */
+/** Every file of the website and of the folder, one against the other (`groundOf` says when one may go over the other). */
 export async function compare(code: WebsiteCode, local: readonly Local[], known: Known): Promise<One[]> {
   const { map, seen, git } = known
   const paths = pathsOf(code.files, map)
@@ -97,32 +87,29 @@ export async function compare(code: WebsiteCode, local: readonly Local[], known:
     const as = (state: State, why: Why | null = null) => ({ state, why })
     if (text === null && !online.code) return as('same')
     if (rev !== null && (rev === online.rev || (!text && !online.code))) return as('same')
-    const why = await groundOf(online, lies, from)
+    const why = await whyNot(online, lies, from)
     if (text === null) return as('only_online', why)
     if (!why) return as('here')
     const made = [seen?.[online.id]?.rev, online.sent?.rev]
     return made.includes(rev!) || from === rev!.slice(0, FROM_LENGTH) ? as('online') : as('both', why)
   }
 
-  async function groundOf(online: OnlineFile, lies: string, from: string | null): Promise<Why | null> {
-    const { rev, sent } = online
-    if (rev === null || (!online.code && !sent)) return null
-    const last = seen?.[online.id]
-    if (last && last.rev === rev) return last.commit && (await git?.isBefore(last.commit)) ? 'older' : null
-    if (sent?.rev === rev) {
-      if (!sent.commit) return (await git?.heldSince(sent.at, lies, rev)) ? null : 'no_history'
-      const holds = git ? await git.holds(sent.commit) : 'unknown'
-      return holds === 'yes' ? null : holds === 'no' ? 'older' : 'no_history'
-    }
-    return from === rev.slice(0, FROM_LENGTH) && (!sent || (await isNews(online.id, from, sent.commit))) ? null : 'changed'
+  async function whyNot({ id, code: there, rev, sent }: OnlineFile, lies: string, from: string | null): Promise<Why | null> {
+    if (rev === null || (!there && !sent)) return null
+    return groundOf({
+      rev,
+      sent: sent && { commit: sent.commit, now: sent.rev === rev },
+      last: seen?.[id],
+      from,
+      git,
+      heldSince: async () => (await git?.heldSince(sent!.at, lies, rev)) ?? false,
+      fromAt: async (commit) => {
+        const then = await mapAt(commit)
+        return then ? (then.get(id) ?? null) : undefined
+      },
+    })
   }
 
-  /** Whether the file was made from this text after that commit, and not before it: a text can come back. */
-  async function isNews(id: string, from: string, commit: string | null): Promise<boolean> {
-    if (!commit || (await git?.holds(commit)) !== 'yes') return false
-    const then = await mapAt(commit)
-    return then !== null && then.get(id) !== from
-  }
   async function mapAt(commit: string): Promise<Map<string, string | null> | null> {
     const [text] = await git!.texts(commit, ['cliux.json'])
     try {
@@ -134,7 +121,7 @@ export async function compare(code: WebsiteCode, local: readonly Local[], known:
 }
 
 /** What stands in the way, in one word: whoever wants to write over it names what they saw. */
-export const wordFor = (blocked: ReadonlyArray<{ website: string; one: One }>): string =>
+export const wordFor = (blocked: ReadonlyArray<{ website: string; one: { id: string | null; path: string; online: { stamp: string } | null } }>): string =>
   createHash('sha256')
     .update(JSON.stringify(blocked.map(({ website, one }) => [website, one.id ?? one.path, one.online?.stamp ?? null]).sort()))
     .digest('hex')

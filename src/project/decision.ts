@@ -31,14 +31,14 @@ export function toApprove(context: Context, { id, approveAt, until }: Asked, { w
   return { id, approveAt, until }
 }
 
-/** True once the person let it happen and it did. Null while they have not decided, or it is still at work. */
-export async function isDone(context: Context, session: Session, approvalId: string, command: string): Promise<true | null> {
+/** What came of it, once the person let it happen and it did. Null while they have not decided, or it is still at work. */
+export async function isDone(context: Context, session: Session, approvalId: string, command: string): Promise<Approval | null> {
   const now = await ask<Approval>(context, session, 'GET /approvals/[approvalId]', { command, params: { approvalId } })
   const why = now.why?.message ?? ''
   if (now.state === 'declined') throw new Refusal('declined')
   if (now.state === 'expired' || now.state === 'cancelled') throw new Refusal('not_approved', { why })
   if (now.state === 'failed') throw new Refusal('publish_failed', { why })
-  return now.state === 'done' ? true : null
+  return now.state === 'done' ? now : null
 }
 
 /** Looks again and again until there is an answer, for as many minutes as it was given. `status` is the command that tells the rest later. */

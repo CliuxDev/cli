@@ -6,6 +6,9 @@ import { codePull } from './code-pull.ts'
 import { codePush } from './code-push.ts'
 import { commandsList } from './commands.ts'
 import { completion } from './completion.ts'
+import { contentDiff } from './content-diff.ts'
+import { contentPull } from './content-pull.ts'
+import { contentPush } from './content-push.ts'
 import { doctor } from './doctor.ts'
 import { link } from './link.ts'
 import { login } from './login.ts'
@@ -65,6 +68,9 @@ export const COMMANDS = [
   codeDiff,
   codePush,
   codeCheck,
+  contentPull,
+  contentDiff,
+  contentPush,
   webhooksSend,
   webhooksVerify,
   doctor,

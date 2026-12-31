@@ -1,0 +1,14 @@
+{
+  "most": {
+    "posts": 10,
+    "items": 100,
+    "products": 100,
+    "translations": 40,
+    "redirects": 1,
+    "menu": 1,
+    "search": 100
+  },
+  "bytes": 4194304,
+  "approved": 100,
+  "noted": 1000
+}

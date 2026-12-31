@@ -36,7 +36,6 @@ export interface Mapped {
   from: string | null
 }
 const MAPPED = /^(site|(?:page|module):[\w-]{1,64})(?:@([0-9a-f]{16}))?$/
-export const FROM_LENGTH = 16
 
 /** Whether a path is one the copy may use. `cliux.json` comes with a repository, and must not name a file outside its folder. */
 function isOurs(path: string): boolean {
@@ -91,28 +90,30 @@ export function pathsOf(files: readonly OnlineFile[], map: ReadonlyMap<string, M
   return paths
 }
 
-/** What this computer saw last of each file of a website, and which commit was checked out then. */
-export type Seen = Record<string, { rev: string | null; commit: string | null }>
+/** What this computer saw last of each file of a website, and which commit was checked out then. `asked` is what it will be once a person has said yes. */
+export type Seen = Record<string, { rev: string | null; commit: string | null; asked?: string }>
 interface SeenFile {
   version: 1
   websites: Record<string, Seen>
 }
 const OWN = '.cliux'
+/** The code and the content are brought and sent by themselves, so each has a file. */
+type SeenName = 'seen.json' | 'content.json'
 
-function seenFile(folder: string): SeenFile {
+function seenFile(folder: string, name: SeenName): SeenFile {
   try {
-    const read = JSON.parse(readFileSync(join(folder, OWN, 'seen.json'), 'utf8')) as SeenFile
+    const read = JSON.parse(readFileSync(join(folder, OWN, name), 'utf8')) as SeenFile
     if (read.version === 1 && read.websites) return read
   } catch {
     // Without it the server's own record is asked. Nothing is taken for seen that was not.
   }
   return { version: 1, websites: {} }
 }
-export const seenOf = (folder: string, website: string): Seen => seenFile(folder).websites[website] ?? {}
-export function keepSeen(folder: string, website: string, seen: Seen): void {
-  const all = seenFile(folder)
+export const seenOf = (folder: string, website: string, name: SeenName = 'seen.json'): Seen => seenFile(folder, name).websites[website] ?? {}
+export function keepSeen(folder: string, website: string, seen: Seen, name: SeenName = 'seen.json'): void {
+  const all = seenFile(folder, name)
   all.websites[website] = seen
-  own(folder, 'seen.json', `${JSON.stringify(all)}\n`)
+  own(folder, name, `${JSON.stringify(all)}\n`)
 }
 
 /** Into `.cliux/`, which keeps itself out of Git. */

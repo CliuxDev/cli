@@ -1,6 +1,7 @@
 {
-  "contract/api.json": "48a6aa9c6cd7af3de850f5dffa2f8fee2d43cd66832b85a6e53ad7672b6a5920",
+  "contract/api.json": "90bc2a799164a45303a2063ff0a7a6d76e842b6b3c4ce9ffb173ca139f6061b3",
   "contract/page.json": "fdeb7ee7ee63027000934232740d2bc74c65a5274b761c412a0fe7e8e3972eea",
+  "contract/content.json": "d0d018e03275b8f9dd59246b62c6a13138bdb7ab026e8cf688ff08b764026f43",
   "assets/code/page.d.ts": "f7fe9595fd672fa96f9f706bc5c0e629d914d25d598ba8bfe6b5161d9fe3c781",
   "contract/webhook.json": "88259679706313641b5b7b4aaaf799c80d617c572c33ef0af8ea46f0ef04d31e",
   "contract/bridge.json": "e8274782f20c34f20c392308890b5972790157fa0a89a4944cc77e2c0fd2fbf0",

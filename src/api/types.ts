@@ -135,3 +135,33 @@ export interface Tried {
   on: boolean
   page: string
 }
+
+/** Whatever an entry holds: `content/shape.ts` knows it by its kind. */
+export type ContentData = Record<string, unknown>
+export type Seen = 'draft' | 'publish' | 'approval' | 'now' | 'never'
+export interface ContentEntry {
+  id: string
+  stamp: string
+  /** When whoever visits the site sees what is sent. */
+  when: Seen
+  data: ContentData
+  about: Record<string, any>
+  /** What the command line sent of it last; `now` while it says that still. */
+  sent: { commit: string | null; key: string | null; now: boolean } | null
+}
+export interface Collection {
+  id: string
+  address: string
+  name: string
+  fields: Array<{ field: string; name: string; type: string; required: boolean; choices: string[] }>
+}
+export interface ContentPage {
+  site: Named
+  website: Named
+  entries: ContentEntry[]
+  next: string | null
+  collections?: Collection[]
+}
+export interface ContentSent {
+  results: Array<{ id: string | null; when: Seen; outcome: 'same' | 'done' | 'waits' | 'refused'; why: (Why & { field: string | null }) | null; now: { stamp: string; data: ContentData } | null }>
+}

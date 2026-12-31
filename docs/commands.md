@@ -31,6 +31,9 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 - [`cliux code diff`](#cliux-code-diff)
 - [`cliux code push`](#cliux-code-push)
 - [`cliux code check`](#cliux-code-check)
+- [`cliux content pull`](#cliux-content-pull)
+- [`cliux content diff`](#cliux-content-diff)
+- [`cliux content push`](#cliux-content-push)
 - [`cliux webhooks send`](#cliux-webhooks-send)
 - [`cliux webhooks verify`](#cliux-webhooks-verify)
 - [`cliux doctor`](#cliux-doctor)
@@ -69,6 +72,8 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 | `changed_online` | No, change something first |
 | `older_commit` | No, change something first |
 | `history_needed` | No, change something first |
+| `live_change` | No, change something first |
+| `partly_sent` | Yes, later |
 | `module_in_use` | No, change something first |
 | `too_large` | No, change something first |
 | `unsupported_page` | No, change something first |
@@ -800,6 +805,85 @@ With every command
 Examples
   cliux code check
   cliux code check client-site --json
+```
+
+## cliux content pull
+
+```
+Bring the site's content into this folder: posts, items, products, translations and more
+
+Usage: cliux content pull [kinds...] [flags]
+
+  [kinds...]  Only these: posts, collections, products, translations, redirects, menu, search, theme (if left out: )
+
+Flags
+  --overwrite  Take what is on Cliux, also where the entry was changed here
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux content pull
+  cliux content pull posts products
+  cliux content pull --json
+```
+
+## cliux content diff
+
+```
+Show how the content here differs from the one on Cliux
+
+Usage: cliux content diff [what...]
+
+  [what...]  Only these kinds, files or folders (if left out: )
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux content diff
+  cliux content diff posts
+  cliux content diff content/products/loaf.json --json
+```
+
+## cliux content push
+
+```
+Send the content that was changed here to Cliux, and say when visitors see each
+
+Usage: cliux content push [what...] [flags]
+
+  [what...]  Only these kinds, files or folders (if left out: )
+
+Flags
+  --replace-online <value>  Write over what was changed on Cliux; takes the word `content diff` ends with
+  --allow-live              Send what visitors see at once too: products, moved addresses, words of the shop
+  --dry-run                 Try it on Cliux and list what would be sent; nothing is changed
+  --yes                     Go on without asking
+  --wait                    Wait until it is approved and live
+  --timeout <value>         How many minutes to wait (if left out: 10)
+  --open                    Open the page to approve it on in your browser
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux content push
+  cliux content push posts --yes
+  cliux content push content/products/loaf.json --allow-live
+  cliux content push --dry-run --json
 ```
 
 ## cliux webhooks send

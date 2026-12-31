@@ -29,6 +29,8 @@ export const REASONS = {
   changed_online: { exit: 1, retryable: false },
   older_commit: { exit: 1, retryable: false },
   history_needed: { exit: 1, retryable: false },
+  live_change: { exit: 1, retryable: false },
+  partly_sent: { exit: 1, retryable: true },
   module_in_use: { exit: 1, retryable: false },
   too_large: { exit: 1, retryable: false },
   unsupported_page: { exit: 1, retryable: false },
