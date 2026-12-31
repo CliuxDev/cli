@@ -12,6 +12,8 @@ import { refusalsOf } from '../src/registry.ts'
   name of every "no" it says. What this program asks for is held to it here,
   so a name one side changed is noticed before anybody runs it.
 */
+/** Asked with POST for the size of what is sent; it changes nothing. */
+const READS = ['POST /sites/[siteId]/websites/[websiteId]/code/draw']
 const SRC = new URL('../src/', import.meta.url)
 const asked = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .filter((file) => file.endsWith('.ts'))
@@ -37,13 +39,13 @@ test('a command names only refusals there are', () => {
 })
 
 test('a command that changes something says it may be refused to a computer that only looks', () => {
-  const writes = COMMANDS.filter((one) => one.needs !== 'nothing' && one.name !== 'logout' && asked.some(({ file, line }) => file === `work/${one.name.replaceAll(' ', '-')}.ts` && line.startsWith('POST ')))
+  const writes = COMMANDS.filter((one) => one.needs !== 'nothing' && one.name !== 'logout' && asked.some(({ file, line }) => file === `work/${one.name.replaceAll(' ', '-')}.ts` && !READS.includes(line) && line.startsWith('POST ')))
   assert.ok(writes.length > 8)
   assert.deepEqual(writes.filter((one) => !refusalsOf(one).includes('read_only')).map(({ name }) => name), [])
 })
 
 test('a command that changes something on Cliux can be asked what it would do', () => {
-  const writes = COMMANDS.filter((one) => one.needs === 'write' || (one.needs === 'plugins' && asked.some(({ file, line }) => file === `work/${one.name.replaceAll(' ', '-')}.ts` && line.startsWith('POST '))))
+  const writes = COMMANDS.filter((one) => one.needs === 'write' || (one.needs === 'plugins' && asked.some(({ file, line }) => file === `work/${one.name.replaceAll(' ', '-')}.ts` && !READS.includes(line) && line.startsWith('POST '))))
   assert.ok(writes.length > 11)
   assert.deepEqual(writes.filter((one) => !('dryRun' in one.input.shape)).map(({ name }) => name), [])
 })

@@ -2,7 +2,7 @@
 import { reportCrash } from './cli/crash.ts'
 import { commandHelp, groupHelp, overview } from './cli/help.ts'
 import { nearest, readInput, splitWords } from './cli/input.ts'
-import { REASONS, Refusal } from './cli/refusal.ts'
+import { REASONS, Refusal, sentenceOf } from './cli/refusal.ts'
 import type { Terminal } from './cli/terminal.ts'
 import { bad, bold } from './cli/text.ts'
 import { VERSION } from './version.ts'
@@ -79,7 +79,7 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
   } catch (error) {
     const refusal = error instanceof Refusal ? error : new Refusal('unexpected', { report: reportCrash(error, chosen?.name ?? null, terminal.env) })
     const { exit, retryable } = REASONS[refusal.reason]
-    const message = (words.refusals[refusal.reason] as (facts: Refusal['facts']) => string)(refusal.facts)
+    const message = sentenceOf(refusal, words)
     const next = refusal.next ?? (refusal.reason === 'usage' && chosen ? `cliux ${chosen.name} --help` : null)
     if (shared.json) {
       terminal.result(json({ status: 'failed', reason: refusal.reason, message, next, retryable, requestId: null, ...(refusal.data === undefined ? {} : { data: refusal.data }) }, told > 0))

@@ -7,6 +7,7 @@ import { codeFiles, elementsOf } from '../code/files.ts'
 import type { output as Output, Found } from '../commands/code-check.ts'
 import { folderAt } from '../plugin/checker.ts'
 import type { Context } from '../registry.ts'
+import type { Words } from '../words/index.ts'
 
 type Checked = z.infer<typeof Output>
 
@@ -21,10 +22,14 @@ export async function run(input: { folder: string }, { terminal }: Context): Pro
   return checked
 }
 
+/** Where each stands and what it is. */
+export const foundLines = (found: readonly Found[], { code: { rules } }: Words): string =>
+  columns(found.map((one) => [`${one.file}:${one.line}:${one.column}`, (rules as unknown as Record<string, (facts: Found['facts']) => string>)[one.rule]!(one.facts)] as const))
+
 export function show(checked: Checked, { terminal, words }: Context): void {
   const say = words.code
   const part = (title: string, found: Found[]) => {
-    if (found.length) terminal.result(`${bold(title)}\n${columns(found.map((one) => [`${one.file}:${one.line}:${one.column}`, (say.rules as unknown as Record<string, (facts: Found['facts']) => string>)[one.rule]!(one.facts)] as const))}\n`)
+    if (found.length) terminal.result(`${bold(title)}\n${foundLines(found, words)}\n`)
   }
   part(say.errors, checked.errors)
   part(say.warnings, checked.warnings)

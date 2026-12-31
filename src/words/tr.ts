@@ -186,6 +186,10 @@ export const tr: Words = {
       summary: 'Sayfa kodunu siteye ulaşmadan denetler',
       input: { folder: 'Sitenin kod klasörü' },
     },
+    dev: {
+      summary: 'Web sitesini bu bilgisayarda, bu klasördeki kodla açar',
+      input: { port: 'Web sitesinin portu; yazılmazsa 4600 ve sonrasındaki ilk boş port', open: 'Web sitesini tarayıcınızda açar' },
+    },
     'webhooks send': {
       summary: 'Bu bilgisayardaki bir programa imzalı deneme gönderimi yollar',
       input: { url: 'Programınızın bu bilgisayardaki adresi', body: 'Örneğin yerine gönderilecek JSON dosyası', dryRun: 'Ne gönderileceğini gösterir, hiçbir şey göndermez' },
@@ -440,6 +444,14 @@ export const tr: Words = {
     ready: 'Eklentinin adresi:',
     stop: 'Kaydettiğiniz her değişikliği izler. Ctrl+C ile durur.',
     changed: (errors, warnings) => `Değişti. ${errors ? `Düzeltilecek ${errors} şey var.` : 'Yükleme bunu kabul eder.'}${warnings ? ` ${warnings} uyarı var.` : ''}`,
+  },
+
+  local: {
+    ready: (website, site) => `Bu klasördeki kodla "${website}" (${site}) şu adreste:`,
+    stop: "Burada kaydettiğiniz her değişikliği izler, Cliux'a hiçbir şey kaydetmez. Ctrl+C ile durur.",
+    still: "Tasarım, Cliux'ta kayıtlı olandır. Mağaza, randevu ve form gibi uygulamalar ile telefon menüsü bu görünümde çalışmaz.",
+    changed: (errors) => (errors ? `Değişti. Düzeltilecek ${errors} şey var:` : 'Değişti.'),
+    kept: (what) => `${what} bu bilgisayardan öteye gitmedi: bu görünümden web sitesine hiçbir şey ulaşmaz.`,
   },
 
   devPage: {

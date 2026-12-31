@@ -194,6 +194,10 @@ export const en = {
       summary: 'Check page code before it reaches a site',
       input: { folder: "The folder of the site's code" },
     },
+    dev: {
+      summary: 'Open the website on this computer, with the code of this folder in it',
+      input: { port: 'The port of the website; the first free one from 4600 if left out', open: 'Open it in your browser' },
+    },
     'webhooks send': {
       summary: 'Send a signed test delivery to a program on this computer',
       input: { url: 'The address of your program, on this computer', body: 'A JSON file to send in place of the example', dryRun: 'Show what would be sent, and send nothing' },
@@ -449,6 +453,14 @@ export const en = {
     ready: 'Your plugin is at',
     stop: 'It follows every change you save. Ctrl+C stops it.',
     changed: (errors: number, warnings: number) => `Changed. ${errors ? `${many(errors, 'thing')} to put right.` : 'The upload would take it.'}${warnings ? ` ${many(warnings, 'warning')}.` : ''}`,
+  },
+
+  local: {
+    ready: (website: string, site: string) => `"${website}" of ${site}, with the code of this folder, is at`,
+    stop: 'It follows every change you save here, and saves nothing on Cliux. Ctrl+C stops it.',
+    still: 'The design is what is saved on Cliux. Apps such as the shop, bookings and forms, and the phone menu, do not work in this view.',
+    changed: (errors: number) => (errors ? `Changed. ${many(errors, 'thing')} to put right:` : 'Changed.'),
+    kept: (what: string) => `${what} went no further than this computer: from this view nothing reaches the website.`,
   },
 
   devPage: {

@@ -88,6 +88,11 @@ export interface WebsiteCode {
   website: { id: string; name: string }
   files: OnlineFile[]
 }
+/** One page as a document of its own, with code that is saved nowhere. */
+export interface Drawn {
+  page: { id: string; name: string }
+  html: string
+}
 export interface CodeSent {
   files: Array<{ id: string; name: string; rev: string }>
 }

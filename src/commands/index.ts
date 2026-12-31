@@ -14,6 +14,7 @@ import { contentPull } from './content-pull.ts'
 import { contentPush } from './content-push.ts'
 import { deliveriesList } from './deliveries-list.ts'
 import { deliveriesResend } from './deliveries-resend.ts'
+import { dev } from './dev.ts'
 import { doctor } from './doctor.ts'
 import { exportSite } from './export.ts'
 import { link } from './link.ts'
@@ -75,6 +76,7 @@ export const COMMANDS = [
   codeDiff,
   codePush,
   codeCheck,
+  dev,
   contentPull,
   contentDiff,
   contentPush,

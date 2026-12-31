@@ -38,11 +38,16 @@ cliux plugins pack
 
 With an account, the same folder goes to Cliux: `cliux plugins create` once, then `cliux plugins upload`, `test` on a site of your agency, and `submit` for review. `cliux plugins publish` hands you a link: it goes live when you confirm it on Cliux, and by nothing else.
 
-**The code of a page**, checked before it reaches a site:
+**The code of a website**, in files, seen as you write it:
 
 ```bash
-cliux code check my-site
+cliux login
+cliux link
+cliux code pull
+cliux dev --open
 ```
+
+The website opens at an address of your own computer with your files in it, and follows every change you save. When it is right, `cliux code push` sends it, and `cliux publish` hands you the link that puts it live. `cliux code check` looks for mistakes, with or without an account.
 
 **A form delivery**, tried against your own program:
 
@@ -57,7 +62,8 @@ Every command is in [docs/commands.md](docs/commands.md).
 - It sends no statistics and has none.
 - It never updates itself, and nothing runs when it is installed.
 - It reads and writes in the folder you name. `plugins dev` keeps what your plugin saved in `.cliux/` there.
-- `plugins dev` listens on `127.0.0.1` only. Nobody else in your network can open it.
+- `dev` and `plugins dev` listen on `127.0.0.1` only. Nobody else in your network can open them.
+- `dev` sends your code to Cliux to have the page drawn, and Cliux saves none of it. What you try on the page, a form or an order, stays on your computer.
 - The secret of a delivery is read from the environment and shown nowhere.
 
 It speaks English and Turkish: the language of your computer, or `--lang tr`. The names of commands and everything in `--json` are English in both.

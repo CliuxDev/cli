@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { Words } from '../words/index.ts'
 
 /**
  * Why a command did not do its work. The name never changes: scripts and
@@ -93,3 +94,6 @@ export class Refusal extends Error {
     this.data = more.data
   }
 }
+
+/** The sentence of a reason, in the language of this run. */
+export const sentenceOf = ({ reason, facts }: Refusal, words: Words): string => (words.refusals[reason] as (facts: Refusal['facts']) => string)(facts)

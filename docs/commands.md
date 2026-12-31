@@ -31,6 +31,7 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 - [`cliux code diff`](#cliux-code-diff)
 - [`cliux code push`](#cliux-code-push)
 - [`cliux code check`](#cliux-code-check)
+- [`cliux dev`](#cliux-dev)
 - [`cliux content pull`](#cliux-content-pull)
 - [`cliux content diff`](#cliux-content-diff)
 - [`cliux content push`](#cliux-content-push)
@@ -824,6 +825,30 @@ With every command
 Examples
   cliux code check
   cliux code check client-site --json
+```
+
+## cliux dev
+
+```
+Open the website on this computer, with the code of this folder in it
+
+Usage: cliux dev [flags]
+
+Flags
+  --port <value>  The port of the website; the first free one from 4600 if left out
+  --open          Open it in your browser
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux dev
+  cliux dev --open
+  cliux dev --port 4700 --json
 ```
 
 ## cliux content pull

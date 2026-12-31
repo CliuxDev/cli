@@ -1236,6 +1236,86 @@
         "additionalProperties": false
       }
     },
+    "POST /sites/[siteId]/websites/[websiteId]/code/draw": {
+      "asks": {
+        "body": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "item": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "site": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "modules": {
+              "default": [],
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "code": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "code"
+                ]
+              }
+            }
+          },
+          "required": [
+            "page"
+          ]
+        }
+      },
+      "answers": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "html": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "html"
+        ],
+        "additionalProperties": false
+      }
+    },
     "GET /sites/[siteId]/websites/[websiteId]/content": {
       "asks": {
         "query": {

@@ -10,8 +10,8 @@ export interface Heard {
   headers: IncomingHttpHeaders
   body: any
 }
-type Answer = { data: unknown } | { status: number; error: object; retryAfter?: number } | 'drop'
-export type Answers = Record<string, (heard: Heard) => Answer>
+type Answer = { data: unknown } | { file: string; type: string; cache?: string } | { status: number; error: object; retryAfter?: number } | 'drop'
+export type Answers = Record<string, (heard: Heard) => Answer | Promise<Answer>>
 
 export async function fakeCliux(answers: Answers) {
   const heard: Heard[] = []
@@ -21,8 +21,9 @@ export async function fakeCliux(answers: Answers) {
     const url = new URL(request.url!, 'http://localhost')
     const one: Heard = { line: `${request.method} ${url.pathname.replace('/api/cli/v1', '')}`, query: Object.fromEntries(url.searchParams), headers: request.headers, body: text ? JSON.parse(text) : null }
     heard.push(one)
-    const answer = answers[one.line]?.(one) ?? { status: 404, error: { code: 'refused', message: 'no such line' } }
+    const answer = (await answers[one.line]?.(one)) ?? { status: 404, error: { code: 'refused', message: 'no such line' } }
     if (answer === 'drop') return void request.socket.destroy()
+    if ('file' in answer) return void response.writeHead(200, { 'Content-Type': answer.type, ...(answer.cache ? { 'Cache-Control': answer.cache } : {}), 'Set-Cookie': 'visitor=1' }).end(answer.file)
     const status = 'data' in answer ? 200 : answer.status
     response.writeHead(status, { 'Content-Type': 'application/json', ...('retryAfter' in answer && answer.retryAfter !== undefined ? { 'Retry-After': String(answer.retryAfter) } : {}) }).end(JSON.stringify('data' in answer ? { data: answer.data } : { error: answer.error }))
   })
