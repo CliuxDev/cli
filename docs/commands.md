@@ -19,6 +19,9 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 - [`cliux plugins dev`](#cliux-plugins-dev)
 - [`cliux plugins check`](#cliux-plugins-check)
 - [`cliux plugins pack`](#cliux-plugins-pack)
+- [`cliux code pull`](#cliux-code-pull)
+- [`cliux code diff`](#cliux-code-diff)
+- [`cliux code push`](#cliux-code-push)
 - [`cliux code check`](#cliux-code-check)
 - [`cliux webhooks send`](#cliux-webhooks-send)
 - [`cliux webhooks verify`](#cliux-webhooks-verify)
@@ -53,6 +56,15 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 | `not_linked` | No, change something first |
 | `linked_elsewhere` | No, change something first |
 | `project_invalid` | No, change something first |
+| `local_changes` | No, change something first |
+| `unsafe_name` | No, change something first |
+| `changed_online` | No, change something first |
+| `older_commit` | No, change something first |
+| `history_needed` | No, change something first |
+| `module_in_use` | No, change something first |
+| `too_large` | No, change something first |
+| `unsupported_page` | No, change something first |
+| `stopped_at` | No, change something first |
 | `site_unconfirmed` | No, change something first |
 | `not_signed_in` | No, change something first |
 | `login_cancelled` | No, change something first |
@@ -474,6 +486,81 @@ With every command
 Examples
   cliux plugins pack
   cliux plugins pack price-list --out price-list.zip
+```
+
+## cliux code pull
+
+```
+Bring the website's code into this folder
+
+Usage: cliux code pull [flags]
+
+Flags
+  --overwrite  Take what is on Cliux, also where the file was changed here
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux code pull
+  cliux code pull --json
+```
+
+## cliux code diff
+
+```
+Show how the code here differs from the one on Cliux
+
+Usage: cliux code diff [files...]
+
+  [files...]  Only these files or folders (if left out: )
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux code diff
+  cliux code diff code/pages/about.js
+  cliux code diff --json
+```
+
+## cliux code push
+
+```
+Send the code that was changed here to Cliux, all of it or none
+
+Usage: cliux code push [files...] [flags]
+
+  [files...]  Only these files or folders (if left out: )
+
+Flags
+  --sites <value>           Send these modules to other sites, by name or id, with commas between them (if left out: )
+  --delete-module <value>   Delete a module on Cliux whose file is gone here (if left out: )
+  --replace-online <value>  Write over what was changed on Cliux; takes the word `code diff` ends with
+  --unchecked               Send it although there is something to put right
+  --dry-run                 Only list what would be sent
+  --yes                     Go on without asking
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux code push
+  cliux code push code/pages/about.js --yes
+  cliux code push code/public/prices.js --sites Bakery,Clinic
+  cliux code push --dry-run --json
 ```
 
 ## cliux code check

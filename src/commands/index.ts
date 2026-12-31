@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AnyCommand } from '../registry.ts'
 import { codeCheck } from './code-check.ts'
+import { codeDiff } from './code-diff.ts'
+import { codePull } from './code-pull.ts'
+import { codePush } from './code-push.ts'
 import { commandsList } from './commands.ts'
 import { completion } from './completion.ts'
 import { doctor } from './doctor.ts'
@@ -42,6 +45,9 @@ export const COMMANDS = [
   pluginsDev,
   pluginsCheck,
   pluginsPack,
+  codePull,
+  codeDiff,
+  codePush,
   codeCheck,
   webhooksSend,
   webhooksVerify,

@@ -16,7 +16,7 @@ const LICENCES = /^(?:licen[cs]e|copying|notice)(?:\.\w+)?$/i
 /** The page of `plugins dev`, for a browser. It is kept beside the source too: the tests run from there. */
 await build({ entryPoints: [at('src/page/main.ts')], outfile: at('assets/dev/page.js'), bundle: true, format: 'esm', target: 'es2022', charset: 'utf8', legalComments: 'none', banner: { js: '// SPDX-License-Identifier: Apache-2.0' } })
 
-await pack('packages/cli', { cliux: 'src/main.ts' }, ['check-plugin', 'dev', 'sdk', 'starters'])
+await pack('packages/cli', { cliux: 'src/main.ts' }, ['check-plugin', 'code', 'dev', 'sdk', 'starters'])
 await pack('packages/create-plugin', { create: 'src/create.ts' }, ['starters'])
 
 async function pack(folder, entryPoints, assets) {

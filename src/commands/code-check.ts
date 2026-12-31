@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod'
 import { command } from '../registry.ts'
+import { found } from './shapes.ts'
 
-const found = z.object({ rule: z.string(), file: z.string(), line: z.number(), column: z.number(), facts: z.record(z.string(), z.union([z.string(), z.number()])) })
 export type Found = z.infer<typeof found>
 
 export const input = z.object({ folder: z.string().min(1).default('.') })

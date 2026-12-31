@@ -35,8 +35,8 @@ for (const file of files) {
   if (text.includes('\r')) say(file, 'has Windows line ends')
   if (/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/.test(text)) say(file, 'has a letter nobody can see')
   if (SECRET.test(text)) say(file, 'holds what looks like a key')
-  // A starter is the developer's own from the first minute and carries no notice of ours.
-  if (/\.(?:ts|mjs)$/.test(file) && !/^assets\/starters\//.test(file) && !/^contract\//.test(file) && !text.slice(0, 200).includes('SPDX-License-Identifier: Apache-2.0')) say(file, 'does not name its licence in the first line')
+  // A starter, and what `code pull` puts beside the code, is the developer's own from the first minute and carries no notice of ours.
+  if (/\.(?:ts|mjs)$/.test(file) && !/^assets\/(?:starters|code)\//.test(file) && !/^contract\//.test(file) && !text.slice(0, 200).includes('SPDX-License-Identifier: Apache-2.0')) say(file, 'does not name its licence in the first line')
   for (const [, target] of file.endsWith('.md') ? text.replace(/```[\s\S]*?```/g, '').matchAll(/\]\((?!https:|mailto:|#)([^)#\s]+)/g) : []) if (!existsSync(join(ROOT, file, '..', target))) say(file, `links to ${target}, which is not there`)
 }
 

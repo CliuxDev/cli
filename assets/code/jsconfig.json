@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "checkJs": true,
+    "strict": false,
+    "noEmit": true,
+    "types": [],
+    "paths": { "public/*": ["./public/*"] }
+  },
+  "include": ["masterPage.js", "pages", "public", "../.cliux/page.d.ts"]
+}

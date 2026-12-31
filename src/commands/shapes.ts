@@ -20,3 +20,9 @@ export const settled = {
   approval: z.object({ id: z.string(), approveAt: z.string(), until: z.string() }).nullable(),
   version: z.number().nullable(),
 }
+/** Who changed a file on Cliux last, and from where: `panel`, `cli`, `restore`, `rename`. */
+export const onlineChange = z.object({ at: z.string(), by: z.string().nullable(), from: z.string().nullable() })
+/** Why a file that is here cannot be sent over the one on Cliux. */
+export const why = z.enum(['changed', 'older', 'no_history', 'gone', 'no_page'])
+/** One thing `code check` says about a file. */
+export const found = z.object({ rule: z.string(), file: z.string(), line: z.number(), column: z.number(), facts: z.record(z.string(), z.union([z.string(), z.number()])) })

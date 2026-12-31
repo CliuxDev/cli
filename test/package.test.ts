@@ -15,7 +15,7 @@ import { cliux, emptyFolder } from './helper.ts'
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const PACKAGES = { cli: { program: 'dist/cliux.js', mostBytes: 5 * 1024 * 1024 }, 'create-plugin': { program: 'dist/create.js', mostBytes: 1024 * 1024 } }
 /** What a package may hold. A new kind of file is a decision, and is made here. */
-const HELD = /^(?:package\.json|README\.md|LICENSE|NOTICE|THIRD-PARTY\.md|dist\/[\w-]+\.js|dist\/assets\/[\w./-]+\.(?:mjs|js|json|css|html|md|svg))$/
+const HELD = /^(?:package\.json|README\.md|LICENSE|NOTICE|THIRD-PARTY\.md|dist\/[\w-]+\.js|dist\/assets\/[\w./-]+\.(?:mjs|js|json|css|html|md|svg)|dist\/assets\/code\/page\.d\.ts)$/
 
 for (const [name, { program, mostBytes }] of Object.entries(PACKAGES)) {
   const folder = join(ROOT, 'packages', name)

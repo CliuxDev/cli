@@ -70,3 +70,24 @@ export interface Preview {
   page: { id: string; name: string }
   until: string
 }
+
+export interface OnlineFile {
+  /** `site`, `page:<id>`, `module:<id>`. */
+  id: string
+  kind: 'site' | 'page' | 'public' | 'canvas'
+  name: string
+  address: string | null
+  code: string | null
+  rev: string | null
+  stamp: string
+  changed: { at: string; by: string | null; from: string | null } | null
+  sent: { rev: string; commit: string | null; at: string } | null
+}
+export interface WebsiteCode {
+  site: { id: string; name: string }
+  website: { id: string; name: string }
+  files: OnlineFile[]
+}
+export interface CodeSent {
+  files: Array<{ id: string; name: string; rev: string }>
+}

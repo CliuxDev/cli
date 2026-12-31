@@ -5,6 +5,7 @@ import type { Found } from '../commands/code-check.ts'
 import { isModuleName, type CodeText } from './files.ts'
 
 const GLOBALS = page.globals as Record<string, string[]>
+const ELEMENT_NAME = new RegExp(page.elementName)
 
 /** Keys that open an account. A page's code is read by everybody who opens the page. */
 const SECRETS: ReadonlyArray<readonly [string, RegExp]> = [
@@ -35,11 +36,16 @@ const PageCode = Parser.extend((Base) => {
 
 type Said = { errors: Found[]; warnings: Found[] }
 
-/** Everything that is wrong with the code of one website, file by file. `elements` is null where they are not known. */
-export function checkCode(files: readonly CodeText[], elements: Record<string, string[]> | null): Said {
+/**
+ * Everything that is wrong with the code of one website, file by file.
+ * `elements` is null where they are not known. `online` are the modules the
+ * website will have, `prices.js`, when these files are about to be sent there.
+ */
+export function checkCode(files: readonly CodeText[], elements: Record<string, string[]> | null, online?: readonly string[]): Said {
   const said: Said = { errors: [], warnings: [] }
-  const modules = new Set(files.filter((one) => one.kind === 'public').map((one) => inside(one.file, 'public')))
-  for (const file of files) checkFile(file, modules, elements, said)
+  const here = files.filter((one) => one.kind === 'public').map((one) => inside(one.file, 'public'))
+  const names = { there: new Set((online ?? here).map(bare)), here: new Set(here.map(bare)) }
+  for (const file of files) checkFile(file, names, elements, said)
   return said
 }
 
@@ -47,7 +53,7 @@ export function checkCode(files: readonly CodeText[], elements: Record<string, s
 const inside = (file: string, folder: string) => file.slice(file.indexOf(`${folder}/`) + folder.length + 1)
 const bare = (name: string) => name.replace(/\.js$/, '')
 
-function checkFile({ file, kind, code, bytes }: CodeText, modules: ReadonlySet<string>, elements: Record<string, string[]> | null, said: Said): void {
+function checkFile({ file, kind, code, bytes }: CodeText, modules: { there: ReadonlySet<string>; here: ReadonlySet<string> }, elements: Record<string, string[]> | null, said: Said): void {
   const at = (index: number) => {
     const before = code.slice(0, index)
     return { line: before.split('\n').length, column: index - before.lastIndexOf('\n') }
@@ -79,7 +85,10 @@ function checkFile({ file, kind, code, bytes }: CodeText, modules: ReadonlySet<s
       const from = String(node.source.value)
       if (from.startsWith('backend/')) add('errors', 'import_backend', node.start, { from })
       else if (!from.startsWith('public/')) add('errors', 'import_unknown', node.start, { from })
-      else if (![...modules].some((name) => bare(name) === bare(from.slice('public/'.length)))) add('errors', 'import_missing', node.start, { from })
+      else {
+        const name = bare(from.slice('public/'.length))
+        if (!modules.there.has(name)) add('errors', modules.here.has(name) ? 'import_unsent' : 'import_missing', node.start, { from })
+      }
     }
     if (node.type === 'MemberExpression' && !node.computed) {
       const whose = node.object
@@ -96,7 +105,8 @@ function checkFile({ file, kind, code, bytes }: CodeText, modules: ReadonlySet<s
       if (!page.kinds.includes(picked)) add('errors', 'unknown_kind', node.start, { kind: picked, kinds: page.kinds.join(', ') })
     } else if (elements) {
       const known = kind === 'page' ? elements[inside(file, 'pages')] : Object.values(elements).flat()
-      if (known && !known.includes(picked.slice(1))) add('warnings', 'unknown_element', node.start, { element: picked })
+      // An element without a name of its own can be called by its id, which is not on the list.
+      if (known && ELEMENT_NAME.test(picked.slice(1)) && !known.includes(picked.slice(1))) add('warnings', 'unknown_element', node.start, { element: picked })
     }
   })
 }

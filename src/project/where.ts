@@ -57,7 +57,7 @@ export async function pick(context: Context, sites: readonly Site[], siteNamed: 
 }
 
 /** By its id, or by a name only one of them has. */
-function called<T extends { id: string; name: string }>({ words }: Context, all: readonly T[], said: string, flag: string): T {
+export function called<T extends { id: string; name: string }>({ words }: Context, all: readonly T[], said: string, flag: string): T {
   const plain = (text: string) => text.trim().toLocaleLowerCase()
   const byId = all.find(({ id }) => id === said)
   const byName = all.filter(({ name }) => plain(name) === plain(said))
@@ -79,13 +79,16 @@ async function one<T extends { id: string; name: string }>(context: Context, all
  * `cliux link` with the site's name counts as that yes. A build brings its own
  * key, which was made for the places it reaches.
  */
-export async function sure(context: Context, { profile }: Session, site: { id: string; name: string }, { yes, question }: { yes: boolean; question: string }): Promise<void> {
-  const known = profile === null || (settingsOf(context.terminal.env).known[profile] ?? []).includes(site.id)
+export async function sure(context: Context, session: Session, site: { id: string; name: string }, { yes, question }: { yes: boolean; question: string }): Promise<void> {
+  const { profile } = session
+  const known = isKnown(context, session, site.id)
   if (known && yes) return
   if (!known && (context.json || !context.terminal.asks)) throw new Refusal('site_unconfirmed', { site: site.name }, { next: `cliux link --site ${site.id}` })
   await agree(context, { flag: '--yes', question: [known ? '' : context.words.where.first(site.name, profile!), yes ? context.words.where.goOn : question].filter(Boolean).join(' ') })
   if (!known) remember(context, profile!, site.id)
 }
+
+export const isKnown = ({ terminal: { env } }: Context, { profile }: Session, siteId: string): boolean => profile === null || (settingsOf(env).known[profile] ?? []).includes(siteId)
 
 export function remember({ terminal: { env } }: Context, profile: string, siteId: string): void {
   change(env, (settings) => {
