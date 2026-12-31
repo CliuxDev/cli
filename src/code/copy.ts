@@ -79,15 +79,22 @@ export function pathsOf(files: readonly OnlineFile[], map: ReadonlyMap<string, M
     if (kind !== 'page') continue
     let path = byId.get(id)
     if (!path?.startsWith(FOLDER.page)) {
-      const short = id.replace(/^page:/, '').replace(/[^a-z0-9]/gi, '').slice(0, 6).toLowerCase()
-      const name = address ? address.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll('ı', 'i').replace(/[^a-z0-9_]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) : 'home'
-      path = `${FOLDER.page}${name || 'page'}.js`
-      if (!name || !isPlainName(`${name}.js`) || used.has(path)) path = `${FOLDER.page}${name || 'page'}-${short}.js`
+      const [name, other] = pageNames(address, id.replace(/^page:/, ''))
+      path = `${FOLDER.page}${name}.js`
+      if (!isPlainName(`${name}.js`) || used.has(path)) path = `${FOLDER.page}${other}.js`
     }
     used.add(path.toLowerCase())
     paths.set(id, path)
   }
   return paths
+}
+
+/** What a file about a page is called: by its address, and by its address and its id where that name is taken or is none. */
+export function pageNames(address: string | null, id: string): readonly [string, string] {
+  const short = id.replace(/[^a-z0-9]/gi, '').slice(0, 6).toLowerCase()
+  const name = address ? address.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replaceAll('ı', 'i').replace(/[^a-z0-9_]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) : 'home'
+  const other = `${name || 'page'}-${short}`
+  return [name || other, other]
 }
 
 /** What this computer saw last of each file of a website, and which commit was checked out then. `asked` is what it will be once a person has said yes. */

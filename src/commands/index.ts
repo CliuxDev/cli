@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AnyCommand } from '../registry.ts'
+import { agentsSetup } from './agents-setup.ts'
+import { changesList } from './changes-list.ts'
+import { changesUndo } from './changes-undo.ts'
 import { codeCheck } from './code-check.ts'
 import { codeDiff } from './code-diff.ts'
 import { codePull } from './code-pull.ts'
@@ -9,7 +12,10 @@ import { completion } from './completion.ts'
 import { contentDiff } from './content-diff.ts'
 import { contentPull } from './content-pull.ts'
 import { contentPush } from './content-push.ts'
+import { deliveriesList } from './deliveries-list.ts'
+import { deliveriesResend } from './deliveries-resend.ts'
 import { doctor } from './doctor.ts'
+import { exportSite } from './export.ts'
 import { link } from './link.ts'
 import { login } from './login.ts'
 import { logout } from './logout.ts'
@@ -30,6 +36,7 @@ import { preview } from './preview.ts'
 import { profilesList, profilesUse } from './profiles.ts'
 import { publish } from './publish.ts'
 import { rollback } from './rollback.ts'
+import { seoReview } from './seo-review.ts'
 import { sitesList } from './sites-list.ts'
 import { status } from './status.ts'
 import { versionsList } from './versions-list.ts'
@@ -71,8 +78,15 @@ export const COMMANDS = [
   contentPull,
   contentDiff,
   contentPush,
+  seoReview,
+  exportSite,
+  changesList,
+  changesUndo,
+  deliveriesList,
+  deliveriesResend,
   webhooksSend,
   webhooksVerify,
+  agentsSetup,
   doctor,
   completion,
   commandsList,

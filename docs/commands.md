@@ -34,8 +34,15 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 - [`cliux content pull`](#cliux-content-pull)
 - [`cliux content diff`](#cliux-content-diff)
 - [`cliux content push`](#cliux-content-push)
+- [`cliux seo review`](#cliux-seo-review)
+- [`cliux export`](#cliux-export)
+- [`cliux changes list`](#cliux-changes-list)
+- [`cliux changes undo`](#cliux-changes-undo)
+- [`cliux deliveries list`](#cliux-deliveries-list)
+- [`cliux deliveries resend`](#cliux-deliveries-resend)
 - [`cliux webhooks send`](#cliux-webhooks-send)
 - [`cliux webhooks verify`](#cliux-webhooks-verify)
+- [`cliux agents setup`](#cliux-agents-setup)
 - [`cliux doctor`](#cliux-doctor)
 - [`cliux completion`](#cliux-completion)
 - [`cliux commands`](#cliux-commands)
@@ -98,6 +105,8 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 | `not_approved_yet` | No, change something first |
 | `plan_required` | No, change something first |
 | `version_gone` | No, change something first |
+| `changed_since` | No, change something first |
+| `already_undone` | No, change something first |
 | `cannot` | No, change something first |
 | `declined` | No, change something first |
 | `not_approved` | No, change something first |
@@ -265,6 +274,7 @@ Usage: cliux status [flags]
 Flags
   --site <value>     The site, by its name or id, in place of the one this folder is for
   --website <value>  The website, by its name or id
+  --sites <value>    These sites, by name or id, with commas between them (if left out: )
   --all-sites        Every website this computer may reach, one line each
 
 With every command
@@ -277,6 +287,7 @@ With every command
 Examples
   cliux status
   cliux status --all-sites
+  cliux status --sites Bakery,Clinic
   cliux status --site "Bakery" --json
 ```
 
@@ -886,6 +897,167 @@ Examples
   cliux content push --dry-run --json
 ```
 
+## cliux seo review
+
+```
+Show what a search engine would miss on the saved pages: titles, descriptions, texts for pictures
+
+Usage: cliux seo review [flags]
+
+Flags
+  --site <value>     The site, by its name or id, in place of the one this folder is for
+  --website <value>  The website, by its name or id
+  --sites <value>    These sites, by name or id, with commas between them (if left out: )
+  --all-sites        Every site this computer may reach
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux seo review
+  cliux seo review --all-sites
+  cliux seo review --sites Bakery,Clinic --json
+```
+
+## cliux export
+
+```
+Write the pages, the code and the content into a folder, to keep; it cannot be put back
+
+Usage: cliux export [folder] [flags]
+
+  [folder]  A new folder; named after the site and the day if left out
+
+Flags
+  --site <value>     The site, by its name or id, in place of the one this folder is for
+  --website <value>  The website, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux export
+  cliux export backup/december
+  cliux export --site "Bakery" --json
+```
+
+## cliux changes list
+
+```
+List what the command line changed on a site in the last 30 days
+
+Usage: cliux changes list [flags]
+
+Flags
+  --limit <value>  How many, the newest first (if left out: 50)
+  --site <value>   The site, by its name or id, in place of the one this folder is for
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux changes list
+  cliux changes list --site "Bakery" --json
+```
+
+## cliux changes undo
+
+```
+Put back what one of those changes was before
+
+Usage: cliux changes undo <change> [flags]
+
+  <change>  Its id; see: cliux changes list
+
+Flags
+  --allow-live    Also where visitors see it go back at once
+  --dry-run       Try it on Cliux and say what would go back; nothing is changed
+  --yes           Go on without asking
+  --site <value>  The site, by its name or id, in place of the one this folder is for
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux changes undo 5f0c2a4e-8f0b-4f0e-9a57-2f6f0f6f3c11
+  cliux changes undo 5f0c2a4e-8f0b-4f0e-9a57-2f6f0f6f3c11 --dry-run
+  cliux changes undo 5f0c2a4e-8f0b-4f0e-9a57-2f6f0f6f3c11 --yes --allow-live
+```
+
+## cliux deliveries list
+
+```
+List what the forms of a site sent to other programs, and what did not get through
+
+Usage: cliux deliveries list [form] [flags]
+
+  [form]  Only this form, by its name or id
+
+Flags
+  --state <waiting|sent|failed>  Only these: waiting, sent or failed
+  --limit <value>                How many of each site, the newest first (if left out: 50)
+  --site <value>                 The site, by its name or id, in place of the one this folder is for
+  --sites <value>                These sites, by name or id, with commas between them (if left out: )
+  --all-sites                    Every site this computer may reach
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux deliveries list
+  cliux deliveries list Contact --state failed
+  cliux deliveries list --all-sites --state failed --json
+```
+
+## cliux deliveries resend
+
+```
+Send again what did not get through
+
+Usage: cliux deliveries resend [deliveries...] [flags]
+
+  [deliveries...]  Their ids; see: cliux deliveries list (if left out: )
+
+Flags
+  --all-failed    All that failed
+  --form <value>  With --all-failed: only those of this form
+  --site <value>  The site, by its name or id, in place of the one this folder is for
+  --dry-run       Only list what would be sent
+  --yes           Go on without asking
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux deliveries resend 0b7c1f52-5a35-4a0e-9d0c-3f1d7f1f7a10
+  cliux deliveries resend --all-failed --form Contact
+  cliux deliveries resend --all-failed --dry-run
+```
+
 ## cliux webhooks send
 
 ```
@@ -930,6 +1102,24 @@ With every command
 
 Examples
   CLIUX_WEBHOOK_SECRET=... cliux webhooks verify --signature "t=1767200000,v1=..." --body body.json
+```
+
+## cliux agents setup
+
+```
+Show how to connect an AI app on this computer to Cliux
+
+Usage: cliux agents setup
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux agents setup
+  cliux agents setup --json
 ```
 
 ## cliux doctor

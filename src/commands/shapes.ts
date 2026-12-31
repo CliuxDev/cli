@@ -3,7 +3,11 @@ import * as z from 'zod'
 
 /** The two flags that name a website in place of the folder a command is run in. */
 export const place = { site: z.string().min(1).max(200).optional(), website: z.string().min(1).max(200).optional() }
+/** For a command that looks at many websites in one go. */
+export const several = { sites: z.array(z.string().min(1)).default([]), allSites: z.boolean().default(false) }
 export const named = z.object({ id: z.string(), name: z.string() })
+/** Of many, one that gave no answer. */
+export const unanswered = z.object({ site: named, website: named, reason: z.string(), message: z.string() })
 export const Changes = z.object({
   first: z.boolean(),
   pages: z.array(z.object({ id: z.string(), name: z.string(), what: z.enum(['new', 'changed', 'removed']) })),

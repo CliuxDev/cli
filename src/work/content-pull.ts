@@ -3,7 +3,7 @@ import type * as z from 'zod'
 import { Refusal } from '../cli/refusal.ts'
 import { bold, columns } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/content-pull.ts'
-import { seenKey, titleOf, type One } from '../content/compare.ts'
+import { isThere, seenKey, titleOf, type One } from '../content/compare.ts'
 import { FORMS } from '../content/files.ts'
 import { KINDS } from '../content/kinds.ts'
 import { begin, look } from '../content/look.ts'
@@ -68,9 +68,6 @@ export async function run({ kinds, overwrite }: z.infer<typeof Input>, context: 
   )
   return answer(places)
 }
-
-/** A list with nothing in it is no file, until somebody writes one. */
-const isThere = ({ kind, local, there }: One) => local !== null || (kind !== 'redirects' && kind !== 'menu') || (there!.rows as unknown[]).length > 0
 
 async function inCommit(folder: string, files: readonly string[], git: Awaited<ReturnType<typeof look>>['git']): Promise<Set<string>> {
   if (!git) return new Set()

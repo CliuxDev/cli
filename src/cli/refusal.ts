@@ -55,6 +55,8 @@ export const REASONS = {
   not_approved_yet: { exit: 1, retryable: false },
   plan_required: { exit: 1, retryable: false },
   version_gone: { exit: 1, retryable: false },
+  changed_since: { exit: 1, retryable: false },
+  already_undone: { exit: 1, retryable: false },
   cannot: { exit: 1, retryable: false },
   declined: { exit: 1, retryable: false },
   not_approved: { exit: 1, retryable: false },
@@ -71,6 +73,8 @@ export const REASONS = {
 } as const satisfies Record<string, { exit: number; retryable: boolean }>
 
 export type Reason = keyof typeof REASONS
+/** What a sentence names. */
+export type Facts = Record<string, string | number>
 
 export class Refusal extends Error {
   readonly reason: Reason

@@ -165,3 +165,52 @@ export interface ContentPage {
 export interface ContentSent {
   results: Array<{ id: string | null; when: Seen; outcome: 'same' | 'done' | 'waits' | 'refused'; why: (Why & { field: string | null }) | null; now: { stamp: string; data: ContentData } | null }>
 }
+
+export interface SearchReview {
+  site: Named
+  website: Named
+  reviewed: number
+  whole: Why[]
+  pages: Array<Named & { address: string; found: Why[] }>
+}
+export interface SavedPages {
+  site: Named
+  website: Named
+  pages: Array<Named & { address: string; design: unknown }>
+  next: string | null
+}
+export interface Deliveries {
+  site: Named
+  deliveries: Array<{
+    id: string
+    form: Named
+    to: { kind: string; target: string; on: boolean }
+    state: 'waiting' | 'sent' | 'failed'
+    tries: number
+    answered: number | null
+    why: Why | null
+    at: string
+    sentAt: string | null
+  }>
+  next: string | null
+}
+export interface Resent {
+  results: Array<{ id: string; outcome: 'again' | 'not_failed' | 'not_found' }>
+}
+export interface SiteChanges {
+  site: Named
+  changes: Array<{ id: string; what: string; about: string | null; command: string; mine: boolean; from: string | null; at: string; until: string; takenBackAt: string | null; seenAtOnce: boolean }>
+  next: string | null
+}
+export interface Undone {
+  site: Named
+  what: string
+  about: string | null
+  back: number
+  left: number
+  seenAtOnce: boolean
+}
+export interface About {
+  open: boolean
+  agents: { connector: string | null; skills: string | null }
+}

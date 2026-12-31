@@ -46,6 +46,14 @@ export async function whereOf(context: Context, session: Session, named: Named, 
   return { siteId: site.id, websiteId: website.id, project: project?.file.website === website.id ? project : null }
 }
 
+/** The site a command is about, where no website of it is meant. */
+export async function siteOf(context: Context, session: Session, site: string | undefined, command: string): Promise<string> {
+  if (site) return called(context, await allSites(context, session, command), site, '--site').id
+  const project = projectAt(context.terminal.cwd)
+  if (!project) throw new Refusal('not_linked', {}, { next: 'cliux link' })
+  return project.file.site
+}
+
 /** One site and one website of it. What was left out is asked, when somebody is there to answer and there is something to choose from. */
 export async function pick(context: Context, sites: readonly Site[], siteNamed: string | undefined, websiteNamed: string | undefined): Promise<{ site: Site; website: Website }> {
   const { where: say } = context.words

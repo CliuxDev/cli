@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod'
 import { command } from '../registry.ts'
-import { Changes, named, place } from './shapes.ts'
+import { Changes, named, place, several, unanswered } from './shapes.ts'
 
-export const input = z.object({ ...place, allSites: z.boolean().default(false) })
+export const input = z.object({ ...place, ...several })
 export const Status = z.object({
   site: named,
   website: named.extend({ published: z.boolean(), address: z.string().nullable() }),
@@ -18,8 +18,8 @@ export const Status = z.object({
 })
 export const output = z.object({
   websites: z.array(Status),
-  /** With `--all-sites`: the ones that gave no answer. */
-  failed: z.array(z.object({ site: named, website: named, reason: z.string(), message: z.string() })),
+  /** Of many: the ones that gave no answer. */
+  failed: z.array(unanswered),
 })
 
 export const status = command({
@@ -29,6 +29,6 @@ export const status = command({
   approval: 1,
   needs: 'read',
   refusals: ['not_linked', 'project_invalid', 'not_found'],
-  examples: ['cliux status', 'cliux status --all-sites', 'cliux status --site "Bakery" --json'],
+  examples: ['cliux status', 'cliux status --all-sites', 'cliux status --sites Bakery,Clinic', 'cliux status --site "Bakery" --json'],
   work: () => import('../work/status.ts'),
 })

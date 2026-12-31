@@ -8,6 +8,8 @@ const many = (count: number, one: string, more = `${one}s`) => `${count} ${count
 const SITE = 'The site, by its name or id, in place of the one this folder is for'
 const WEBSITE = 'The website, by its name or id'
 const YES = 'Go on without asking'
+const SITES = 'These sites, by name or id, with commas between them'
+const ALL_SITES = 'Every site this computer may reach'
 const SLUG = 'The id the plugin has on Cliux, in place of the one in manifest.json here'
 const AGENCY = 'The agency that makes it, by its name or id'
 const WAITING = { wait: 'Wait until it is approved and live', timeout: 'How many minutes to wait', open: 'Open the page to approve it on in your browser' }
@@ -16,6 +18,8 @@ const NOT_FOUND = {
   page: 'There is no such page, or more than one is called that.',
   version: 'There is no such version.',
   approval: 'This computer asked for nothing by that name.',
+  form: 'There is no such form here, or more than one is called that.',
+  change: 'The command line made no such change here in the last 30 days.',
   plugin: 'The agency has no plugin by that id.',
   page_file: 'A file belongs to no page of the website. `cliux code pull` lists the file each page has.',
 }
@@ -63,7 +67,7 @@ export const en = {
     link: { summary: 'Say which website this folder is for', input: { site: 'The site, by its name or id', website: 'The website, by its name or id' } },
     status: {
       summary: 'Show whether a website is live, and what is not live yet',
-      input: { site: SITE, website: WEBSITE, allSites: 'Every website this computer may reach, one line each' },
+      input: { site: SITE, website: WEBSITE, sites: SITES, allSites: 'Every website this computer may reach, one line each' },
     },
     open: { summary: 'Open the website, its console or its editor in your browser', input: { what: 'What to open: console, editor or site', site: SITE, website: WEBSITE } },
     preview: {
@@ -160,6 +164,31 @@ export const en = {
         ...WAITING,
       },
     },
+    'seo review': {
+      summary: 'Show what a search engine would miss on the saved pages: titles, descriptions, texts for pictures',
+      input: { site: SITE, website: WEBSITE, sites: SITES, allSites: ALL_SITES },
+    },
+    export: {
+      summary: 'Write the pages, the code and the content into a folder, to keep; it cannot be put back',
+      input: { folder: 'A new folder; named after the site and the day if left out', site: SITE, website: WEBSITE },
+    },
+    'changes list': {
+      summary: 'List what the command line changed on a site in the last 30 days',
+      input: { limit: 'How many, the newest first', site: SITE },
+    },
+    'changes undo': {
+      summary: 'Put back what one of those changes was before',
+      input: { change: 'Its id; see: cliux changes list', allowLive: 'Also where visitors see it go back at once', dryRun: 'Try it on Cliux and say what would go back; nothing is changed', yes: YES, site: SITE },
+    },
+    'deliveries list': {
+      summary: 'List what the forms of a site sent to other programs, and what did not get through',
+      input: { form: 'Only this form, by its name or id', state: 'Only these: waiting, sent or failed', limit: 'How many of each site, the newest first', site: SITE, sites: SITES, allSites: ALL_SITES },
+    },
+    'deliveries resend': {
+      summary: 'Send again what did not get through',
+      input: { deliveries: 'Their ids; see: cliux deliveries list', allFailed: 'All that failed', form: 'With --all-failed: only those of this form', site: SITE, dryRun: 'Only list what would be sent', yes: YES },
+    },
+    'agents setup': { summary: 'Show how to connect an AI app on this computer to Cliux', input: {} },
     'code check': {
       summary: 'Check page code before it reaches a site',
       input: { folder: "The folder of the site's code" },
@@ -239,6 +268,8 @@ export const en = {
     not_approved_yet: () => 'Only a version the Cliux review team approved can go live.',
     plan_required: () => 'The plan of this site does not include being online.',
     version_gone: () => 'That earlier version is no longer kept.',
+    changed_since: () => 'Somebody has changed this since, so it stays as they left it.',
+    already_undone: () => 'That change was taken back before.',
     cannot: ({ message }: Facts) => String(message),
     declined: () => 'You said no on Cliux, so nothing was done.',
     not_approved: ({ why }: Facts) => `It no longer waits for you, and nothing was done.${why ? ` ${why}` : ''}`,
@@ -561,6 +592,70 @@ export const en = {
     twice: (name: string) => `${name} was named twice.`,
     stillHere: (name: string) => `${name} is still here. Delete the file first, or the next push brings it back.`,
     tooMany: (most: number) => `One push takes ${most} files. Name some of them, and send the others after them.`,
+  },
+
+  seo: {
+    reviewed: (count: number) => many(count, 'page'),
+    whole: 'The whole website',
+    fine: 'Nothing to put right.',
+  },
+
+  archive: {
+    first: 'An archive is for keeping and reading. Cliux has no way to put one back, so do not delete a site because you have it.',
+    done: (website: string, site: string, folder: string) => `"${website}" of ${site} is in ${folder}`,
+    pages: 'Pages',
+    code: 'Code',
+    undrawn: (names: string) => `The design of these pages could not be written: ${names}`,
+    without: (what: string) => `Not in it, because this website keeps it in another way: ${what}`,
+    readme: (website: string, site: string, day: string) => `# ${website}, ${site}
+
+What was saved on Cliux on ${day}, published or not.
+
+- \`pages/\`: how each page is made, as the editor keeps it
+- \`code/\`: the code of the website
+- \`content/\`: posts, items, products, translations and more
+- \`archive.json\`: what is here, for a program
+
+This is a copy to keep and to read. It cannot be put back, and pictures are in it only by their addresses. Members, customers, orders and answers to forms are not in it.
+`,
+  },
+
+  undo: {
+    none: 'The command line changed nothing here in the last 30 days.',
+    more: 'There are older ones. --limit shows more.',
+    takenBack: 'taken back',
+    somebody: 'by somebody else',
+    question: 'Put it back?',
+    questionLive: 'Visitors may see it go back at once. Is that right?',
+    wouldGo: (count: number) => `${many(count, 'thing')} would go back to what it was.`,
+    back: (count: number) => `${many(count, 'thing')} went back to what it was.`,
+    left: (count: number) => `${many(count, 'thing')} stays: somebody changed it since.`,
+  },
+
+  deliveries: {
+    kinds: { webhook: 'webhook', slack: 'Slack', sheets: 'Google Sheets' },
+    none: 'Nothing here.',
+    noneIn: (count: number) => `Nothing in ${many(count, 'other site')}.`,
+    more: 'There are older ones. --limit shows more.',
+    sent: 'sent',
+    waiting: 'waits to be sent',
+    trying: (tries: number) => `tried ${many(tries, 'time')}, will be tried again`,
+    failed: (tries: number) => `not sent after ${many(tries, 'try', 'tries')}`,
+    question: (count: number) => `Send ${count === 1 ? 'it' : `these ${count}`} again?`,
+    noneFailed: 'Nothing failed.',
+    wouldGo: (count: number) => `${count} would be sent again.`,
+    again: (count: number) => `${count} on the way again. cliux deliveries list shows what comes of it.`,
+    notFailed: 'did not fail: it is sent already, or is still being tried',
+    notHere: 'is not of this site',
+  },
+
+  agents: {
+    skills: 'Skills for an AI app',
+    connector: 'The address an AI app connects to',
+    type: 'What to type',
+    inside: (app: string) => `in ${app}`,
+    beside: 'An AI app that works in a terminal can use this program as well: cliux commands --json tells it all there is.',
+    alone: 'An AI app that works in a terminal can use this program: cliux commands --json tells it all there is.',
   },
 
   webhook: {

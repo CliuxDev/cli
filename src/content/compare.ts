@@ -161,3 +161,6 @@ export function placeOf(one: One, used: ReadonlySet<string>): string {
   const path = FORMS[one.kind].path(shown, null)
   return FORMS[one.kind].many || !used.has(path.toLowerCase()) ? path : FORMS[one.kind].path(shown, one.id!.replace(/[^a-z0-9]/gi, '').slice(0, 6).toLowerCase())
 }
+
+/** A list with nothing in it is no file, until somebody writes one. */
+export const isThere = ({ kind, local, there }: One): boolean => local !== null || (kind !== 'redirects' && kind !== 'menu') || (there!.rows as unknown[]).length > 0

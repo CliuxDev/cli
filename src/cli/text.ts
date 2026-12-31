@@ -43,3 +43,6 @@ export function columns(rows: ReadonlyArray<readonly [string, string]>, indent =
   const width = Math.max(0, ...rows.map(([left]) => widthOf(left)))
   return rows.map(([left, right]) => `${' '.repeat(indent)}${right ? `${padded(left, width)}  ${right}` : left}`).join('\n')
 }
+
+/** A website by the names it goes by: its site's, and its own where that is another. */
+export const titled = ({ site, website }: { site: { name: string }; website: { name: string } }): string => (site.name === website.name ? bold(site.name) : `${bold(site.name)} / ${website.name}`)

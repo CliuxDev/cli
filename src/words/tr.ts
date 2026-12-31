@@ -6,6 +6,8 @@ import { findingInTurkish } from './tr-findings.ts'
 const SITE = 'Bu klasörün sitesi yerine kullanılacak site; adı ya da kimliği'
 const WEBSITE = 'Web sitesi; adı ya da kimliği'
 const YES = 'Sormadan devam eder'
+const SITES = 'Yalnız bu siteler; adları ya da kimlikleri, aralarında virgülle'
+const ALL_SITES = 'Bu bilgisayarın erişebildiği bütün siteler'
 const SLUG = "Eklentinin Cliux'taki kimliği; buradaki manifest.json dosyasındakinin yerine geçer"
 const AGENCY = 'Eklentiyi yapan ajans; adı ya da kimliği'
 const WAITING = { wait: 'Onaylanıp yayına çıkana kadar bekler', timeout: 'En çok kaç dakika bekleneceği', open: 'Onay sayfasını tarayıcıda açar' }
@@ -14,6 +16,8 @@ const NOT_FOUND = {
   page: 'Böyle bir sayfa yok ya da aynı adı taşıyan birden çok sayfa var.',
   version: 'Böyle bir sürüm yok.',
   approval: 'Bu bilgisayar bu adla bir şey istemedi.',
+  form: 'Burada böyle bir form yok ya da aynı adı taşıyan birden çok form var.',
+  change: 'Komut satırı burada son 30 günde böyle bir değişiklik yapmadı.',
   plugin: 'Ajansın bu kimlikte bir eklentisi yok.',
   page_file: 'Web sitesinin hiçbir sayfasına ait olmayan bir dosya var. Her sayfanın dosyasını `cliux code pull` listeler.',
 }
@@ -55,7 +59,7 @@ export const tr: Words = {
     link: { summary: 'Bu klasörün hangi web sitesi için olduğunu söyler', input: { site: 'Site; adı ya da kimliği', website: 'Web sitesi; adı ya da kimliği' } },
     status: {
       summary: 'Web sitesi yayında mı, neler henüz yayında değil, gösterir',
-      input: { site: SITE, website: WEBSITE, allSites: 'Bu bilgisayarın erişebildiği bütün web siteleri, her biri bir satırda' },
+      input: { site: SITE, website: WEBSITE, sites: SITES, allSites: 'Bu bilgisayarın erişebildiği bütün web siteleri, her biri bir satırda' },
     },
     open: { summary: 'Web sitesini, yönetim panelini ya da düzenleyicisini tarayıcıda açar', input: { what: 'Açılacak yer: console (yönetim paneli), editor (düzenleyici) ya da site', site: SITE, website: WEBSITE } },
     preview: {
@@ -152,6 +156,31 @@ export const tr: Words = {
         ...WAITING,
       },
     },
+    'seo review': {
+      summary: 'Kayıtlı sayfalarda arama motorunun bulamayacağı şeyleri gösterir: başlık, açıklama, görsel metni',
+      input: { site: SITE, website: WEBSITE, sites: SITES, allSites: ALL_SITES },
+    },
+    export: {
+      summary: 'Sayfaları, kodu ve içeriği saklamanız için bir klasöre yazar; geri yüklenemez',
+      input: { folder: 'Yeni bir klasör; yazılmazsa adını siteden ve günden alır', site: SITE, website: WEBSITE },
+    },
+    'changes list': {
+      summary: 'Komut satırının son 30 günde bir sitede neleri değiştirdiğini listeler',
+      input: { limit: 'Kaç tane; en yenisinden başlar', site: SITE },
+    },
+    'changes undo': {
+      summary: 'O değişikliklerden birini önceki hâline döndürür',
+      input: { change: 'Kimliği; bakmak için: cliux changes list', allowLive: 'Ziyaretçiler hemen görecek olsa da geri alır', dryRun: "Cliux'ta dener ve neyin geri döneceğini söyler; hiçbir şey değişmez", yes: YES, site: SITE },
+    },
+    'deliveries list': {
+      summary: 'Bir sitenin formlarının başka programlara neler gönderdiğini ve nelerin ulaşmadığını listeler',
+      input: { form: 'Yalnız bu form; adı ya da kimliği', state: 'Yalnız bunlar: waiting (bekleyen), sent (giden), failed (gitmeyen)', limit: 'Her siteden kaç tane; en yenisinden başlar', site: SITE, sites: SITES, allSites: ALL_SITES },
+    },
+    'deliveries resend': {
+      summary: 'Ulaşmayanları yeniden gönderir',
+      input: { deliveries: 'Kimlikleri; bakmak için: cliux deliveries list', allFailed: 'Gitmeyenlerin hepsi', form: '--all-failed ile: yalnız bu formunkiler', site: SITE, dryRun: 'Yalnız nelerin gönderileceğini listeler', yes: YES },
+    },
+    'agents setup': { summary: "Bu bilgisayardaki bir yapay zekâ uygulamasının Cliux'a nasıl bağlanacağını gösterir", input: {} },
     'code check': {
       summary: 'Sayfa kodunu siteye ulaşmadan denetler',
       input: { folder: 'Sitenin kod klasörü' },
@@ -231,6 +260,8 @@ export const tr: Words = {
     not_approved_yet: () => 'Yalnız Cliux inceleme ekibinin onayladığı bir sürüm yayına çıkabilir.',
     plan_required: () => 'Bu sitenin planında yayında olmak yok.',
     version_gone: () => 'O eski sürüm artık saklanmıyor.',
+    changed_since: () => 'Bunu o günden sonra biri değiştirdi; onun bıraktığı gibi kalıyor.',
+    already_undone: () => 'Bu değişiklik daha önce geri alınmış.',
     cannot: ({ message }) => String(message),
     declined: () => "Cliux'ta hayır dediniz, hiçbir şey yapılmadı.",
     not_approved: ({ why }) => `Bu artık onayınızı beklemiyor, hiçbir şey yapılmadı.${why ? ` ${why}` : ''}`,
@@ -553,6 +584,70 @@ export const tr: Words = {
     twice: (name) => `${name} iki kez yazılmış.`,
     stillHere: (name) => `${name} hâlâ burada. Önce dosyayı silin, yoksa bir sonraki gönderim onu geri getirir.`,
     tooMany: (most) => `Tek seferde ${most} dosya gönderilebilir. Bir kısmının adını yazın, kalanını ardından gönderin.`,
+  },
+
+  seo: {
+    reviewed: (count) => `${count} sayfa`,
+    whole: 'Bütün web sitesi',
+    fine: 'Düzeltilecek bir şey yok.',
+  },
+
+  archive: {
+    first: "Arşiv saklamak ve okumak içindir. Cliux'ta onu geri yüklemenin bir yolu yok; elinizde arşiv var diye siteyi silmeyin.",
+    done: (website, site, folder) => `"${website}" (${site}) şu klasörde: ${folder}`,
+    pages: 'Sayfalar',
+    code: 'Kod',
+    undrawn: (names) => `Şu sayfaların tasarımı yazılamadı: ${names}`,
+    without: (what) => `Web sitesi bunları başka bir biçimde tuttuğu için arşivde yok: ${what}`,
+    readme: (website, site, day) => `# ${website}, ${site}
+
+${day} günü Cliux'ta kayıtlı olan her şey; yayınlanmış olsun olmasın.
+
+- \`pages/\`: her sayfanın nasıl yapıldığı, düzenleyicinin tuttuğu biçimde
+- \`code/\`: web sitesinin kodu
+- \`content/\`: yazılar, öğeler, ürünler, çeviriler ve ötekiler
+- \`archive.json\`: burada ne olduğu, programlar için
+
+Bu, saklamak ve okumak için bir kopyadır. Geri yüklenemez; görseller yalnız adresleriyle yer alır. Üyeler, müşteriler, siparişler ve form cevapları içinde yoktur.
+`,
+  },
+
+  undo: {
+    none: 'Komut satırı son 30 günde burada hiçbir şeyi değiştirmedi.',
+    more: 'Daha eskileri de var. --limit ile daha çoğunu görürsünüz.',
+    takenBack: 'geri alındı',
+    somebody: 'başka biri yaptı',
+    question: 'Geri alınsın mı?',
+    questionLive: 'Ziyaretçiler geri dönüşü hemen görebilir. Doğru mu?',
+    wouldGo: (count) => `${count} şey önceki hâline dönecek.`,
+    back: (count) => `${count} şey önceki hâline döndü.`,
+    left: (count) => `${count} şey olduğu gibi kalıyor: o günden sonra biri değiştirdi.`,
+  },
+
+  deliveries: {
+    kinds: { webhook: 'webhook', slack: 'Slack', sheets: 'Google Sheets' },
+    none: 'Burada bir şey yok.',
+    noneIn: (count) => `Başka ${count} sitede bir şey yok.`,
+    more: 'Daha eskileri de var. --limit ile daha çoğunu görürsünüz.',
+    sent: 'gönderildi',
+    waiting: 'gönderilmeyi bekliyor',
+    trying: (tries) => `${tries} kez denendi, yeniden denenecek`,
+    failed: (tries) => `${tries} denemede gönderilemedi`,
+    question: (count) => (count === 1 ? 'Yeniden gönderilsin mi?' : `Bu ${count} gönderim yeniden yapılsın mı?`),
+    noneFailed: 'Gitmeyen bir şey yok.',
+    wouldGo: (count) => `${count} gönderim yeniden yapılacak.`,
+    again: (count) => `${count} gönderim yeniden yola çıktı. Sonucunu cliux deliveries list gösterir.`,
+    notFailed: 'başarısız değil: ya gönderildi ya da hâlâ deneniyor',
+    notHere: 'bu sitenin değil',
+  },
+
+  agents: {
+    skills: 'Yapay zekâ uygulaması için beceriler',
+    connector: 'Yapay zekâ uygulamasının bağlanacağı adres',
+    type: 'Yazılacaklar',
+    inside: (app) => `${app} içinde`,
+    beside: 'Terminalde çalışan bir yapay zekâ uygulaması bu programı da kullanabilir: her şeyi cliux commands --json anlatır.',
+    alone: 'Terminalde çalışan bir yapay zekâ uygulaması bu programı kullanabilir: her şeyi cliux commands --json anlatır.',
   },
 
   webhook: {
