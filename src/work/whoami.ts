@@ -16,7 +16,7 @@ export async function run(_input: object, context: Context): Promise<Who> {
 
 export function show(who: Who, { terminal, words }: Context): void {
   const { whoami: say } = words
-  const may = [say.reads, who.canWrite && say.writes, who.mayPlugins && say.plugins, who.mayPublish && say.publishes].filter(Boolean).join(', ')
+  const may = [say.reads, who.canWrite && say.writes, who.mayPublish && say.publishes].filter(Boolean).join(', ')
   terminal.result(
     columns([
       [say.account, who.email],
@@ -25,7 +25,7 @@ export function show(who: Who, { terminal, words }: Context): void {
       [say.may, may],
       [say.until, say.day(who.endsAt)],
       [say.sites, who.sites.map((one) => one.name).join(', ') || say.none],
-      [say.agencies, who.agencies.map((one) => (one.allSites ? say.withSites(one.name) : one.name)).join(', ') || say.none],
+      [say.agencies, who.agencies.map((one) => `${one.name} (${[one.allSites && say.allSites, one.plugins && say.itsPlugins].filter(Boolean).join(', ')})`).join(', ') || say.none],
     ], 0)
   )
 }

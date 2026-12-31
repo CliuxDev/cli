@@ -9,11 +9,10 @@ export const output = z.object({
   name: z.string(),
   profile: z.string().nullable(),
   canWrite: z.boolean(),
-  mayPlugins: z.boolean(),
   mayPublish: z.boolean(),
   endsAt: z.string(),
   sites: z.array(z.object({ id: z.string(), name: z.string() })),
-  agencies: z.array(z.object({ id: z.string(), name: z.string(), allSites: z.boolean() })),
+  agencies: z.array(z.object({ id: z.string(), name: z.string(), allSites: z.boolean(), plugins: z.boolean() })),
 })
 
 export const whoami = command({

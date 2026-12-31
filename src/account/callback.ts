@@ -37,8 +37,9 @@ export async function waitForYes(options: { port: number; minutes: number; after
     const [given, its] = [url.searchParams.get('code'), url.searchParams.get('state')]
     // A page that guesses the port has no state. It is answered with nothing, and the waiting goes on.
     if (request.method !== 'GET' || request.headers.host !== `127.0.0.1:${port}` || url.pathname !== '/' || !its || !same(its, state)) return void response.writeHead(404).end()
-    response.writeHead(303, { Location: options.after, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', Connection: 'close' }).end()
-    if (given && /^[\w-]{20,200}$/.test(given)) said(given)
+    const yes = given !== null && /^[\w-]{20,200}$/.test(given)
+    response.writeHead(303, { Location: yes ? options.after : `${options.after}?declined`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', Connection: 'close' }).end()
+    if (yes) said(given)
     else refused(new Refusal('login_cancelled'))
   })
   await new Promise<void>((done, failed) => server.once('error', failed).listen(options.port, '127.0.0.1', done))

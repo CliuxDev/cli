@@ -25,6 +25,8 @@ export const REASONS = {
   login_cancelled: { exit: 1, retryable: false },
   code_expired: { exit: 1, retryable: false },
   access_denied: { exit: 1, retryable: false },
+  read_only: { exit: 1, retryable: false },
+  place_closed: { exit: 1, retryable: false },
   place_not_allowed: { exit: 1, retryable: false },
   cli_closed: { exit: 1, retryable: false },
   upgrade_required: { exit: 1, retryable: false },

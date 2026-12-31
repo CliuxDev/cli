@@ -42,8 +42,8 @@ test('a group alone shows its commands and ends with 2, and its help ends with 0
 })
 
 test('the shared flags are taken anywhere on the line', async () => {
-  assert.match((await cliux(['--lang', 'tr', 'commands'])).out, /Eklentiyi denetle ve/)
-  assert.match((await cliux(['commands', '--lang=tr'])).out, /Eklentiyi denetle ve/)
+  assert.match((await cliux(['--lang', 'tr', 'commands'])).out, /Eklentiyi denetler ve/)
+  assert.match((await cliux(['commands', '--lang=tr'])).out, /Eklentiyi denetler ve/)
   assert.equal((await cliux(['--json', 'commands'])).json.status, 'ok')
 })
 

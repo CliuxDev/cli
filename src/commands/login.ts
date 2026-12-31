@@ -8,7 +8,6 @@ export const output = z.object({
   email: z.string(),
   device: z.string(),
   canWrite: z.boolean(),
-  mayPlugins: z.boolean(),
   endsAt: z.string(),
   keptIn: z.enum(['keychain', 'secret-service', 'windows', 'file']),
 })

@@ -1,0 +1,298 @@
+{
+  "prefix": "/api/cli/v1",
+  "headers": {
+    "command": "cliux-command",
+    "idempotency": "idempotency-key",
+    "agent": "^cliux-cli\\/(\\d+\\.\\d+\\.\\d+)(?:[-+][\\w.-]+)?(?: |$)"
+  },
+  "refusals": {
+    "usage": 400,
+    "not_signed_in": 401,
+    "code_expired": 400,
+    "access_denied": 403,
+    "read_only": 403,
+    "place_not_allowed": 403,
+    "place_closed": 403,
+    "cli_closed": 503,
+    "upgrade_required": 426,
+    "rate_limited": 429,
+    "busy": 409,
+    "outcome_unknown": 409,
+    "server_away": 503
+  },
+  "endpoints": {
+    "GET /about": {
+      "asks": {},
+      "answers": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "open"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "POST /login/exchange": {
+      "asks": {
+        "body": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[\\w-]{43}$"
+            },
+            "verifier": {
+              "type": "string",
+              "pattern": "^[\\w-]{43}$"
+            }
+          },
+          "required": [
+            "code",
+            "verifier"
+          ]
+        }
+      },
+      "answers": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "key",
+          "email",
+          "device",
+          "canWrite",
+          "endsAt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "POST /logout": {
+      "asks": {},
+      "answers": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    "GET /me": {
+      "asks": {},
+      "answers": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "signedInWith": {
+            "type": "string",
+            "enum": [
+              "computer",
+              "key"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "mayPublish": {
+            "type": "boolean"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "agencies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "allSites": {
+                  "type": "boolean"
+                },
+                "plugins": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "allSites",
+                "plugins"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "email",
+          "signedInWith",
+          "name",
+          "canWrite",
+          "mayPublish",
+          "endsAt",
+          "sites",
+          "agencies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "GET /sites": {
+      "asks": {
+        "query": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "search": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "after": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        }
+      },
+      "answers": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "agency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "canWrite": {
+                  "type": "boolean"
+                },
+                "websites": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "published": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "address",
+                      "published"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "agency",
+                "canWrite",
+                "websites"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sites",
+          "next"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

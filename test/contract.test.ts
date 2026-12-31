@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: Apache-2.0
+import assert from 'node:assert/strict'
+import { readdirSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import api from '../contract/api.json' with { type: 'json' }
+import { REASONS } from '../src/cli/refusal.ts'
+import { COMMANDS } from '../src/commands/index.ts'
+
+/*
+  contract/api.json is written from the server: every request it takes, and the
+  name of every "no" it says. What this program asks for is held to it here,
+  so a name one side changed is noticed before anybody runs it.
+*/
+const SRC = new URL('../src/', import.meta.url)
+const asked = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
+  .filter((file) => file.endsWith('.ts'))
+  .flatMap((file) => [...readFileSync(new URL(file.replaceAll('\\', '/'), SRC), 'utf8').matchAll(/\bask(?:<[^>]*>)?\([^)]*?'((?:GET|POST) \/[^']*)'/g)].map(([, line]) => ({ file, line: line! })))
+
+test('every request this program makes is one the server takes', () => {
+  assert.ok(asked.length > 4)
+  assert.deepEqual(asked.filter(({ line }) => !(line in api.endpoints)), [])
+})
+
+test('every "no" of the server has a name and a sentence here', () => {
+  assert.deepEqual(Object.keys(api.refusals).filter((name) => !(name in REASONS)), [])
+})
+
+test('the headers are the ones the server reads', () => {
+  const client = readFileSync(new URL('../src/api/client.ts', import.meta.url), 'utf8').toLowerCase()
+  for (const name of [api.headers.command, api.headers.idempotency]) assert.ok(client.includes(`'${name}'`), name)
+  assert.match('cliux-cli/1.2.3 (darwin; arm64) node/24.0.0', new RegExp(api.headers.agent))
+})
+
+test('a command names only refusals there are', () => {
+  for (const { name, refusals } of COMMANDS) assert.deepEqual(refusals.filter((one) => !(one in REASONS)), [], name)
+})

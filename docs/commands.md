@@ -47,6 +47,8 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 | `login_cancelled` | No, change something first |
 | `code_expired` | No, change something first |
 | `access_denied` | No, change something first |
+| `read_only` | No, change something first |
+| `place_closed` | No, change something first |
 | `place_not_allowed` | No, change something first |
 | `cli_closed` | No, change something first |
 | `upgrade_required` | No, change something first |

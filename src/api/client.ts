@@ -16,6 +16,8 @@ interface Asked {
   body?: unknown
   /** The command, for the record the owner of a site reads: 'code push'. */
   command: string
+  /** Good for one try: a second one would only hear that it was used. */
+  once?: true
 }
 type Said = { data?: unknown; error?: { code?: string; message?: string; facts?: Record<string, string | number>; next?: string; retryAfterSeconds?: number; data?: unknown } }
 
@@ -39,6 +41,7 @@ export async function ask<T>(context: Context, at: { server: string; key?: strin
   }
   const body = method === 'POST' ? JSON.stringify(asked.body ?? {}) : undefined
 
+  const tries = asked.once ? 1 : TRIES
   let mayHaveArrived = false
   for (let tried = 1; ; tried += 1) {
     let answer: Response
@@ -50,7 +53,7 @@ export async function ask<T>(context: Context, at: { server: string; key?: strin
     } catch (error) {
       const why = whyNot(error)
       if (!NOT_SENT.has(why)) mayHaveArrived = true
-      if (tried < TRIES) {
+      if (tried < tries) {
         await pause(tried)
         continue
       }
@@ -60,7 +63,7 @@ export async function ask<T>(context: Context, at: { server: string; key?: strin
     if (answer.ok && said && 'data' in said) return said.data as T
     const refusal = refusalOf(answer, said)
     const wait = said?.error?.retryAfterSeconds ?? Number(answer.headers.get('retry-after') ?? tried)
-    if (tried < TRIES && AGAIN.has(refusal.reason) && wait <= MOST_PAUSE) {
+    if (tried < tries && AGAIN.has(refusal.reason) && wait <= MOST_PAUSE) {
       await pause(wait)
       continue
     }
@@ -81,6 +84,8 @@ function whyNot(error: unknown): string {
 /** The server names the reason; the sentence is ours, in the language of this run. A reason we do not know yet brings its own. */
 function refusalOf(answer: Response, said: Said | null): Refusal {
   const error = said?.error
+  // What it did not take stands in its own sentence, which is in the language of this run as well.
+  if (error?.code === 'usage' && error.message) return new Refusal('usage', { what: error.message })
   if (error?.code && error.code in REASONS) return new Refusal(error.code as Reason, error.facts ?? {}, { ...(error.next ? { next: error.next } : {}), ...(error.data === undefined ? {} : { data: error.data }) })
   if (error?.message) return new Refusal('refused', { code: error.code ?? String(answer.status), message: error.message })
   return new Refusal('server_away', { status: answer.status })

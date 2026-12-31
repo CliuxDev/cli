@@ -14,7 +14,7 @@ import { cliux, emptyFolder } from './helper.ts'
 
 PACE.second = 1
 const KEY = 'made-up-key-of-the-tests-1234567890'
-const ME = { email: 'ada@example.com', signedInWith: 'computer', name: 'Desk', canWrite: true, mayPlugins: false, mayPublish: false, endsAt: '2027-12-31T00:00:00.000Z', sites: [{ id: 's1', name: 'Bakery' }], agencies: [] }
+const ME = { email: 'ada@example.com', signedInWith: 'computer', name: 'Desk', canWrite: true, mayPublish: false, endsAt: '2027-12-31T00:00:00.000Z', sites: [{ id: 's1', name: 'Bakery' }], agencies: [] }
 const closing: Array<() => Promise<void>> = []
 after(async () => {
   for (const close of closing) await close()
@@ -25,7 +25,7 @@ async function computer(more: Answers = {}) {
   let challenge = ''
   const server = await fakeCliux({
     'GET /about': () => ({ data: { open: true } }),
-    'POST /login/exchange': ({ body }) => (body.code === 'a-code-that-is-good-once' && digestOf(body.verifier) === challenge ? { data: { key: KEY, email: 'ada@example.com', device: 'Desk', canWrite: true, mayPlugins: false, endsAt: ME.endsAt } } : { status: 400, error: { code: 'code_expired' } }),
+    'POST /login/exchange': ({ body }) => (body.code === 'a-code-that-is-good-once' && digestOf(body.verifier) === challenge ? { data: { key: KEY, email: 'ada@example.com', device: 'Desk', canWrite: true, endsAt: ME.endsAt } } : { status: 400, error: { code: 'code_expired' } }),
     'GET /me': ({ headers }) => (headers.authorization === `Bearer ${KEY}` ? { data: ME } : { status: 401, error: { code: 'not_signed_in' } }),
     'POST /logout': () => ({ data: {} }),
     ...more,
@@ -91,13 +91,17 @@ test('what goes out with the browser is worth nothing by itself', async () => {
 
 test('a no, an old code and a closed door are three different answers', async () => {
   const it = await computer()
-  const no = await it.signIn((page, back) => back({ error: 'declined', state: page.searchParams.get('state')! }))
+  const to: Array<string | null> = []
+  const answers = (query: Record<string, string>) => async (page: URL) =>
+    to.push((await fetch(`http://127.0.0.1:${page.searchParams.get('port')}/?${new URLSearchParams({ ...query, state: page.searchParams.get('state')! })}`, { redirect: 'manual' })).headers.get('location'))
+  const no = await it.signIn(answers({ error: 'declined' }))
   assert.deepEqual([no.exit, no.last.reason], [1, 'login_cancelled'])
-  const old = await it.signIn((page, back) => back({ code: 'a-code-that-was-used-before', state: page.searchParams.get('state')! }))
+  const old = await it.signIn(answers({ code: 'a-code-that-was-used-before' }))
   assert.equal(old.last.reason, 'code_expired')
-  const closed = await computer({ 'GET /about': () => ({ status: 503, error: { code: 'cli_closed', facts: { why: 'Back at noon.' } } }) })
+  assert.deepEqual(to, [`${it.server.url}/connect/cli/done?declined`, `${it.server.url}/connect/cli/done`])
+  const closed = await computer({ 'GET /about': () => ({ status: 503, error: { code: 'cli_closed', message: 'Closed.' } }) })
   const said = await closed.run('login')
-  assert.deepEqual([said.exit, said.err.trim()], [1, 'Not done. Back at noon.'])
+  assert.deepEqual([said.exit, said.err.trim()], [1, 'Not done. The command line is switched off at the moment.'])
 })
 
 test('the browser of this computer alone can answer', async () => {
@@ -206,4 +210,11 @@ test('a list in pages is one list', async () => {
   await it.signIn(yes)
   const { out } = await it.run('sites', 'list')
   assert.match(out, /Site s1.*s1\n +Main +https:\/\/s1\.example\n.*Site s2.*only to look at, s2/s)
+})
+
+test('a code is sent once, and what stopped it is what is said', async () => {
+  const it = await computer({ 'POST /login/exchange': () => ({ status: 503, error: { code: 'server_away', message: 'away' } }) })
+  const { last } = await it.signIn(yes)
+  assert.deepEqual([last.reason, last.message], ['server_away', 'Cliux did not answer as it should. Try again in a few minutes.'])
+  assert.equal(it.server.heard.filter((one) => one.line === 'POST /login/exchange').length, 1)
 })

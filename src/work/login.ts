@@ -39,16 +39,16 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
     if (!json) terminal.say(`${words.login.open}\n\n  ${bold(url)}\n\n${words.login.waits}`)
     if (!terminal.env.SSH_CONNECTION && !terminal.env.CI) openUrl(url)
     const code = await Promise.race([waiting.code, stopped])
-    const made = await ask<Exchanged>(context, { server }, 'POST /login/exchange', { command: 'login', body: { code, verifier: waiting.verifier } })
+    const made = await ask<Exchanged>(context, { server }, 'POST /login/exchange', { command: 'login', body: { code, verifier: waiting.verifier }, once: true })
     hide(made.key)
     const profile = context.profile ?? made.email
     const keptIn = await keepKey(profile, made.key, terminal.env)
-    const { email, device, canWrite, mayPlugins, endsAt } = made
+    const { email, device, canWrite, endsAt } = made
     change(terminal.env, (settings) => {
       settings.profiles[profile] = { email, server, device, kept: keptIn, endsAt }
       settings.current = profile
     })
-    return { profile, email, device, canWrite, mayPlugins, endsAt, keptIn }
+    return { profile, email, device, canWrite, endsAt, keptIn }
   } finally {
     stop()
   }

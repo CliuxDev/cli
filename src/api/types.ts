@@ -8,7 +8,6 @@ export interface Exchanged {
   email: string
   device: string
   canWrite: boolean
-  mayPlugins: boolean
   endsAt: string
 }
 
@@ -17,11 +16,10 @@ export interface Me {
   signedInWith: 'computer' | 'key'
   name: string
   canWrite: boolean
-  mayPlugins: boolean
   mayPublish: boolean
   endsAt: string
   sites: Array<{ id: string; name: string }>
-  agencies: Array<{ id: string; name: string; allSites: boolean }>
+  agencies: Array<{ id: string; name: string; allSites: boolean; plugins: boolean }>
 }
 
 export interface SitesPage {
