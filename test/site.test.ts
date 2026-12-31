@@ -138,8 +138,15 @@ test('nothing saved, a draft that moved on and a plan that ended are told apart'
   let error = { code: 'draft_changed' } as object
   const it = await signedIn({ [`GET ${W1}`]: () => ({ data: statusOf({ changes }) }), [`POST ${W1}/publish`]: () => ({ status: 409, error }) })
   await it.run('link', '--site', 'Bakery')
-  assert.equal((await it.run('publish', '--json')).json.reason, 'nothing_changed')
+  // Nothing to publish is not a failure: a build that runs on every commit goes on.
+  const none = await it.run('publish', '--wait', '--json')
+  assert.deepEqual([none.exit, none.json.data.state], [0, 'unchanged'])
+  assert.equal(it.server.heard.some(({ line }) => line === `POST ${W1}/publish`), false)
   changes = statusOf().changes
+  error = { code: 'nothing_changed' }
+  const meanwhile = await it.run('publish', '--json')
+  assert.deepEqual([meanwhile.exit, meanwhile.json.data.state], [0, 'unchanged'])
+  error = { code: 'draft_changed' }
   assert.equal((await it.run('publish', '--json')).json.reason, 'draft_changed')
   error = { code: 'cannot', message: 'Another publish is running.', facts: { why: 'publish_running' } }
   const { json } = await it.run('publish', '--json')

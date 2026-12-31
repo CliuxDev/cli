@@ -66,6 +66,10 @@ It speaks English and Turkish: the language of your computer, or `--lang tr`. Th
 
 `--json` gives one document with a `reason` that does not change, and `cliux commands --json` gives every command with its input and output. See [how a command answers](docs/commands.md#how-a-command-answers).
 
+## In a build
+
+With a key you make on Cliux, the same commands run where nobody is signed in: see [In GitHub Actions](docs/github.md).
+
 ## Something is wrong?
 
 Open an [issue](https://github.com/Cliuxcom/cli/issues). For a security problem, see [SECURITY.md](SECURITY.md). For your account, [write to us](https://cliux.com/company/contact). We take no code from outside yet, see [CONTRIBUTING.md](CONTRIBUTING.md).

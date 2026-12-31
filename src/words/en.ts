@@ -387,6 +387,7 @@ export const en = {
     title: (website: string, site: string) => `Goes live on "${website}" of ${site}`,
     approve: 'Read it and approve it on Cliux. Nothing goes live before that:',
     waits: 'Waiting for your decision. Ctrl+C stops the waiting, not the request.',
+    unchanged: (website: string) => `Everything saved on "${website}" is live already.`,
     running: 'It is on its way. Waiting until visitors see it.',
     started: (version: number) => `Version ${version} is on its way.`,
     live: (version: number | null, address: string | null) => `${version === null ? 'It' : `Version ${version}`} is live.${address ? ` ${address}` : ''}`,

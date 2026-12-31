@@ -379,6 +379,7 @@ export const tr: Words = {
     title: (website, site) => `Yayına çıkacaklar: "${website}" (${site})`,
     approve: "Cliux'ta okuyup onaylayın. Onaydan önce hiçbir şey yayına çıkmaz:",
     waits: 'Kararınız bekleniyor. Ctrl+C beklemeyi durdurur, isteği değil.',
+    unchanged: (website) => `"${website}" üzerinde kaydedilen her şey zaten yayında.`,
     running: 'Yola çıktı. Ziyaretçiler görene kadar bekleniyor.',
     started: (version) => `Sürüm ${version} yola çıktı.`,
     live: (version, address) => `${version === null ? 'Yayında' : `Sürüm ${version} yayında`}.${address ? ` ${address}` : ''}`,

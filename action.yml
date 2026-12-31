@@ -1,0 +1,16 @@
+name: Cliux
+description: Run commands of the Cliux command line with the key of a site or an agency
+branding: { icon: terminal, color: gray-dark }
+inputs:
+  token:
+    description: The key, from a secret of the repository. It is made on Cliux, in the settings of the site or the agency, under Command line
+    required: true
+  run:
+    description: The commands, one on a line, without the word cliux. The first one that fails ends the step
+    required: true
+  folder:
+    description: The folder with cliux.json, or the one of the plugin
+    default: .
+runs:
+  using: node24
+  main: action/main.mjs
