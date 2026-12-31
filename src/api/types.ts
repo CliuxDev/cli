@@ -26,3 +26,47 @@ export interface SitesPage {
   sites: Array<{ id: string; name: string; agency: string | null; canWrite: boolean; websites: Array<{ id: string; name: string; address: string | null; published: boolean }> }>
   next: string | null
 }
+
+export interface WebsiteStatus {
+  site: { id: string; name: string }
+  website: { id: string; name: string; published: boolean; address: string | null }
+  lastPublishedAt: string | null
+  publishingNow: boolean
+  changes: { draft: string; first: boolean; pages: Array<{ id: string; name: string; what: 'new' | 'changed' | 'removed' }>; parts: string[] } | null
+  brokenCode: Array<{ file: string; line: number }>
+  domains: Array<{ domain: string; main: boolean; state: string }>
+  waiting: Array<{ id: string; command: string; approveAt: string; until: string }>
+  links: { console: string; editor: string | null }
+}
+
+/** What a request only a person lets happen comes to: it waits for them, or a key that may has begun. */
+export interface Started {
+  approval: { id: string; what: string; approveAt: string; until: string } | null
+  run: { id: string; version: number } | null
+}
+
+interface Why {
+  code: string
+  message: string
+}
+
+export interface Approval {
+  id: string
+  command: string
+  place: string
+  state: 'waiting' | 'running' | 'done' | 'failed' | 'declined' | 'expired' | 'cancelled'
+  why: Why | null
+  left: Array<{ id: string; why: Why }>
+  approveAt: string | null
+  until: string
+}
+
+export interface Versions {
+  versions: Array<{ id: string; version: number; at: string; what: 'publish' | 'rollback' | 'unpublish'; result: 'live' | 'failed' | 'running'; why: Why | null; current: boolean }>
+}
+
+export interface Preview {
+  url: string
+  page: { id: string; name: string }
+  until: string
+}

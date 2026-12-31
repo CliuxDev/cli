@@ -15,6 +15,14 @@ export async function ask(context: Context, one: { flag: string; question: strin
   return said
 }
 
+/** A yes or a no. A no ends the command as Ctrl+C does. */
+export async function agree(context: Context, one: { flag: string; question: string }): Promise<void> {
+  mustBeAsked(context, one.flag)
+  const { confirm, isCancel } = await import('@clack/prompts')
+  const said = await confirm({ message: one.question, initialValue: false, active: context.words.yes, inactive: context.words.no, output: process.stderr })
+  if (isCancel(said) || !said) throw new Refusal('cancelled')
+}
+
 export async function choose<Value extends string>(context: Context, one: { flag: string; question: string; options: Array<{ value: Value; label: string }> }): Promise<Value> {
   mustBeAsked(context, one.flag)
   const { select, isCancel } = await import('@clack/prompts')

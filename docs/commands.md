@@ -8,6 +8,13 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 - [`cliux profiles list`](#cliux-profiles-list)
 - [`cliux profiles use`](#cliux-profiles-use)
 - [`cliux sites list`](#cliux-sites-list)
+- [`cliux link`](#cliux-link)
+- [`cliux status`](#cliux-status)
+- [`cliux open`](#cliux-open)
+- [`cliux preview`](#cliux-preview)
+- [`cliux publish`](#cliux-publish)
+- [`cliux versions list`](#cliux-versions-list)
+- [`cliux rollback`](#cliux-rollback)
 - [`cliux plugins init`](#cliux-plugins-init)
 - [`cliux plugins dev`](#cliux-plugins-dev)
 - [`cliux plugins check`](#cliux-plugins-check)
@@ -43,6 +50,10 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 | `receiver_refused` | Yes, later |
 | `signature_mismatch` | No, change something first |
 | `not_healthy` | No, change something first |
+| `not_linked` | No, change something first |
+| `linked_elsewhere` | No, change something first |
+| `project_invalid` | No, change something first |
+| `site_unconfirmed` | No, change something first |
 | `not_signed_in` | No, change something first |
 | `login_cancelled` | No, change something first |
 | `code_expired` | No, change something first |
@@ -50,6 +61,17 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 | `read_only` | No, change something first |
 | `place_closed` | No, change something first |
 | `place_not_allowed` | No, change something first |
+| `not_found` | No, change something first |
+| `not_published` | No, change something first |
+| `nothing_changed` | No, change something first |
+| `draft_changed` | Yes, later |
+| `plan_required` | No, change something first |
+| `version_gone` | No, change something first |
+| `cannot` | No, change something first |
+| `declined` | No, change something first |
+| `not_approved` | No, change something first |
+| `publish_failed` | Yes, later |
+| `wait_timeout` | Yes, later |
 | `cli_closed` | No, change something first |
 | `upgrade_required` | No, change something first |
 | `rate_limited` | Yes, later |
@@ -177,6 +199,184 @@ With every command
 Examples
   cliux sites list
   cliux sites list bakery --json
+```
+
+## cliux link
+
+```
+Say which website this folder is for
+
+Usage: cliux link [flags]
+
+Flags
+  --site <value>     The site, by its name or id
+  --website <value>  The website, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux link
+  cliux link --site "Bakery" --website "Main website"
+```
+
+## cliux status
+
+```
+Show whether a website is live, and what is not live yet
+
+Usage: cliux status [flags]
+
+Flags
+  --site <value>     The site, by its name or id, in place of the one this folder is for
+  --website <value>  The website, by its name or id
+  --all-sites        Every website this computer may reach, one line each
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux status
+  cliux status --all-sites
+  cliux status --site "Bakery" --json
+```
+
+## cliux open
+
+```
+Open the website, its console or its editor in your browser
+
+Usage: cliux open [what] [flags]
+
+  [what]  What to open: console, editor or site (if left out: console)
+
+Flags
+  --site <value>     The site, by its name or id, in place of the one this folder is for
+  --website <value>  The website, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux open
+  cliux open editor
+```
+
+## cliux preview
+
+```
+Make a link that shows what is saved to whoever has it
+
+Usage: cliux preview [page] [flags]
+
+  [page]  The page it opens at, by its address or name; the home page if left out
+
+Flags
+  --days <value>     How many days it works (if left out: 7)
+  -y, --yes          Go on without asking
+  --site <value>     The site, by its name or id, in place of the one this folder is for
+  --website <value>  The website, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux preview
+  cliux preview about --days 30 --yes
+```
+
+## cliux publish
+
+```
+Ask for what is saved to go live; you approve it on Cliux
+
+Usage: cliux publish [flags]
+
+Flags
+  --wait             Wait until it is approved and live
+  --timeout <value>  How many minutes to wait (if left out: 10)
+  --open             Open the page to approve it on in your browser
+  --dry-run          Only list what would go live
+  --site <value>     The site, by its name or id, in place of the one this folder is for
+  --website <value>  The website, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux publish
+  cliux publish --wait
+  cliux publish --dry-run --json
+```
+
+## cliux versions list
+
+```
+List the last times the website was published
+
+Usage: cliux versions list [flags]
+
+Flags
+  --site <value>     The site, by its name or id, in place of the one this folder is for
+  --website <value>  The website, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux versions list
+```
+
+## cliux rollback
+
+```
+Ask for an earlier version to go live again; you approve it on Cliux
+
+Usage: cliux rollback <version> [flags]
+
+  <version>  Its number; see: cliux versions list
+
+Flags
+  --wait             Wait until it is approved and live
+  --timeout <value>  How many minutes to wait (if left out: 10)
+  --open             Open the page to approve it on in your browser
+  --site <value>     The site, by its name or id, in place of the one this folder is for
+  --website <value>  The website, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux rollback 12
+  cliux rollback 12 --wait
 ```
 
 ## cliux plugins init

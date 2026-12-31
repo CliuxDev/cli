@@ -2,6 +2,18 @@
 type Facts = Record<string, string | number>
 const many = (count: number, one: string, more = `${one}s`) => `${count} ${count === 1 ? one : more}`
 
+// What the same flag means in every command that takes it.
+const SITE = 'The site, by its name or id, in place of the one this folder is for'
+const WEBSITE = 'The website, by its name or id'
+const YES = 'Go on without asking'
+const WAITING = { wait: 'Wait until it is approved and live', timeout: 'How many minutes to wait', open: 'Open the page to approve it on in your browser' }
+const NOT_FOUND = {
+  website: 'That website is no longer there.',
+  page: 'There is no such page, or more than one is called that.',
+  version: 'There is no such version.',
+  approval: 'This computer asked for nothing by that name.',
+}
+
 /**
  * Every sentence the program says, in English. `tr.ts` holds the same keys.
  * Names of commands, flags and refusals, and everything in `--json`, are not
@@ -10,6 +22,9 @@ const many = (count: number, one: string, more = `${one}s`) => `${count} ${count
 export const en = {
   failed: 'Not done.',
   next: 'Next:',
+
+  yes: 'Yes',
+  no: 'No',
 
   help: {
     about: 'Cliux from the terminal: build plugins, check page code, try form deliveries.',
@@ -32,6 +47,25 @@ export const en = {
     'profiles list': { summary: 'List the accounts on this computer', input: {} },
     'profiles use': { summary: 'Choose the account the next commands use', input: { name: 'The name of the account' } },
     'sites list': { summary: 'List the sites you chose for this computer', input: { search: 'Only sites and websites with this in their name' } },
+    link: { summary: 'Say which website this folder is for', input: { site: 'The site, by its name or id', website: 'The website, by its name or id' } },
+    status: {
+      summary: 'Show whether a website is live, and what is not live yet',
+      input: { site: SITE, website: WEBSITE, allSites: 'Every website this computer may reach, one line each' },
+    },
+    open: { summary: 'Open the website, its console or its editor in your browser', input: { what: 'What to open: console, editor or site', site: SITE, website: WEBSITE } },
+    preview: {
+      summary: 'Make a link that shows what is saved to whoever has it',
+      input: { page: 'The page it opens at, by its address or name; the home page if left out', days: 'How many days it works', yes: YES, site: SITE, website: WEBSITE },
+    },
+    publish: {
+      summary: 'Ask for what is saved to go live; you approve it on Cliux',
+      input: { ...WAITING, dryRun: 'Only list what would go live', site: SITE, website: WEBSITE },
+    },
+    'versions list': { summary: 'List the last times the website was published', input: { site: SITE, website: WEBSITE } },
+    rollback: {
+      summary: 'Ask for an earlier version to go live again; you approve it on Cliux',
+      input: { version: 'Its number; see: cliux versions list', ...WAITING, site: SITE, website: WEBSITE },
+    },
     'plugins init': {
       summary: 'Start a new plugin in a folder of its own',
       input: { folder: 'Where to put it; named after the plugin if left out', name: 'What the plugin is called', kind: 'What it shows: something on a page, a screen in the console, or both' },
@@ -74,11 +108,12 @@ export const en = {
     missing: (name: string) => `${name} is missing.`,
     oneOf: (name: string, choices: string) => `${name} is one of: ${choices}.`,
     badValue: (name: string, value: string) => `"${value}" does not fit ${name}.`,
+    notTogether: (one: string, other: string) => `${one} and ${other} do not go together.`,
   },
 
   refusals: {
     usage: ({ what }: Facts) => String(what),
-    cancelled: () => 'You stopped it. Nothing was changed.',
+    cancelled: ({ waits }: Facts): string => (waits ? 'You stopped the waiting. What was asked for goes on: cliux status shows where it is.' : 'You stopped it. Nothing was changed.'),
     unexpected: ({ report }: Facts) => `Something went wrong in the program itself. A report is in ${report}. It was sent to nobody; attach it if you write to us.`,
     check_failed: ({ count }: Facts) => `${many(Number(count), 'thing')} to put right.`,
     check_unavailable: ({ why }: Facts) => `It could not be checked: ${why}`,
@@ -92,6 +127,10 @@ export const en = {
     receiver_refused: ({ status }: Facts) => `Your program answered ${status}. Cliux counts only 200 to 299 as received.`,
     signature_mismatch: ({ why }: Facts) => String(why),
     not_healthy: ({ names }: Facts) => `To put right: ${names}.`,
+    not_linked: () => 'This folder is not linked to a website yet. Link it, or name one with --site.',
+    linked_elsewhere: ({ file }: Facts) => `This folder holds the code of another website. Use another folder, or delete ${file} first.`,
+    project_invalid: ({ file, why }: Facts) => `${file} cannot be used: ${why}`,
+    site_unconfirmed: ({ site }: Facts) => `Nothing on "${site}" was ever changed from this computer. Link its folder first, so that it is certain which site is meant.`,
     not_signed_in: () => 'You are not signed in here, or this sign-in has ended.',
     login_cancelled: () => 'Nobody said yes in the browser, so you are not signed in.',
     code_expired: () => 'The yes from the browser was too old or used before. Sign in again.',
@@ -99,6 +138,17 @@ export const en = {
     read_only: () => 'You let this computer only look. Sign in again and allow changes.',
     place_closed: () => 'The command line is switched off there. Whoever the place belongs to can switch it on, on the command line page of its settings.',
     place_not_allowed: () => 'This sign-in may not reach that place. Sign in again and choose it, or use another account.',
+    not_found: ({ what }: Facts) => NOT_FOUND[what as keyof typeof NOT_FOUND] ?? 'What you named is not there.',
+    not_published: ({ website }: Facts) => `${website} is not live yet, so there is nothing to open.`,
+    nothing_changed: () => 'Everything saved is live already. There is nothing to publish.',
+    draft_changed: () => 'Something was saved while you were looking. Run it again to see it.',
+    plan_required: () => 'The plan of this site does not include being online.',
+    version_gone: () => 'That earlier version is no longer kept.',
+    cannot: ({ message }: Facts) => String(message),
+    declined: () => 'You said no on Cliux, so nothing was done.',
+    not_approved: ({ why }: Facts) => `It no longer waits for you, and nothing was done.${why ? ` ${why}` : ''}`,
+    publish_failed: ({ why }: Facts) => `It did not go live. ${why || 'Visitors still see the website as it was.'}`,
+    wait_timeout: ({ minutes }: Facts) => `Nobody decided within ${many(Number(minutes), 'minute')}. It still waits for you on Cliux.`,
     cli_closed: () => 'The command line is switched off at the moment.',
     upgrade_required: ({ minimum }: Facts) => `This version is too old for Cliux now. It takes ${minimum} or newer.`,
     rate_limited: ({ seconds }: Facts) => `Too many requests.${seconds ? ` Try again in ${many(Number(seconds), 'second')}.` : ' Try again in a minute.'}`,
@@ -146,6 +196,85 @@ export const en = {
   },
 
   sites: { none: 'No site fits.', readOnly: 'only to look at', notPublished: 'not published' },
+
+  where: {
+    noSites: 'This computer was given no site. Sign in again and choose one.',
+    noWebsite: (site: string) => `"${site}" has no website yet.`,
+    whichSite: 'Which site?',
+    whichWebsite: (site: string) => `Which website of "${site}"?`,
+    none: (flag: string, said: string) => `${flag}: nothing here is called "${said}".`,
+    several: (flag: string, ids: string) => `${flag}: several are called that. Use the id: ${ids}`,
+    first: (site: string, account: string) => `This is the first change of "${site}" from this computer, as ${account}.`,
+    goOn: 'Go on?',
+  },
+
+  link: {
+    done: (website: string, site: string, file: string) => `This folder is for "${website}" of ${site}. It is written in ${file}; keep it with your files.`,
+    readOnly: 'This computer may only look at it.',
+  },
+
+  changes: {
+    all: (pages: number) => `everything, ${many(pages, 'page')}`,
+    page: { new: 'new', changed: 'changed', removed: 'taken off the site' },
+    beside: 'Also',
+    parts: { details: 'name, description or icon', look: 'colors', header: 'the header', footer: 'the footer', menu: 'the menu', phone: 'the phone bar', social: 'social links', code: 'code' },
+  },
+
+  status: {
+    published: 'Published',
+    notLive: 'Not live yet',
+    code: 'Code',
+    domains: 'Domains',
+    waiting: 'Waits for you',
+    nothing: 'nothing, all of it is live',
+    unknown: 'could not be found out now',
+    live: 'live',
+    neverLive: 'not live yet',
+    publishingNow: 'being published now',
+    allLive: 'nothing new',
+    waits: (count: number) => `${many(count, 'change')} not live yet`,
+    broken: (count: number) => `${many(count, 'file')} of code does not run`,
+    brokenAt: (file: string, line: number) => `${file}, line ${line}: a browser cannot read it`,
+    toDecide: (count: number) => `${count} waiting for you`,
+    domainStates: {
+      working: 'connected',
+      dns: 'its DNS records do not point at Cliux yet',
+      certificate: 'its certificate is being made',
+      connecting: 'being connected',
+      error: 'connecting it failed',
+      claimed: 'held until it is paid',
+      buying: 'being bought',
+      expiring: 'connected, runs out soon',
+      grace: 'ran out, can still be renewed',
+      expired: 'ran out',
+      moving: 'being moved',
+      suspended: 'suspended',
+    },
+  },
+
+  preview: {
+    question: (website: string, days: number) => `Make a link that shows what is saved on "${website}" to whoever has it, for ${many(days, 'day')}?`,
+    about: (page: string, until: string) => `It opens at "${page}" and works until ${until}. Code does not run in it.`,
+  },
+
+  publish: {
+    title: (website: string, site: string) => `Goes live on "${website}" of ${site}`,
+    approve: 'Read it and approve it on Cliux. Nothing goes live before that:',
+    waits: 'Waiting for your decision. Ctrl+C stops the waiting, not the request.',
+    running: 'It is on its way. Waiting until visitors see it.',
+    started: (version: number) => `Version ${version} is on its way.`,
+    live: (version: number | null, address: string | null) => `${version === null ? 'It' : `Version ${version}`} is live.${address ? ` ${address}` : ''}`,
+  },
+
+  rollback: { draftStays: 'What is saved stays as it is, so the next publish brings it back.' },
+
+  versions: {
+    none: 'It was never published.',
+    current: 'visitors see this one',
+    running: 'on its way',
+    failed: (why: string) => `did not go live. ${why}`,
+    what: { publish: 'published', rollback: 'put back', unpublish: 'taken offline' },
+  },
 
   init: {
     name: 'What is the plugin called?',

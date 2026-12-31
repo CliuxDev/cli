@@ -2,9 +2,23 @@
 import type { Words } from './index.ts'
 import { findingInTurkish } from './tr-findings.ts'
 
+const SITE = 'Bu klasörün sitesi yerine kullanılacak site; adı ya da kimliği'
+const WEBSITE = 'Web sitesi; adı ya da kimliği'
+const YES = 'Sormadan devam eder'
+const WAITING = { wait: 'Onaylanıp yayına çıkana kadar bekler', timeout: 'En çok kaç dakika bekleneceği', open: 'Onay sayfasını tarayıcıda açar' }
+const NOT_FOUND = {
+  website: 'Bu web sitesi artık yok.',
+  page: 'Böyle bir sayfa yok ya da aynı adı taşıyan birden çok sayfa var.',
+  version: 'Böyle bir sürüm yok.',
+  approval: 'Bu bilgisayar bu adla bir şey istemedi.',
+}
+
 export const tr: Words = {
   failed: 'Yapılmadı.',
   next: 'Sıradaki:',
+
+  yes: 'Evet',
+  no: 'Hayır',
 
   help: {
     about: 'Terminalden Cliux: eklenti geliştirme, sayfa kodu denetimi, form gönderimi denemesi.',
@@ -27,6 +41,25 @@ export const tr: Words = {
     'profiles list': { summary: 'Bu bilgisayardaki hesapları listeler', input: {} },
     'profiles use': { summary: 'Sonraki komutların kullanacağı hesabı seçer', input: { name: 'Hesabın adı' } },
     'sites list': { summary: 'Bu bilgisayar için seçtiğiniz siteleri listeler', input: { search: 'Yalnız adında bu geçen siteler ve web siteleri' } },
+    link: { summary: 'Bu klasörün hangi web sitesi için olduğunu söyler', input: { site: 'Site; adı ya da kimliği', website: 'Web sitesi; adı ya da kimliği' } },
+    status: {
+      summary: 'Web sitesi yayında mı, neler henüz yayında değil, gösterir',
+      input: { site: SITE, website: WEBSITE, allSites: 'Bu bilgisayarın erişebildiği bütün web siteleri, her biri bir satırda' },
+    },
+    open: { summary: 'Web sitesini, yönetim panelini ya da düzenleyicisini tarayıcıda açar', input: { what: 'Açılacak yer: console (yönetim paneli), editor (düzenleyici) ya da site', site: SITE, website: WEBSITE } },
+    preview: {
+      summary: 'Kaydedilmiş hâli, elinde bağlantı olan herkese gösteren bir bağlantı oluşturur',
+      input: { page: 'Açılacağı sayfa; adresi ya da adı. Belirtilmezse ana sayfa', days: 'Kaç gün çalışacağı', yes: YES, site: SITE, website: WEBSITE },
+    },
+    publish: {
+      summary: "Kaydedilenlerin yayına çıkmasını ister; onayı Cliux'ta siz verirsiniz",
+      input: { ...WAITING, dryRun: 'Yalnız yayına çıkacakları listeler', site: SITE, website: WEBSITE },
+    },
+    'versions list': { summary: 'Web sitesinin son yayınlarını listeler', input: { site: SITE, website: WEBSITE } },
+    rollback: {
+      summary: "Eski bir sürümün yeniden yayına çıkmasını ister; onayı Cliux'ta siz verirsiniz",
+      input: { version: 'Sürümün numarası; görmek için: cliux versions list', ...WAITING, site: SITE, website: WEBSITE },
+    },
     'plugins init': {
       summary: 'Kendi klasöründe yeni bir eklenti başlatır',
       input: { folder: 'Nereye konacağı; yazılmazsa eklentinin adını alır', name: 'Eklentinin adı', kind: 'Ne göstereceği: sayfada bir bileşen, konsolda bir ekran ya da ikisi' },
@@ -69,11 +102,12 @@ export const tr: Words = {
     missing: (name) => `${name} eksik.`,
     oneOf: (name, choices) => `${name} şunlardan biri olabilir: ${choices}.`,
     badValue: (name, value) => `"${value}", ${name} için uygun değil.`,
+    notTogether: (one, other) => `${one} ile ${other} birlikte kullanılamaz.`,
   },
 
   refusals: {
     usage: ({ what }) => String(what),
-    cancelled: () => 'Durdurdunuz. Hiçbir şey değişmedi.',
+    cancelled: ({ waits }) => (waits ? 'Beklemeyi durdurdunuz. İstenen iş sürüyor; nerede olduğunu cliux status gösterir.' : 'Durdurdunuz. Hiçbir şey değişmedi.'),
     unexpected: ({ report }) => `Programın kendisinde bir hata oldu. Raporu şurada: ${report}. Kimseye gönderilmedi; bize yazarsanız ekleyebilirsiniz.`,
     check_failed: ({ count }) => `Düzeltilecek ${count} şey var.`,
     check_unavailable: ({ why }) => `Denetlenemedi: ${why}`,
@@ -87,6 +121,10 @@ export const tr: Words = {
     receiver_refused: ({ status }) => `Programınız ${status} cevabını verdi. Cliux yalnız 200 ile 299 arasını teslim edilmiş sayar.`,
     signature_mismatch: ({ why }) => String(why),
     not_healthy: ({ names }) => `Düzeltilecekler: ${names}.`,
+    not_linked: () => 'Bu klasör henüz bir web sitesine bağlı değil. Bağlayın ya da --site ile adını yazın.',
+    linked_elsewhere: ({ file }) => `Bu klasörde başka bir web sitesinin kodu var. Başka bir klasör kullanın ya da önce ${file} dosyasını silin.`,
+    project_invalid: ({ file, why }) => `${file} kullanılamıyor: ${why}`,
+    site_unconfirmed: ({ site }) => `Bu bilgisayardan "${site}" sitesinde daha önce hiçbir şey değiştirilmedi. Hangi sitenin kastedildiği kesin olsun diye önce klasörünü bağlayın.`,
     not_signed_in: () => 'Burada giriş yapmadınız ya da bu giriş sona erdi.',
     login_cancelled: () => 'Tarayıcıda onay verilmedi, giriş yapılmadı.',
     code_expired: () => 'Tarayıcıdan gelen onay eskimiş ya da daha önce kullanılmış. Yeniden giriş yapın.',
@@ -94,6 +132,17 @@ export const tr: Words = {
     read_only: () => 'Bu bilgisayara yalnız bakma izni verdiniz. Yeniden giriş yapıp değiştirmeye izin verin.',
     place_closed: () => 'Komut satırı orada kapalı. Yerin sahibi, ayarlarındaki komut satırı sayfasından açabilir.',
     place_not_allowed: () => 'Bu girişin oraya erişimi yok. Yeniden giriş yapıp orayı seçin ya da başka hesap kullanın.',
+    not_found: ({ what }) => NOT_FOUND[what as keyof typeof NOT_FOUND] ?? 'Adını yazdığınız şey burada yok.',
+    not_published: ({ website }) => `${website} henüz yayında değil, açılacak bir şey yok.`,
+    nothing_changed: () => 'Kaydedilen her şey zaten yayında. Yayınlanacak bir şey yok.',
+    draft_changed: () => 'Siz bakarken bir şey kaydedildi. Görmek için komutu yeniden çalıştırın.',
+    plan_required: () => 'Bu sitenin planında yayında olmak yok.',
+    version_gone: () => 'O eski sürüm artık saklanmıyor.',
+    cannot: ({ message }) => String(message),
+    declined: () => "Cliux'ta hayır dediniz, hiçbir şey yapılmadı.",
+    not_approved: ({ why }) => `Bu artık onayınızı beklemiyor, hiçbir şey yapılmadı.${why ? ` ${why}` : ''}`,
+    publish_failed: ({ why }) => `Yayına çıkmadı. ${why || 'Ziyaretçiler web sitesini eski hâliyle görüyor.'}`,
+    wait_timeout: ({ minutes }) => `${minutes} dakika içinde karar verilmedi. Cliux'ta sizi beklemeye devam ediyor.`,
     cli_closed: () => 'Komut satırı şu anda kapalı.',
     upgrade_required: ({ minimum }) => `Bu sürüm artık Cliux için eski. En az gereken sürüm: ${minimum}`,
     rate_limited: ({ seconds }) => `Çok fazla istek.${seconds ? ` ${seconds} saniye sonra yeniden deneyin.` : ' Bir dakika sonra yeniden deneyin.'}`,
@@ -141,6 +190,85 @@ export const tr: Words = {
   },
 
   sites: { none: 'Uyan site yok.', readOnly: 'yalnız bakılabilir', notPublished: 'yayında değil' },
+
+  where: {
+    noSites: 'Bu bilgisayara hiçbir site verilmedi. Yeniden giriş yapıp bir site seçin.',
+    noWebsite: (site) => `"${site}" sitesinde henüz web sitesi yok.`,
+    whichSite: 'Hangi site?',
+    whichWebsite: (site) => `"${site}" sitesinin hangi web sitesi?`,
+    none: (flag, said) => `${flag}: "${said}" adında bir şey yok.`,
+    several: (flag, ids) => `${flag}: bu adı taşıyan birden çok kayıt var. Kimliğini yazın: ${ids}`,
+    first: (site, account) => `"${site}" bu bilgisayardan ilk kez değiştirilecek. Hesap: ${account}.`,
+    goOn: 'Devam edilsin mi?',
+  },
+
+  link: {
+    done: (website, site, file) => `Bu klasör artık şu web sitesi için: "${website}" (${site}). ${file} dosyasına yazıldı; dosyalarınızla birlikte saklayın.`,
+    readOnly: 'Bu bilgisayar ona yalnız bakabilir.',
+  },
+
+  changes: {
+    all: (pages) => `tamamı, ${pages} sayfa`,
+    page: { new: 'yeni', changed: 'değişti', removed: 'siteden kalkıyor' },
+    beside: 'Ayrıca',
+    parts: { details: 'ad, açıklama ya da simge', look: 'renkler', header: 'üst bölüm', footer: 'alt bölüm', menu: 'menü', phone: 'telefon çubuğu', social: 'sosyal medya bağlantıları', code: 'kod' },
+  },
+
+  status: {
+    published: 'Son yayın',
+    notLive: 'Yayında olmayan',
+    code: 'Kod',
+    domains: 'Alan adları',
+    waiting: 'Sizi bekleyen',
+    nothing: 'yok, hepsi yayında',
+    unknown: 'şu anda öğrenilemedi',
+    live: 'yayında',
+    neverLive: 'henüz yayında değil',
+    publishingNow: 'şu anda yayınlanıyor',
+    allLive: 'yeni bir şey yok',
+    waits: (count) => `${count} değişiklik yayında değil`,
+    broken: (count) => `${count} kod dosyası çalışmıyor`,
+    brokenAt: (file, line) => `${file}, ${line}. satır: tarayıcı okuyamıyor`,
+    toDecide: (count) => `${count} iş sizi bekliyor`,
+    domainStates: {
+      working: 'bağlı',
+      dns: "DNS kayıtları henüz Cliux'u göstermiyor",
+      certificate: 'sertifikası hazırlanıyor',
+      connecting: 'bağlanıyor',
+      error: 'bağlanamadı',
+      claimed: 'ödemesi bitene kadar ayrıldı',
+      buying: 'satın alınıyor',
+      expiring: 'bağlı, süresi yakında doluyor',
+      grace: 'süresi doldu, hâlâ yenilenebilir',
+      expired: 'süresi doldu',
+      moving: 'taşınıyor',
+      suspended: 'askıda',
+    },
+  },
+
+  preview: {
+    question: (website, days) => `"${website}" web sitesinin kaydedilmiş hâlini, elinde bağlantı olan herkese ${days} gün gösteren bir bağlantı oluşturulsun mu?`,
+    about: (page, until) => `Açıldığı sayfa: "${page}". Son çalıştığı an: ${until}. İçinde kod çalışmaz.`,
+  },
+
+  publish: {
+    title: (website, site) => `Yayına çıkacaklar: "${website}" (${site})`,
+    approve: "Cliux'ta okuyup onaylayın. Onaydan önce hiçbir şey yayına çıkmaz:",
+    waits: 'Kararınız bekleniyor. Ctrl+C beklemeyi durdurur, isteği değil.',
+    running: 'Yola çıktı. Ziyaretçiler görene kadar bekleniyor.',
+    started: (version) => `Sürüm ${version} yola çıktı.`,
+    live: (version, address) => `${version === null ? 'Yayında' : `Sürüm ${version} yayında`}.${address ? ` ${address}` : ''}`,
+  },
+
+  rollback: { draftStays: 'Kaydedilmiş hâl olduğu gibi kalır; bir sonraki yayın onu geri getirir.' },
+
+  versions: {
+    none: 'Hiç yayınlanmadı.',
+    current: 'ziyaretçilerin gördüğü',
+    running: 'yolda',
+    failed: (why) => `yayına çıkmadı. ${why}`,
+    what: { publish: 'yayınlandı', rollback: 'geri alındı', unpublish: 'yayından kaldırıldı' },
+  },
 
   init: {
     name: 'Eklentinin adı ne?',

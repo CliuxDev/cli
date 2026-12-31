@@ -9,6 +9,7 @@ import { ask } from '../api/client.ts'
 import type { Exchanged } from '../api/types.ts'
 import { openUrl } from '../cli/open-url.ts'
 import { Refusal } from '../cli/refusal.ts'
+import { orStopped } from '../cli/stop.ts'
 import { bold, hide } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/login.ts'
 import type { Context } from '../registry.ts'
@@ -29,16 +30,12 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
     if ((error as NodeJS.ErrnoException).code === 'EADDRINUSE') throw new Refusal('port_in_use', { port: input.port ?? 0 })
     throw error
   }
-  const stop = () => waiting.close()
-  const stopped = new Promise<never>((_, failed) => {
-    process.once('SIGINT', () => failed(new Refusal('cancelled')))
-  })
   try {
     const url = `${server}/connect/cli?${new URLSearchParams({ port: String(waiting.port), state: waiting.state, challenge: waiting.challenge, device: hostname().replace(/\.local$/, '').slice(0, 60) })}`
     context.event('open', { url })
     if (!json) terminal.say(`${words.login.open}\n\n  ${bold(url)}\n\n${words.login.waits}`)
     if (!terminal.env.SSH_CONNECTION && !terminal.env.CI) openUrl(url)
-    const code = await Promise.race([waiting.code, stopped])
+    const code = await orStopped({}, () => waiting.code)
     const made = await ask<Exchanged>(context, { server }, 'POST /login/exchange', { command: 'login', body: { code, verifier: waiting.verifier }, once: true })
     hide(made.key)
     const profile = context.profile ?? made.email
@@ -50,7 +47,7 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
     })
     return { profile, email, device, canWrite, endsAt, keptIn }
   } finally {
-    stop()
+    waiting.close()
   }
 }
 

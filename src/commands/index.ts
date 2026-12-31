@@ -4,14 +4,21 @@ import { codeCheck } from './code-check.ts'
 import { commandsList } from './commands.ts'
 import { completion } from './completion.ts'
 import { doctor } from './doctor.ts'
+import { link } from './link.ts'
 import { login } from './login.ts'
 import { logout } from './logout.ts'
+import { open } from './open.ts'
 import { pluginsCheck } from './plugins-check.ts'
 import { pluginsDev } from './plugins-dev.ts'
 import { pluginsInit } from './plugins-init.ts'
 import { pluginsPack } from './plugins-pack.ts'
+import { preview } from './preview.ts'
 import { profilesList, profilesUse } from './profiles.ts'
+import { publish } from './publish.ts'
+import { rollback } from './rollback.ts'
 import { sitesList } from './sites-list.ts'
+import { status } from './status.ts'
+import { versionsList } from './versions-list.ts'
 import { webhooksSend } from './webhooks-send.ts'
 import { webhooksVerify } from './webhooks-verify.ts'
 import { whoami } from './whoami.ts'
@@ -24,6 +31,13 @@ export const COMMANDS = [
   profilesList,
   profilesUse,
   sitesList,
+  link,
+  status,
+  open,
+  preview,
+  publish,
+  versionsList,
+  rollback,
   pluginsInit,
   pluginsDev,
   pluginsCheck,

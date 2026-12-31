@@ -12,6 +12,8 @@ const TRIES = 3
 export const PACE = { second: 1000 }
 
 interface Asked {
+  /** What stands in the brackets of the line. */
+  params?: Record<string, string>
   query?: Record<string, string | number | boolean | undefined>
   body?: unknown
   /** The command, for the record the owner of a site reads: 'code push'. */
@@ -28,7 +30,8 @@ type Said = { data?: unknown; error?: { code?: string; message?: string; facts?:
  * it; when no answer comes at all, that is said as what it is.
  */
 export async function ask<T>(context: Context, at: { server: string; key?: string }, line: `${'GET' | 'POST'} /${string}`, asked: Asked): Promise<T> {
-  const [method, path] = line.split(' ') as ['GET' | 'POST', string]
+  const [method, named] = line.split(' ') as ['GET' | 'POST', string]
+  const path = named.replace(/\[(\w+)\]/g, (_, name: string) => encodeURIComponent(asked.params![name]!))
   const url = new URL(`${at.server}/api/cli/v1${path}`)
   for (const [name, value] of Object.entries(asked.query ?? {})) if (value !== undefined) url.searchParams.set(name, String(value))
   const headers: Record<string, string> = {
@@ -74,7 +77,7 @@ export async function ask<T>(context: Context, at: { server: string; key?: strin
 /** The connection was never made. */
 const NOT_SENT = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ENETUNREACH', 'EHOSTUNREACH'])
 const AGAIN = new Set<Reason>(['rate_limited', 'busy', 'server_away'])
-const pause = (seconds: number) => new Promise((done) => setTimeout(done, seconds * PACE.second))
+export const pause = (seconds: number) => new Promise((done) => setTimeout(done, seconds * PACE.second))
 
 function whyNot(error: unknown): string {
   const { name, message, cause } = error as Error & { cause?: { code?: string; message?: string } }
@@ -86,6 +89,8 @@ function refusalOf(answer: Response, said: Said | null): Refusal {
   const error = said?.error
   // What it did not take stands in its own sentence, which is in the language of this run as well.
   if (error?.code === 'usage' && error.message) return new Refusal('usage', { what: error.message })
+  // Why something cannot be done as things are has more reasons than this program knows by name.
+  if (error?.code === 'cannot' && error.message) return new Refusal('cannot', { ...error.facts, message: error.message })
   if (error?.code && error.code in REASONS) return new Refusal(error.code as Reason, error.facts ?? {}, { ...(error.next ? { next: error.next } : {}), ...(error.data === undefined ? {} : { data: error.data }) })
   if (error?.message) return new Refusal('refused', { code: error.code ?? String(answer.status), message: error.message })
   return new Refusal('server_away', { status: answer.status })
