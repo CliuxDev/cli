@@ -605,7 +605,7 @@ export const en = {
     done: (website: string, site: string, folder: string) => `"${website}" of ${site} is in ${folder}`,
     pages: 'Pages',
     code: 'Code',
-    undrawn: (names: string) => `The design of these pages could not be written: ${names}`,
+    undrawn: (names: string) => `Named, but with no design to keep, because nobody has made them yet or they are made in another way: ${names}`,
     without: (what: string) => `Not in it, because this website keeps it in another way: ${what}`,
     readme: (website: string, site: string, day: string) => `# ${website}, ${site}
 

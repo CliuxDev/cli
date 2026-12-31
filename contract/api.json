@@ -5239,6 +5239,22 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
+          "site": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
           "what": {
             "type": "string"
           },
@@ -5263,6 +5279,7 @@
           }
         },
         "required": [
+          "site",
           "what",
           "about",
           "back",

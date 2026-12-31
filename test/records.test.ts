@@ -183,7 +183,7 @@ test('an archive holds every page, the code and the content, and says that it ca
   const { out, err: said } = await it.run('export', 'kept/december')
   assert.match(said, /no way to put one back/)
   assert.match(out, /"Main" of Bakery is in kept/)
-  assert.match(said, /could not be written: Page p5/)
+  assert.match(said, /no design to keep.*: Page p5/)
   const folder = join(it.cwd, 'kept/december')
   assert.deepEqual(filesIn(folder), [
     'README.md', 'archive.json', 'code/masterPage.js', 'code/public/prices.js',

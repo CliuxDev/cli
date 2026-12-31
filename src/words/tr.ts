@@ -597,7 +597,7 @@ export const tr: Words = {
     done: (website, site, folder) => `"${website}" (${site}) şu klasörde: ${folder}`,
     pages: 'Sayfalar',
     code: 'Kod',
-    undrawn: (names) => `Şu sayfaların tasarımı yazılamadı: ${names}`,
+    undrawn: (names) => `Adı var, saklanacak tasarımı yok; ya henüz hazırlanmamış ya da başka bir biçimde yapılmış: ${names}`,
     without: (what) => `Web sitesi bunları başka bir biçimde tuttuğu için arşivde yok: ${what}`,
     readme: (website, site, day) => `# ${website}, ${site}
 

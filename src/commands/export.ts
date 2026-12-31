@@ -10,7 +10,7 @@ export const output = z.object({
   site: named,
   website: named,
   at: z.string(),
-  /** `file` is null for a page whose design cannot be written into a file. */
+  /** `file` is null for a page with no design to keep: nobody has made it yet, or it is made in another way. */
   pages: z.array(named.extend({ address: z.string(), file: z.string().nullable() })),
   code: z.array(z.string()),
   content: z.array(z.object({ kind: z.enum(KINDS), count: z.number() })),
