@@ -81,17 +81,18 @@ export async function linked(site: ReturnType<typeof website>, more: Answers = {
 
 export function folderAt(cwd: string, env: Record<string, string>) {
   const run = (...typed: string[]) => cliux(typed, { env, cwd })
+  const at = (path: string) => join(cwd, path)
   return {
     cwd,
     env,
     run,
     ask: async (...typed: string[]) => (await run(...typed, '--json')).json,
-    read: (path: string) => (existsSync(join(cwd, path)) ? readFileSync(join(cwd, path), 'utf8') : null),
+    read: (path: string) => (existsSync(at(path)) ? readFileSync(at(path), 'utf8') : null),
     write(path: string, text: string) {
-      mkdirSync(dirname(join(cwd, path)), { recursive: true })
-      writeFileSync(join(cwd, path), text)
+      mkdirSync(dirname(at(path)), { recursive: true })
+      writeFileSync(at(path), text)
     },
-    remove: (path: string) => rmSync(join(cwd, path)),
+    remove: (path: string) => rmSync(at(path)),
     commit(message = 'work') {
       git(cwd, 'add', '-A')
       git(cwd, 'commit', '-q', '--allow-empty', '-m', message)

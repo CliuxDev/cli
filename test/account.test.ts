@@ -163,6 +163,18 @@ test('a list in pages is one list', async () => {
   assert.match(out, /Site s1.*s1\n +Main +https:\/\/s1\.example\n.*Site s2.*only to look at, s2/s)
 })
 
+test('too many requests are said as that, whoever counted them', async () => {
+  let asked = 0
+  const it = await computer({ 'GET /sites': () => ((asked += 1) < 3 ? { status: 429, error: {} } : { data: { sites: [], next: null } }) })
+  await it.signIn(yes)
+  assert.equal((await it.run('sites', 'list')).exit, 0)
+  assert.equal(asked, 3)
+  const never = await computer({ 'GET /sites': () => ({ status: 429, error: {} }) })
+  await never.signIn(yes)
+  const { json } = await never.run('sites', 'list', '--json')
+  assert.deepEqual([json.reason, json.message], ['rate_limited', 'Too many requests. Try again in a minute.'])
+})
+
 test('a code is sent once, and what stopped it is what is said', async () => {
   const it = await computer({ 'POST /login/exchange': () => ({ status: 503, error: { code: 'server_away', message: 'away' } }) })
   const { last } = await it.signIn(yes)

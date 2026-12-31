@@ -17,7 +17,7 @@ export const output = z.object({
   about: z.string().nullable(),
   /** How many things went back, or would. */
   back: z.number(),
-  /** How many stay, because somebody changed them since. */
+  /** How many are left as they are: they were changed after it. */
   left: z.number(),
   /** Those things by name, the first 20: what each says now, and what it was. */
   lines: z.array(z.object({ name: z.string(), was: z.string().nullable(), now: z.string().nullable() })),

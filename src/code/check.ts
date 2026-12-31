@@ -23,12 +23,12 @@ const SECRETS: ReadonlyArray<readonly [string, RegExp]> = [
   allowed at the top and `await` is not. The parser lets every module wait at
   its top, so that is taken back here.
 */
-const mayWait = Object.getOwnPropertyDescriptor(Parser.prototype, 'canAwait')!.get!
+const { get: parserSays } = Object.getOwnPropertyDescriptor(Parser.prototype, 'canAwait')!
 const PageCode = Parser.extend((Base) => {
   const Read = class extends Base {}
   Object.defineProperty(Read.prototype, 'canAwait', {
     get(this: { inFunction: boolean }): boolean {
-      return this.inFunction && mayWait.call(this)
+      return this.inFunction && parserSays!.call(this)
     },
   })
   return Read

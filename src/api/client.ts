@@ -97,5 +97,7 @@ function refusalOf(answer: Response, said: Said | null): Refusal {
   if (error?.code === 'usage' && error.message) return new Refusal('usage', { what: error.message })
   if (error?.code && error.code in REASONS) return new Refusal(error.code as Reason, { ...error.facts, ...(error.message && SAYS_MORE.has(error.code) ? { message: error.message } : {}) }, { ...(error.next ? { next: error.next } : {}), ...(error.data === undefined ? {} : { data: error.data }) })
   if (error?.message) return new Refusal('refused', { code: error.code ?? String(answer.status), message: error.message })
+  // Whatever stands before Cliux counts requests too, and says so with nothing but the number.
+  if (answer.status === 429) return new Refusal('rate_limited', {})
   return new Refusal('server_away', { status: answer.status })
 }
