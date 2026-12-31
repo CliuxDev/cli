@@ -526,6 +526,7 @@ export const en = {
     log: 'Calls',
     unanswered: 'no answer',
     offered: 'The plugin offers a link:',
+    notStarted: 'The plugin has not started. Its page has to load /api/plugin-sdk/v1.js. A browser that is part of another app may leave it empty; open this address in your own browser then.',
     close: 'Close',
     siteName: 'Example site',
   },

@@ -40,6 +40,7 @@ let running: { bridge: Bridge | null; stop: () => void } | null = null
 
 const stage = make('div', { class: 'stage' })
 const offered = make('div', { class: 'offered', role: 'status' })
+const notStarted = make('div', { class: 'offered', role: 'status' })
 const title = make('h1')
 const surfaces = make('div', { class: 'choices', role: 'group', 'aria-label': words.surface })
 const widths = make('div', { class: 'choices', role: 'group', 'aria-label': words.width })
@@ -71,6 +72,7 @@ function start(): void {
   running?.stop()
   running = null
   offered.replaceChildren()
+  notStarted.replaceChildren()
   const { manifest } = state
   const { widget, consolePage } = manifest?.surfaces ?? {}
   const shown = surface === 'widget' ? widget : consolePage
@@ -92,6 +94,7 @@ function start(): void {
   const values = () => (surface === 'widget' ? state.settings.widget : state.settings.installation)
   let bridge: Bridge | null = null
   let loaded = 0
+  let late = 0
   const hear = (event: MessageEvent) => {
     const said = event.data as { cliux?: unknown; type?: unknown; hs?: unknown } | null
     if (event.source !== frame.contentWindow || said?.cliux !== 1 || said.type !== 'ready' || said.hs !== handshake) return
@@ -135,16 +138,20 @@ function start(): void {
       },
     })
     running!.bridge = bridge
+    notStarted.replaceChildren()
     port.onmessage = ({ data: message }) => bridge?.receive(message)
     bridge.settingsChanged(values())
   }
   window.addEventListener('message', hear)
   frame.addEventListener('load', () => {
     if ((loaded += 1) > 1) bridge?.close()
+    // The SDK says it is there before its page has loaded. Without a word of it the frame is likely empty, and nobody would know why.
+    late = window.setTimeout(() => bridge || notStarted.replaceChildren(words.notStarted), 1000)
   })
   running = {
     bridge,
     stop: () => {
+      window.clearTimeout(late)
       window.removeEventListener('message', hear)
       bridge?.close()
       frame.remove()
@@ -276,7 +283,7 @@ async function load(): Promise<void> {
 
 document.body.append(
   make('header', {}, title, surfaces, widths, make('button', { type: 'button', onclick: load }, words.reload)),
-  make('main', {}, stage, offered),
+  make('main', {}, stage, notStarted, offered),
   make('aside', {}, settings, checks, data, make('section', {}, make('h2', {}, words.log), log))
 )
 await load()

@@ -515,6 +515,7 @@ export const tr: Words = {
     log: 'Çağrılar',
     unanswered: 'cevap yok',
     offered: 'Eklenti bir bağlantı öneriyor:',
+    notStarted: 'Eklenti başlamadı. Sayfasının /api/plugin-sdk/v1.js dosyasını yüklemesi gerekir. Başka bir uygulamanın içindeki tarayıcı onu boş bırakabilir; o zaman bu adresi kendi tarayıcınızda açın.',
     close: 'Kapat',
     siteName: 'Örnek site',
   },
