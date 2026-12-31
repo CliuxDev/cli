@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import type * as z from 'zod'
 import { Refusal } from '../cli/refusal.ts'
 import { bold } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/plugins-pack.ts'
 import { checker, folderAt, lookAt } from '../plugin/checker.ts'
+import { writeInside } from '../project/inside.ts'
 import platform from '../../contract/plugin-platform.json' with { type: 'json' }
 import type { Context } from '../registry.ts'
 import { show as showChecked } from './plugins-check.ts'
@@ -29,11 +30,7 @@ export async function run(input: z.infer<typeof Input>, { terminal, words }: Con
   if (!/\.zip$/i.test(zip)) throw new Refusal('usage', { what: words.pack.needsZip })
   if (inside(zip)) throw new Refusal('usage', { what: words.pack.notInside })
   if (existsSync(zip) && readFileSync(zip).subarray(0, 2).toString('latin1') !== 'PK') throw new Refusal('cannot_write', { file: relative(terminal.cwd, zip), why: words.pack.otherFile })
-  try {
-    writeFileSync(zip, bytes)
-  } catch (error) {
-    throw new Refusal('cannot_write', { file: relative(terminal.cwd, zip), why: (error as Error).message })
-  }
+  writeInside(dirname(zip), basename(zip), bytes)
   return { ...checked, zip, zipBytes: bytes.length }
 }
 

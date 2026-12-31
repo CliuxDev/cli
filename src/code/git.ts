@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { spawn } from 'node:child_process'
-import { dirname } from 'node:path'
+import { ELSEWHERE } from '../cli/programs.ts'
 import { revOf } from './copy.ts'
 
 /**
@@ -50,7 +50,7 @@ export async function gitAt(folder: string): Promise<Git | null> {
     },
     async changedSince(moment, path, so) {
       const from = Math.floor(Date.parse(moment) / 1000)
-      const { said } = await git(['log', '-n', '100', '--format=%H %ct', head, '--', path])
+      const { said } = await git(['log', '--no-show-signature', '-n', '100', '--format=%H %ct', head, '--', path])
       const commits = said.toString('utf8').trim().split('\n').map((line) => line.split(' '))
       const textAt = async (at: number) => (commits[at]?.[0] ? (await texts(commits[at][0], [path]))[0]! : null)
       for (let at = 0; at < commits.length; at += 1) {
@@ -85,8 +85,7 @@ function batch(said: Buffer, count: number): Array<string | null> {
 
 function told(args: string[], given: string): Promise<{ code: number | null; said: Buffer }> {
   return new Promise((done) => {
-    // Windows looks for a program in the folder it is started from first, and that must not be somebody's project.
-    const child = spawn('git', args, { cwd: dirname(process.execPath), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0' } })
+    const child = spawn('git', args, { cwd: ELSEWHERE, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, env: { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1', GIT_TERMINAL_PROMPT: '0' } })
     const parts: Buffer[] = []
     child.stdout.on('data', (part: Buffer) => parts.push(part))
     child.on('error', () => done({ code: null, said: Buffer.alloc(0) }))

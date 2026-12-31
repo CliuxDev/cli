@@ -8,6 +8,9 @@ export type Kind = (typeof KINDS)[number]
 export type SentKind = Exclude<Kind, 'theme'>
 export const SENT_KINDS = KINDS.filter((kind): kind is SentKind => kind !== 'theme')
 
+/** Of these there is one, whole in its file, so it is not counted. */
+export const ONE_FILE: readonly Kind[] = ['redirects', 'menu', 'theme']
+
 /** An item is what a request is about; a collection is what a person looks for. */
 export const asked = (kind: Kind) => (kind === 'collections' ? 'items' : kind)
 export const mostOf = (kind: SentKind): number => limits.most[kind === 'collections' ? 'items' : kind]

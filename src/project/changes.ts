@@ -15,5 +15,5 @@ export const changesIn = (changes: Changed, words: Words): string =>
 /** The same as a list, one page to a line. */
 export function changesList(changes: Changed, words: Words): string {
   const { changes: say } = words
-  return columns([...changes.pages.map(({ name, what }) => [name, say.page[what]] as const), ...(changes.parts.length && !changes.first ? [[say.beside, partsOf(changes, words)] as const] : [])])
+  return columns([...changes.pages.map(({ name, what }) => [name, say.page[what]] as const), ...(changes.first ? [[say.beside, say.rest] as const] : changes.parts.length ? [[say.beside, partsOf(changes, words)] as const] : [])])
 }

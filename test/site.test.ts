@@ -55,6 +55,8 @@ test('a folder is linked to the website that was named, and says so to the folde
   const below = join(it.cwd, 'src/deep')
   mkdirSync(below, { recursive: true })
   assert.equal((await it.at(below)('status', '--json')).json.data.websites[0].website.id, 'w1')
+  // The file is the one above, and every folder below that is meant with it.
+  assert.match((await it.at(below)('link', '--site', 'bakery')).err, /in a folder above this one/)
   // And no further up than the repository: a file in somebody's home folder says nothing about this one.
   const inner = join(it.cwd, 'other')
   mkdirSync(join(inner, '.git'), { recursive: true })
@@ -122,9 +124,17 @@ test('publishing asks for exactly what was shown, and hands the link on', async 
   assert.equal(exit, 0)
   assert.equal(out, `${approval.url}\n`)
   assert.match(err, /About +changed/)
+  // And until when the link is good.
+  assert.match(err, /Open until 3 Jan 2027/)
   const sent = it.server.heard.at(-1)!
   assert.deepEqual(sent.body, { draft: DRAFT })
   assert.match(String(sent.headers['idempotency-key']), /^[0-9a-f-]{36}$/)
+})
+
+test('the first publish says that everything goes, and not only what was counted', async () => {
+  const it = await signedIn({ [`GET ${W1}`]: () => ({ data: statusOf({ changes: { draft: DRAFT, first: true, pages: [{ id: 'p1', name: 'About', what: 'new' }], parts: ['menu'] } }) }), [`POST ${W1}/publish`]: () => ({ data: { approval, run: null } }) })
+  await it.run('link', '--site', 'Bakery')
+  assert.match((await it.run('publish')).err, /About +new[^]*Also +everything else that is saved/)
 })
 
 test('--yes is no yes to a publish', async () => {
@@ -176,7 +186,7 @@ test('--wait ends with what happened', async () => {
 test('a key that may publish does not wait for anybody, and the version it began is the one it reports', async () => {
   const runs = [version({ id: 'r8', version: 8, result: 'running', current: false }), version({ id: 'r8', version: 8 })]
   const it = await signedIn({
-    [`POST ${W1}/publish`]: ({ headers }) => (headers.authorization === `Bearer ${KEY}` ? { data: { approval: null, run: { id: 'r8', version: 8 } } } : { status: 401, error: { code: 'not_signed_in' } }),
+    [`POST ${W1}/publish`]: ({ headers }) => (headers.authorization === `Cliux ${KEY}` ? { data: { approval: null, run: { id: 'r8', version: 8 } } } : { status: 401, error: { code: 'not_signed_in' } }),
     [`GET ${W1}/versions`]: () => ({ data: { versions: [runs.length > 1 ? runs.shift() : runs[0]] } }),
   })
   await it.run('link', '--site', 'Bakery')
@@ -201,6 +211,7 @@ test('a folder somebody else made changes nothing on a site this computer never 
   writeFileSync(join(it.cwd, 'cliux.json'), JSON.stringify({ version: 1, site: 's1', website: 'w1' }))
   const { json } = await it.run('preview', '--yes', '--json')
   assert.deepEqual([json.reason, json.next], ['site_unconfirmed', 'cliux link --site s1'])
+  assert.equal((await it.run('preview', '--dry-run', '--json')).json.reason, 'site_unconfirmed')
   assert.equal(it.server.heard.some(({ line }) => line.endsWith('/preview')), false)
   await it.run('link', '--site', 's1')
   assert.equal((await it.run('preview', '--json')).json.reason, 'usage')

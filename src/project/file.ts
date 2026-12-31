@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { Refusal } from '../cli/refusal.ts'
+import { writeInside } from './inside.ts'
 
 /**
  * Which website a folder is for. It goes into Git with the files, so everybody
@@ -42,11 +43,4 @@ function readProject(path: string): ProjectFile {
   return read
 }
 
-export function writeProject({ folder, file }: Project): void {
-  const path = join(folder, PROJECT_FILE)
-  try {
-    writeFileSync(path, `${JSON.stringify(file, null, 2)}\n`)
-  } catch (error) {
-    throw new Refusal('cannot_write', { file: path, why: (error as Error).message })
-  }
-}
+export const writeProject = ({ folder, file }: Project): void => writeInside(folder, PROJECT_FILE, `${JSON.stringify(file, null, 2)}\n`)

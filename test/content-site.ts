@@ -93,14 +93,14 @@ export function contentSite(rows: Partial<Record<string, Row[]>> = {}, website =
           if (kind === 'items' && row?.when === 'approval') return { id, when: 'approval', outcome: 'waits', why: null, now: null }
           // Cliux keeps no spaces at the end of a title.
           const now = { ...data, ...(data.title ? { title: data.title.trim() } : {}) }
-          const result = { id, when: row?.when ?? 'draft', outcome: 'done', why: null, now: { stamp: stampOf(now), data: now } }
+          const result = { id, when: row?.when ?? 'draft', outcome: 'done', why: null, now: { stamp: stampOf(now), data: now, about: row?.about ?? null } }
           if (dry) return result
           const own = row ?? { id: `${kind}-${(made += 1)}`, when: 'draft' as const, data: now, about: kind === 'posts' ? post('x', {}).about : kind === 'items' ? item('x', {}).about : product('x', {}).about }
           if (!row) kinds[kind]!.push(own)
           own.data = now
           if (kind === 'posts' && own.when === 'approval') own.about.waits = true
           note(`${kind}:${own.id}`, { stamp: stampOf(now), commit, key: key ?? sent.get(`${kind}:${own.id}`)?.key ?? null })
-          return { ...result, id: own.id }
+          return { ...result, id: own.id, now: { ...result.now, about: own.about } }
         })
         return { data: { results } }
       },

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Refusal } from '../cli/refusal.ts'
-import { writeInside } from '../code/copy.ts'
+import { writeInside } from '../project/inside.ts'
 import { KINDS, type Kind } from './kinds.ts'
 
 /**

@@ -18,6 +18,8 @@ export interface Sender {
   session: Session
   it: Look
   command: string
+  /** The person said that what takes effect at once may be sent. Cliux refuses it otherwise, whatever was looked at before. */
+  live: boolean
 }
 type Asked = NonNullable<Started['approval']>
 
@@ -43,11 +45,11 @@ function* partsOf(send: readonly One[]): Generator<{ kind: SentKind; ones: One[]
 }
 
 type How = { dry?: true; commit: string | null; noted?: Array<{ id: string; seen: string }> }
-async function post({ context, session, it, command }: Sender, kind: SentKind, ones: readonly One[], { dry, commit, noted = [] }: How): Promise<Array<[One, Result]>> {
+async function post({ context, session, it, command, live }: Sender, kind: SentKind, ones: readonly One[], { dry, commit, noted = [] }: How): Promise<Array<[One, Result]>> {
   const { results } = await ask<ContentSent>(context, session, 'POST /sites/[siteId]/websites/[websiteId]/content', {
     command,
     params: { ...it.params },
-    body: { kind: asked(kind), entries: ones.map(({ online, local, here }) => ({ id: online?.id ?? null, ...(online ? {} : { key: local!.key }), seen: online?.stamp ?? null, data: here })), noted, dry: dry ?? false, live: true, commit },
+    body: { kind: asked(kind), entries: ones.map(({ online, local, here }) => ({ id: online?.id ?? null, ...(online ? {} : { key: local!.key }), seen: online?.stamp ?? null, data: here })), noted, dry: dry ?? false, live: live || dry === true, commit },
   })
   return results.map((result, at) => [ones[at]!, result])
 }
@@ -78,7 +80,7 @@ export async function sendAll(sender: Sender, send: readonly One[], same: readon
       if (result.outcome === 'waits') keep?.know(one, one.id!, one.onlineRev!, one.rev!)
       else if (result.id && result.now) {
         const now = whole(kind, result.now.data, null)
-        keep?.know(one, result.id, revOf(now), null, revOf(now) === one.rev ? null : now)
+        keep?.know(one, result.id, revOf(now), null, revOf(now) === one.rev ? null : now, result.now.about)
       }
     }
     keep?.write()
@@ -126,20 +128,20 @@ export async function askForYes(sender: Sender, all: ReadonlyArray<{ one: One; s
 /** Writes down what is known now: for this computer what it saw, and into a file the id of what is new and what Cliux made of it. */
 function keeper({ project: { folder, file }, ones, git, seen, read }: Look) {
   const saw: Seen = { ...seen }
-  const became = new Map<One, Pick<Put, 'id' | 'data'>>()
+  const became = new Map<One, Pick<Put, 'id' | 'data' | 'about'>>()
   const changed = new Set<One>()
   const own = new Map(read)
   return {
-    know(one: One, id: string, rev: string, asks: string | null = null, data: Put['data'] = null) {
+    know(one: One, id: string, rev: string, asks: string | null = null, data: Put['data'] = null, about: Put['about'] = null) {
       saw[seenKey({ kind: one.kind, id })] = { rev, commit: git?.head ?? null, ...(asks ? { asked: asks } : {}) }
       if (!data && one.local!.id === id) return
-      became.set(one, { id, data })
+      became.set(one, { id, data, about })
       changed.add(one)
     },
     write() {
       keepSeen(folder, file.website, saw, 'content.json')
       const files = new Set([...changed].map(({ local }) => local!.file))
-      const puts = ones.filter(({ local }) => local && files.has(local.file)).map((one): Put => ({ one, id: became.get(one)?.id ?? one.id, data: became.get(one)?.data ?? one.local!.data, about: one.online?.about ?? null, fresh: changed.has(one) }))
+      const puts = ones.filter(({ local }) => local && files.has(local.file)).map((one): Put => ({ one, id: became.get(one)?.id ?? one.id, data: became.get(one)?.data ?? one.local!.data, about: became.get(one)?.about ?? one.online?.about ?? null, fresh: changed.has(one) }))
       changed.clear()
       putFiles(folder, puts, own)
     },

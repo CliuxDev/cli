@@ -7,6 +7,7 @@ import { shown } from '../src/cli/text.ts'
 import { COMMANDS } from '../src/commands/index.ts'
 import { run } from '../src/run.ts'
 import { linked, website } from './code-site.ts'
+import { closing } from './computer.ts'
 import type { Answers } from './fake-cliux.ts'
 
 const HOME = { id: 'page:p1', kind: 'page', name: 'Home', address: '' } as const
@@ -49,6 +50,13 @@ async function started({ cwd, env }: { cwd: string; env: Record<string, string> 
     cwd,
   }
   const ended = run(['dev', '--port', '0', '--json', ...typed], terminal, { commands: COMMANDS, typedAs: 'cliux' })
+  // One that fails half way leaves no server behind that keeps the tests from ending.
+  let over = false
+  void ended.then(() => (over = true))
+  closing.push(async () => {
+    if (!over) process.emit('SIGINT', 'SIGINT')
+    await ended
+  })
   const at = await Promise.race([url, ended.then(() => Promise.reject(new Error(JSON.stringify(said))))])
   return {
     url: at,
@@ -209,8 +217,9 @@ test('two pages that open at once are drawn one after the other', async () => {
   })
   const dev = await it.start()
   const all = await Promise.all([dev.get(''), dev.get('team'), dev.get('')])
-  // One that is refused does not hold up the next.
-  assert.deepEqual([all.map(({ status }) => status), together], [[200, 502, 200], [1, 1, 1]])
+  // One that is refused does not hold up the next, and says where else to go.
+  assert.deepEqual([all.map(({ status }) => status), together], [[200, 404, 200], [1, 1, 1]])
+  assert.match(all[1]!.text, /<a href="\/">Home<\/a>/)
   await dev.stop()
 })
 

@@ -4,6 +4,8 @@ import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Started } from '../api/types.ts'
 import { Refusal } from '../cli/refusal.ts'
+import { faint } from '../cli/text.ts'
+import { when } from '../cli/when.ts'
 import type { input as Input, output as Output } from '../commands/plugins-publish.ts'
 import { pluginOf, versionIn } from '../plugin/here.ts'
 import { isDone, toApprove, whenSettled } from '../project/decision.ts'
@@ -32,4 +34,5 @@ export function show({ slug, version, state, approval }: Published, context: Con
   if (state === 'live') return terminal.result(words.plugins.live(slug, version))
   terminal.say(words.publish.approve)
   terminal.result(approval!.url)
+  terminal.say(faint(words.publish.openUntil(when(approval!.until, context.language))))
 }

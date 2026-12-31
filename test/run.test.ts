@@ -67,12 +67,27 @@ test('every command has its help, every flag its meaning, in both languages', as
 })
 
 test('commands --json describes every command by its own schemas', async () => {
-  const { data } = (await cliux(['commands', '--json', '--lang', 'tr'])).json
+  const { data } = (await cliux(['commands', '--json', '--full', '--lang', 'tr'])).json
   assert.deepEqual(data.commands.map((one: { name: string }) => one.name), COMMANDS.map((one) => one.name))
   const pack = data.commands.find((one: { name: string }) => one.name === 'plugins pack')
   assert.match(pack.input.properties.out.description, /^--out: The zip to write/)
   assert.ok(pack.output.properties.zip)
   assert.deepEqual(pack.refusals.find((one: { reason: string }) => one.reason === 'usage'), { reason: 'usage', exit: 2, retryable: false })
+})
+
+test('what a program reads first is a list it can hold, and one command by its name is all about it', async () => {
+  const all = (await cliux(['commands', '--json'])).json.data
+  assert.deepEqual(new Set(all.commands.flatMap(Object.keys)), new Set(['name', 'summary', 'usage', 'approval', 'needs']))
+  assert.deepEqual(Object.keys(all.approvals), ['1', '2', '3', '4'])
+  assert.ok(JSON.stringify(all).length < 20_000, `${JSON.stringify(all).length}`)
+  const [push, ...others] = (await cliux(['commands', 'content', 'push', '--json'])).json.data.commands
+  assert.equal(others.length, 0)
+  assert.match(push.usage, /^cliux content push \[what\.\.\.\] .*\[--allow-live\]/)
+  assert.ok(push.about && push.input.properties.allowLive && push.refusals.length)
+  const group = (await cliux(['commands', 'content', '--json'])).json.data.commands
+  assert.deepEqual(group.map((one: { name: string }) => one.name), ['content pull', 'content diff', 'content push'])
+  const none = await cliux(['commands', 'contents', '--json'])
+  assert.deepEqual([none.exit, none.json.reason], [2, 'usage'])
 })
 
 const trial = (work: () => unknown) =>

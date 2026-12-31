@@ -4,7 +4,7 @@ import { copyFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { manifestIn } from '../src/plugin/zip.ts'
-import { computer, KEY, ME, yes } from './computer.ts'
+import { computer, confirmed, KEY, ME, yes } from './computer.ts'
 import type { Answers } from './fake-cliux.ts'
 import { cliux, emptyFolder, starter } from './helper.ts'
 
@@ -52,20 +52,22 @@ test('with two agencies nobody guesses which one, and with none nobody asks', as
 })
 
 test('a folder is checked, packed and uploaded, and what would be refused is never sent', async () => {
-  const it = await vendor({ [`POST ${P}/versions`]: () => ({ data: { version: '1.0.0', state: 'draft', warnings: [{ code: 'permissions', message: 'Asks for more.' }], notes: [], url } }) })
+  const it = await vendor({ [`POST ${P}/versions`]: () => ({ data: { version: '1.0.0', state: 'draft', warnings: [{ code: 'permissions', message: 'Asks for more.' }], notes: [], listing: { missing: ['Upload an icon.'], url }, url } }) })
   const { json } = await it.run('plugins', 'upload', '--json')
   assert.deepEqual([json.data.version, json.data.state, json.data.warnings], ['1.0.0', 'draft', [{ code: 'permissions', message: 'Asks for more.' }]])
+  // What a review will ask for is known from the first upload on.
+  assert.deepEqual(json.data.listing, { missing: ['Upload an icon.'], url })
   const zip = Buffer.from(it.lines()[0]!.body.zip, 'base64')
   assert.equal(JSON.parse(manifestIn(zip)!).slug, SLUG)
 
   writeFileSync(join(it.cwd, 'widget.html'), '<script>go()</script>')
   const bad = await it.run('plugins', 'upload', '--json')
-  assert.deepEqual([bad.json.reason, bad.json.data.errors.map((one: { code: string }) => one.code), bad.json.data.agency], ['check_failed', ['inline-script'], null])
+  assert.deepEqual([bad.json.reason, bad.json.data.errors.map((one: { code: string }) => one.code), bad.json.data.agency, bad.json.data.listing], ['check_failed', ['inline-script'], null, null])
   assert.equal(it.lines().length, 1)
 })
 
 test('a zip goes as it is, to the plugin its manifest names', async () => {
-  const it = await vendor({ [`POST ${P}/versions`]: () => ({ data: { version: '1.0.0', state: 'draft', warnings: [], notes: [], url } }) })
+  const it = await vendor({ [`POST ${P}/versions`]: () => ({ data: { version: '1.0.0', state: 'draft', warnings: [], notes: [], listing: { missing: [], url }, url } }) })
   const { zip } = (await it.run('plugins', 'pack', '--json')).json.data
   const elsewhere = emptyFolder()
   copyFileSync(zip, join(elsewhere, 'mine.zip'))
@@ -129,7 +131,7 @@ test('a version goes live by a yes on Cliux and by no flag', async () => {
 })
 
 test('a no on Cliux ends the waiting, and a key is told why it cannot', async () => {
-  const it = await vendor({ [`GET ${P}`]: () => ({ data: plugin([version('1.1.0', 'approved')]) }), [`POST ${P}/versions/1.1.0/publish`]: ({ headers }) => (headers.authorization === `Bearer ${KEY}` ? { data: { approval, run: null } } : { status: 403, error: { code: 'access_denied', message: 'A key cannot publish a plugin.' } }), 'GET /approvals/x1': () => asked('declined') })
+  const it = await vendor({ [`GET ${P}`]: () => ({ data: plugin([version('1.1.0', 'approved')]) }), [`POST ${P}/versions/1.1.0/publish`]: ({ headers }) => (headers.authorization === `Cliux ${KEY}` ? { data: { approval, run: null } } : { status: 403, error: { code: 'access_denied', message: 'A key cannot publish a plugin.' } }), 'GET /approvals/x1': () => asked('declined') })
   assert.equal((await it.run('plugins', 'publish', '--wait', '--json')).out.includes('"declined"'), true)
   const built = await cliux(['plugins', 'publish', '--json'], { cwd: it.cwd, env: { ...it.env, CLIUX_SERVER_TOKEN: 'a-key-of-a-build-1234567890' } })
   assert.deepEqual([built.json.reason, built.json.message], ['access_denied', 'A key cannot publish a plugin.'])
@@ -140,10 +142,10 @@ test('a trial goes on a site the person confirmed once, and comes off again', as
   const first = await it.run('plugins', 'test', '--site', 'demo', '--yes', '--json')
   assert.equal(first.json.reason, 'site_unconfirmed')
   assert.equal(it.lines().some(({ line }) => line.startsWith('POST')), false)
+  // A trial run says no more than the command itself would do.
+  assert.equal((await it.run('plugins', 'test', '--site', 'demo', '--dry-run', '--json')).json.reason, 'site_unconfirmed')
   // The same yes as for its code: the person linked a folder to it, or answered the question.
-  const { settingsOf, change } = await import('../src/account/profiles.ts')
-  const profile = settingsOf(it.env).current!
-  change(it.env, (settings) => void (settings.known[profile] = ['s1']))
+  confirmed(it.env, 's1')
   assert.deepEqual((await it.run('plugins', 'test', '--site', 'demo', '--yes', '--json')).json.data, { state: 'done', agency: { id: 'a1', name: 'North' }, slug: SLUG, version: '1.0.0', site: { id: 's1', name: 'Demo' }, on: true, url })
   const off = await it.run('plugins', 'test', '--site', 'demo', '--remove', '--yes')
   assert.match(off.out, /not tried on "Demo" any more/)
@@ -164,6 +166,7 @@ test('the status is read as a person asks for it: where it stands, what was writ
 
 test('with --dry-run every one of them looks and none of them does', async () => {
   const it = await vendor({ [`GET ${P}`]: () => ({ data: plugin([version('1.3.0', 'draft'), version('1.2.0', 'in_review'), version('1.1.0', 'approved')]) }) })
+  confirmed(it.env, 's1')
   const dry = async (...typed: string[]) => {
     const { exit, json } = await it.run('plugins', ...typed, '--dry-run', '--json')
     assert.equal(exit, 0, typed.join(' '))

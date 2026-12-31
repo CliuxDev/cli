@@ -128,6 +128,7 @@ export interface Uploaded {
   warnings: Said[]
   notes: Said[]
   url: string
+  listing: { missing: string[]; url: string }
 }
 export interface VersionMoved {
   version: string
@@ -168,7 +169,7 @@ export interface ContentPage {
   collections?: Collection[]
 }
 export interface ContentSent {
-  results: Array<{ id: string | null; when: Seen; outcome: 'same' | 'done' | 'waits' | 'refused'; why: (Why & { field: string | null }) | null; now: { stamp: string; data: ContentData } | null }>
+  results: Array<{ id: string | null; when: Seen; outcome: 'same' | 'done' | 'waits' | 'refused'; why: (Why & { field: string | null }) | null; now: { stamp: string; data: ContentData; about: ContentEntry['about'] } | null }>
 }
 
 export interface SearchReview {
@@ -213,6 +214,7 @@ export interface Undone {
   about: string | null
   back: number
   left: number
+  lines: Array<{ name: string; was: string | null; now: string | null }>
   seenAtOnce: boolean
 }
 export interface About {

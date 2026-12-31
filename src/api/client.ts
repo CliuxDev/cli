@@ -41,7 +41,8 @@ export async function ask<T>(context: Context, at: { server: string; key?: strin
     'Accept-Language': context.language,
     'User-Agent': `cliux-cli/${VERSION} (${process.platform}; ${process.arch}) node/${process.versions.node}`,
     'Cliux-Command': asked.command,
-    ...(at.key ? { Authorization: `Bearer ${at.key}` } : {}),
+    // A scheme of its own: whatever stands before Cliux reads a `Bearer` as something it should judge.
+    ...(at.key ? { Authorization: `Cliux ${at.key}` } : {}),
     ...(method === 'POST' ? { 'Content-Type': 'application/json', 'Idempotency-Key': randomUUID() } : {}),
   }
   const body = method === 'POST' ? JSON.stringify(asked.body ?? {}) : undefined

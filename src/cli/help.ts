@@ -6,6 +6,8 @@ import { bold, columns, faint } from './text.ts'
 
 const about = (command: AnyCommand, words: Words) => words.commands[command.name as keyof Words['commands']]
 export const summaryOf = (command: AnyCommand, words: Words): string => about(command, words).summary
+/** What has to be known before it is used and is not seen from its flags; null for most. */
+export const moreOf = (command: AnyCommand, words: Words): string | null => (about(command, words) as { about?: string }).about ?? null
 export const meaningOf = (command: AnyCommand, flag: Flag, words: Words): string => (about(command, words).input as Record<string, string>)[flag.key] ?? ''
 
 const typedAs = (flag: Flag) => `${flag.short ? `-${flag.short}, ` : ''}--${flag.name}${flag.kind === 'switch' ? '' : ` <${flag.choices?.join('|') ?? 'value'}>`}`
@@ -42,13 +44,21 @@ export function overview(commands: readonly AnyCommand[], words: Words): string 
 export const groupHelp = (group: string, commands: readonly AnyCommand[], words: Words): string =>
   [`${words.help.usage} cliux ${group} <${words.help.command}>`, '', list(commands, words)].join('\n')
 
+/** How it is typed, with all it takes, in one line. */
+export const usageOf = (command: AnyCommand): string => {
+  const flags = flagsOf(command)
+  return ['cliux', command.name, ...flags.filter((flag) => flag.place).map(placeAs), ...flags.filter((flag) => !flag.place).map((flag) => (flag.required ? typedAs(flag) : `[${typedAs(flag)}]`))].join(' ')
+}
+
 export function commandHelp(command: AnyCommand, words: Words): string {
   const flags = flagsOf(command)
   const places = flags.filter((flag) => flag.place)
   const named = flags.filter((flag) => !flag.place)
   const meaning = (flag: Flag) => meaningOf(command, flag, words) + (flag.fallback === undefined || flag.kind === 'switch' || String(flag.fallback) === '' ? '' : ` ${faint(`(${words.help.unless} ${String(flag.fallback)})`)}`)
+  const more = moreOf(command, words)
   return [
     summaryOf(command, words),
+    ...(more ? ['', more] : []),
     '',
     `${words.help.usage} cliux ${[command.name, ...places.map(placeAs), named.length ? `[${words.help.flags}]` : ''].filter(Boolean).join(' ')}`,
     ...(places.length ? ['', columns(places.map((flag) => [placeAs(flag), meaning(flag)] as const))] : []),

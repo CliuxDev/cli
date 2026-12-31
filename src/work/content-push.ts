@@ -4,6 +4,7 @@ import type { Approval } from '../api/types.ts'
 import { agree } from '../cli/ask.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { bold, columns, faint } from '../cli/text.ts'
+import { when as onClock } from '../cli/when.ts'
 import { inTheWay } from '../code/blocked.ts'
 import { wordFor } from '../code/compare.ts'
 import type { input as Input, output as Output } from '../commands/content-push.ts'
@@ -13,7 +14,7 @@ import { begin, look, namedIn, type Look } from '../content/look.ts'
 import { problemsSaid } from '../content/said.ts'
 import { askForYes, rehearse, sendAll, type Result, type Results, type Sender } from '../content/send.ts'
 import { isDone, toApprove, whenSettled } from '../project/decision.ts'
-import { sure } from '../project/where.ts'
+import { couldBeSure, sure } from '../project/where.ts'
 import type { Context } from '../registry.ts'
 import { blockedOf } from './content-diff.ts'
 
@@ -46,7 +47,7 @@ export async function run(given: Given, context: Context): Promise<Pushed> {
   const start = await begin(context)
   const planned = async () => {
     const plan = await planFor(given, context, start)
-    const sender: Sender = { context, session: start.session, it: plan.it, command: COMMAND }
+    const sender: Sender = { context, session: start.session, it: plan.it, command: COMMAND, live: false }
     plan.would = await rehearse(sender, plan.send)
     return { plan, sender }
   }
@@ -55,9 +56,12 @@ export async function run(given: Given, context: Context): Promise<Pushed> {
   if (refusedIn(plan.would).some(isMoved)) ({ plan, sender } = await planned())
   const refused = refusedIn(plan.would)
   if (refused.length) throw refusedAs(refused, plan)
-  if (given.dryRun) return answer('dry_run', plan)
+  if (given.dryRun) {
+    if (plan.send.length + plan.waiting.length) couldBeSure(context, start.session, plan.it.online.site)
+    return answer('dry_run', plan)
+  }
 
-  await agreed(given, sender, plan)
+  sender.live = await agreed(given, sender, plan)
   let asks: Awaited<ReturnType<typeof askForYes>>
   try {
     await sendAll(sender, plan.send, plan.same, plan.did)
@@ -124,10 +128,11 @@ async function planFor(given: Given, context: Context, start: Awaited<ReturnType
   throw inTheWay(plan.blocked.map(({ why, online }) => ({ why, commit: online?.sent?.commit ?? null })), { git: it.git, group: 'content', here: true, data: { ...answer('stopped', plan), replace } })
 }
 
-async function agreed(given: Given, { context, session, it: { online } }: Sender, plan: Plan): Promise<void> {
+/** Whether what takes effect at once may go with it. */
+async function agreed(given: Given, { context, session, it: { online } }: Sender, plan: Plan): Promise<boolean> {
   const { terminal, words, json } = context
   const going = plan.send.length + plan.waiting.length
-  if (!going) return
+  if (!going) return false
   if (!json) terminal.say(`${bold(words.sync.pushTitle(online.website.name, online.site.name))}\n${listed(answer('dry_run', plan).entries, context)}\n`)
   const live = [...plan.would.values()].filter(({ when }) => when === 'now').length
   if (live && !given.allowLive) {
@@ -135,6 +140,7 @@ async function agreed(given: Given, { context, session, it: { online } }: Sender
     await agree(context, { flag: '--allow-live', question: words.content.questionLive(live) })
   }
   await sure(context, session, online.site, { yes: given.yes, question: words.content.question(going) })
+  return live > 0
 }
 
 function answer(state: Pushed['state'], { it, send, waiting, blocked, behind, same, would, did }: Plan, approvals: Pushed['approvals'] = []): Pushed {
@@ -190,7 +196,10 @@ export function show({ state, site, website, entries, refused, behind, blocked, 
   if (refused.length) terminal.result(`${bold(say.refused)}\n${columns(refused.map(({ file, name, message }) => [file, `${name}: ${message}`] as const))}`)
   if (state === 'waiting') {
     terminal.say(words.publish.approve)
-    for (const { url } of approvals) terminal.result(url)
+    for (const { url, until } of approvals) {
+      terminal.result(url)
+      terminal.say(faint(words.publish.openUntil(onClock(until, context.language))))
+    }
   }
   if (behind.length) terminal.say(sync.behind(website.name, [...new Set(behind)].join(', '), 'content pull'))
   if (without.length) terminal.say(say.without(without.map((kind) => say.kinds[kind]).join(', ')))

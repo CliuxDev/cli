@@ -92,9 +92,14 @@ export async function sure(context: Context, session: Session, site: { id: strin
   const { profile } = session
   const known = isKnown(context, session, site.id)
   if (known && yes) return
-  if (!known && (context.json || !context.terminal.asks)) throw new Refusal('site_unconfirmed', { site: site.name }, { next: `cliux link --site ${site.id}` })
+  couldBeSure(context, session, site)
   await agree(context, { flag: '--yes', question: [known ? '' : context.words.where.first(site.name, profile!), yes ? context.words.where.goOn : question].filter(Boolean).join(' ') })
   if (!known) remember(context, profile!, site.id)
+}
+
+/** Whether `sure` could get its yes here. A `--dry-run` asks this too, or it would promise what the command itself then refuses. */
+export function couldBeSure(context: Context, session: Session, site: { id: string; name: string }): void {
+  if (!isKnown(context, session, site.id) && (context.json || !context.terminal.asks)) throw new Refusal('site_unconfirmed', { site: site.name }, { next: `cliux link --site ${site.id}` })
 }
 
 export const isKnown = ({ terminal: { env } }: Context, { profile }: Session, siteId: string): boolean => profile === null || (settingsOf(env).known[profile] ?? []).includes(siteId)

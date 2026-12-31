@@ -4,6 +4,7 @@ import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Me } from '../api/types.ts'
 import { columns } from '../cli/text.ts'
+import { dayOf } from '../cli/when.ts'
 import type { output as Output } from '../commands/whoami.ts'
 import type { Context } from '../registry.ts'
 
@@ -23,7 +24,7 @@ export function show(who: Who, { terminal, words }: Context): void {
       [who.signedInWith === 'key' ? say.key : say.computer, who.name],
       ...(who.profile && who.profile !== who.email ? [[say.profile, who.profile] as const] : []),
       [say.may, may],
-      [say.until, say.day(who.endsAt)],
+      [say.until, say.day(dayOf(who.endsAt))],
       [say.sites, who.sites.map((one) => one.name).join(', ') || say.none],
       [say.agencies, who.agencies.map((one) => `${one.name} (${[one.allSites && say.allSites, one.plugins && say.itsPlugins].filter(Boolean).join(', ')})`).join(', ') || say.none],
     ], 0)

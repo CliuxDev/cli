@@ -5,7 +5,8 @@ import type { Approval, Started, Versions } from '../api/types.ts'
 import { openUrl } from '../cli/open-url.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { orStopped } from '../cli/stop.ts'
-import { bold } from '../cli/text.ts'
+import { bold, faint } from '../cli/text.ts'
+import { when } from '../cli/when.ts'
 import type { Context } from '../registry.ts'
 import type { Where } from './where.ts'
 
@@ -26,7 +27,7 @@ export function toApprove(context: Context, { id, url, until }: Asked, { wait, o
   if (open) openUrl(url)
   if (wait) {
     context.event('approval', { id, url, until })
-    if (!json) terminal.say(`${words.publish.approve}\n\n  ${bold(url)}\n\n${words.publish.waits}`)
+    if (!json) terminal.say(`${words.publish.approve}\n\n  ${bold(url)}\n  ${faint(words.publish.openUntil(when(until, context.language)))}\n\n${words.publish.waits}`)
   }
   return { id, url, until }
 }
@@ -77,10 +78,11 @@ export async function settle(context: Context, session: Session, { siteId, websi
 }
 
 /** The same, to the person: the link when somebody still has to decide, and what happened when nobody does. */
-export function settledSaid({ state, approval, version, website }: Omit<Settled, 'state'> & { state: Settled['state'] | 'dry_run'; website?: { address: string | null } }, { terminal, words }: Context): void {
+export function settledSaid({ state, approval, version, website }: Omit<Settled, 'state'> & { state: Settled['state'] | 'dry_run'; website?: { address: string | null } }, { terminal, words, language }: Context): void {
   if (state === 'waiting') {
     terminal.say(words.publish.approve)
     terminal.result(approval!.url)
+    terminal.say(faint(words.publish.openUntil(when(approval!.until, language))))
   } else if (state === 'running') terminal.result(words.publish.started(version!))
   else terminal.result(words.publish.live(version, website?.address ?? null))
 }

@@ -1,6 +1,6 @@
 # Commands
 
-Written from the program by `node tools/docs.ts`. The same is in `cliux <command> --help`, and for a program in `cliux commands --json`.
+Written from the program by `node tools/docs.ts`. The same is in `cliux <command> --help`. For a program, `cliux commands --json` lists them and `cliux commands <command> --json` tells all about one, with the schemas of what goes in and comes out.
 
 - [`cliux login`](#cliux-login)
 - [`cliux logout`](#cliux-logout)
@@ -54,6 +54,17 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 - It ends with 0 when it is done, 1 when it was refused or found something, 2 when it was typed wrong and 130 when it was stopped with Ctrl+C.
 - With `--json` there is one document: `{"status":"ok","data":…}` or `{"status":"failed","reason":…,"message":…,"next":…,"retryable":…}`. A command that keeps running writes one line for each thing that happens.
 - `reason` and the names in `data` do not change within a version number's first digit. `message` is for people: it follows the language and may be put better.
+
+## What a command asks before it changes something
+
+`cliux commands --json` gives each command one of these numbers under `approval`. The server holds to the same, whatever is typed.
+
+1. Reads, or changes only a draft or this computer. It asks nothing.
+2. Shows what it is about to change and asks; --yes answers. The first time a site is changed from this computer it asks for that site as well, which `cliux link` with its name answers and --yes does not.
+3. Takes effect at once, without a publish: --allow-live says that this is wanted, beside --yes.
+4. A person approves it on a page of Cliux. No flag does.
+
+## Why it did not
 
 | Reason | Try the same again? |
 |---|---|
@@ -350,6 +361,8 @@ Examples
 ```
 Ask for what is saved to go live; you approve it on Cliux
 
+What goes live is everything that is saved on the website, whoever saved it: --dry-run lists it. The command ends as soon as it has the page to approve it on; --wait stays until visitors see the result.
+
 Usage: cliux publish [flags]
 
 Flags
@@ -506,7 +519,7 @@ Usage: cliux plugins pack [folder] [flags]
   [folder]  The folder of the plugin (if left out: .)
 
 Flags
-  --out <value>    The zip to write; <id>-<version>.zip if left out
+  --out <value>    The zip to write; <id>-<version>.zip beside the folder of the plugin if left out
   --slug <value>   The id the plugin has on Cliux
   --after <value>  The last version you uploaded
 
@@ -578,6 +591,8 @@ Examples
 
 ```
 Put a version on a site of your agency, for the people who sign in there
+
+The site is one of the agency that makes the plugin. The first time this computer changes a site it asks whether it is the right one; where nobody can answer, say so before it with: cliux link --site <site>
 
 Usage: cliux plugins test [version] [flags]
 
@@ -781,12 +796,21 @@ Examples
 ```
 Send the code that was changed here to Cliux, all of it or none
 
+The files lie where "cliux code pull" puts them:
+
+  code/masterPage.js        runs on every page
+  code/pages/<page>.js      runs on that page
+  code/public/<name>.js     what several of them share: export it here,
+                            and there: import { price } from 'public/<name>'
+
+A new file in code/public/ is a new module. A page is made in the editor, and its file is there from then on.
+
 Usage: cliux code push [files...] [flags]
 
   [files...]  Only these files or folders
 
 Flags
-  --sites <value>           Send these modules to other sites, by name or id, with commas between them
+  --sites <value>           Send these modules to exactly these sites, by name or id, with commas between them; the site of this folder only if it is named too
   --delete-module <value>   Delete a module on Cliux whose file is gone here
   --replace-online <value>  Write over what was changed on Cliux; takes the word `code diff` ends with
   --unchecked               Send it although there is something to put right
@@ -854,7 +878,7 @@ Examples
 ## cliux content pull
 
 ```
-Bring the site's content into this folder: posts, items, products, translations and more
+Bring the site's content into this folder: posts, items, products, translations, moved addresses, menu, search texts
 
 Usage: cliux content pull [what...] [flags]
 
@@ -901,7 +925,17 @@ Examples
 ## cliux content push
 
 ```
-Send the content that was changed here to Cliux, and say when visitors see each
+Send the content that was changed here to Cliux, and say when each takes effect
+
+What is new is a new file, and has no id. A post is content/posts/<address>.md:
+
+  ---
+  title: Rye bread
+  ---
+
+  Its text, in Markdown.
+
+An item is one more { "values": { … } } in content/collections/<name>/items.json; fields.json beside it says what it can hold. A product is content/products/<name>.json, made like the others there. A line [[keep …]] in a post stands for something a text cannot hold: leave it in its place.
 
 Usage: cliux content push [what...] [flags]
 
@@ -909,7 +943,7 @@ Usage: cliux content push [what...] [flags]
 
 Flags
   --replace-online <value>  Write over what was changed on Cliux; takes the word `content diff` ends with
-  --allow-live              Send what visitors see at once too: products, moved addresses, words of the shop
+  --allow-live              Send what takes effect at once too, without a publish: products, moved addresses, words of the shop
   --dry-run                 Try it on Cliux and list what would be sent; nothing is changed
   --yes                     Go on without asking
   --wait                    Wait until it is approved and live
@@ -1015,7 +1049,7 @@ Usage: cliux changes undo <change> [flags]
   <change>  Its id; see: cliux changes list
 
 Flags
-  --allow-live    Also where visitors see it go back at once
+  --allow-live    Also where it takes effect at once, without a publish
   --dry-run       Try it on Cliux and say what would go back; nothing is changed
   --yes           Go on without asking
   --site <value>  The site, by its name or id, in place of the one this folder is for
@@ -1196,9 +1230,14 @@ Examples
 ## cliux commands
 
 ```
-List every command; with --json, with its input and output
+List every command, or tell all about one
 
-Usage: cliux commands
+Usage: cliux commands [name...] [flags]
+
+  [name...]  A command, or the first word of several
+
+Flags
+  --full  With --json: all about every command
 
 With every command
   -h, --help      Show the help of a command
@@ -1209,4 +1248,6 @@ With every command
 Examples
   cliux commands
   cliux commands --json
+  cliux commands content push --json
+  cliux commands --json --full
 ```

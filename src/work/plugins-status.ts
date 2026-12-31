@@ -31,7 +31,7 @@ export function show({ agency, slug, name, state, stopped, url, versions, listin
       ...(stopped ? [`  ${bad(stopped)}`] : []),
       versions.length ? columns(lines) : `  ${say.noVersions}`,
       ...(older > 0 ? [faint(`  ${say.older(older)}`)] : []),
-      ...waiting.map((wait) => `  ${words.status.waiting}: cliux ${wait.command}  ${wait.url}  ${faint(when(wait.until, language))}`),
+      ...waiting.map((wait) => `  ${words.status.waiting}: cliux ${wait.command}  ${wait.url}  ${faint(words.publish.openUntil(when(wait.until, language)))}`),
       ...(listing.missing.length ? ['', bold(say.missing), ...listing.missing.map((one) => `  ${one}`), `  ${listing.url}`] : ['', url]),
     ].join('\n')
   )

@@ -47,6 +47,8 @@ const WRONG: ReadonlyArray<readonly [string, string, string]> = [
   ['module_name', 'public/con.js', 'export const a = 1'],
   ['secret', 'pages/Home.js', `\nconst key = 'sk_live_${'a'.repeat(24)}'`],
   ['secret', 'pages/Home.js', '\n// -----BEGIN PRIVATE KEY-----'],
+  // The key of this very program.
+  ['secret', 'pages/Home.js', `\nconst key = 'ak_${'a'.repeat(40)}'`],
   ['import_backend', 'pages/Home.js', "\nimport { a } from 'backend/mail'"],
   ['import_unknown', 'pages/Home.js', "\nimport _ from 'lodash'"],
   ['import_unknown', 'pages/Home.js', "\nimport { a } from './prices.js'"],
@@ -63,6 +65,13 @@ for (const [rule, file, code] of WRONG) {
     assert.deepEqual(errors, [`${file}:${code.startsWith('\n') ? 2 : 1} ${rule}`])
   })
 }
+
+test('a call that belongs to the other name is said with the right one', async () => {
+  const { data } = await said({ 'pages/Home.js': '$w.onReady(() => {})\n$w.call(null, "#a")\n' })
+  assert.deepEqual(data.errors.map((one: any) => [one.line, one.rule, one.facts]), [[1, 'unknown_call', { call: '$w.onReady', instead: '$page.onReady' }]])
+  // A name every object has is still no name of ours.
+  assert.deepEqual((await said({ 'pages/Home.js': 'const all = toString.length + valueOf.name\nconsole.log(all)' })).errors, [])
+})
 
 test('a name the file gives its own meaning is its own', async () => {
   assert.deepEqual((await said({ 'pages/Home.js': 'function draw($page) { $page.anything() }\nconst $w = (x) => x\n$w("nothing").toUpperCase()' })).errors, [])

@@ -70,7 +70,7 @@ It speaks English and Turkish: the language of your computer, or `--lang tr`. Th
 
 ## For scripts and AI agents
 
-`--json` gives one document with a `reason` that does not change, and `cliux commands --json` gives every command with its input and output. See [how a command answers](docs/commands.md#how-a-command-answers).
+`--json` gives one document with a `reason` that does not change, `cliux commands --json` lists the commands, and `cliux commands <command> --json` tells all about one. See [how a command answers](docs/commands.md#how-a-command-answers).
 
 ## In a build
 

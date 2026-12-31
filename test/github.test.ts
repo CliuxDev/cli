@@ -42,7 +42,7 @@ before(async () => {
 
 const ME = { email: 'ada@example.com', signedInWith: 'key', name: 'Bakery repository', canWrite: true, mayPublish: false, endsAt: '2027-12-31T00:00:00.000Z', sites: [{ id: 's1', name: 'Bakery' }], agencies: [] }
 async function step(given: Record<string, string>, me: object = ME, files: Record<string, string> = {}) {
-  const cliux = await fakeCliux({ 'GET /me': ({ headers }) => (headers.authorization === `Bearer ${KEY}` ? { data: me } : { status: 401, error: { code: 'not_signed_in' } }) })
+  const cliux = await fakeCliux({ 'GET /me': ({ headers }) => (headers.authorization === `Cliux ${KEY}` ? { data: me } : { status: 401, error: { code: 'not_signed_in' } }) })
   closing.push(cliux.close)
   const [workspace, temp] = [emptyFolder(), emptyFolder()]
   for (const [path, text] of Object.entries(files)) (mkdirSync(join(workspace, path, '..'), { recursive: true }), writeFileSync(join(workspace, path), text))
@@ -59,7 +59,7 @@ async function step(given: Record<string, string>, me: object = ME, files: Recor
 }
 
 test('the step installs its own version and runs the commands in their order', async () => {
-  const ran = await step({ token: KEY, run: '\n# who is it\nwhoami\ncliux code check "my code"\n', folder: 'web site' }, ME, { 'web site/my code/pages/Home.js': "$w.onReady(() => {})\n", 'web site/.npmrc': 'registry=http://127.0.0.1:1\n', '.npmrc': 'registry=http://127.0.0.1:1\n' })
+  const ran = await step({ token: KEY, run: '\n# who is it\nwhoami\ncliux code check "my code"\n', folder: 'web site' }, ME, { 'web site/my code/pages/Home.js': "$page.onReady(() => {})\n", 'web site/.npmrc': 'registry=http://127.0.0.1:1\n', '.npmrc': 'registry=http://127.0.0.1:1\n' })
   assert.equal(ran.exit, 0, ran.said)
   assert.ok(fetched.some((path) => path.endsWith('.tgz')))
   assert.ok(ran.said.indexOf('$ cliux whoami') < ran.said.indexOf('$ cliux code check "my code"'))

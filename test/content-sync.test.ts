@@ -4,6 +4,7 @@ import { existsSync, symlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { linked, website } from './code-site.ts'
+import { confirmed } from './computer.ts'
 import { contentSite, item, LINE, MENU, post, product, stampOf, words } from './content-site.ts'
 
 const full = () =>
@@ -66,6 +67,7 @@ test('each change says when visitors see it, and nothing they see at once goes w
   const { status, data } = await it.ask('content', 'push', '--yes', '--allow-live')
   assert.equal(status, 'ok')
   assert.deepEqual([data.state, data.approvals.map((one: any) => one.url)], ['waiting', ['https://cliux.com/approve/a1']])
+  assert.ok(site.pushes.length && site.pushes.every(({ live }) => live))
   assert.deepEqual(Object.fromEntries(told({ data }).map(([name, , , did]: string[]) => [name, did])), { 'Rye: again': 'sent', oven: 'waits', 'Bran ': 'sent', Ada: 'waits', Loaf: 'sent', menu: 'sent' })
   assert.deepEqual(site.asked[0].posts, [{ id: 'oven', seen: stampOf(site.says('posts', 'oven')) }])
   assert.deepEqual(site.asked[0].items.map((one: any) => one.id), ['i1'])
@@ -74,7 +76,7 @@ test('each change says when visitors see it, and nothing they see at once goes w
   assert.equal(site.says('posts', 'rye').text, 'More about rye.')
 
   // The new post knows its id and what Cliux made of its title; the other files stayed as they were typed.
-  assert.match(it.read('content/posts/bran.md')!, /^---\nid: posts-1\ntitle: Bran\naddress: bran\n/)
+  assert.match(it.read('content/posts/bran.md')!, /^---\nid: posts-1\ntitle: Bran\naddress: bran\n[^]*\n_state: draft\n---/)
   // A pull in between forgets nothing of that.
   assert.equal((await it.ask('content', 'pull')).status, 'ok')
   site.yes()
@@ -91,6 +93,8 @@ test('a live post that waits for its yes is asked for again, and only by whoever
   await it.ask('content', 'push', '--yes')
   const again = await it.ask('content', 'push', '--yes')
   assert.deepEqual([again.data.state, told(again), site.pushes.length, site.asked.length], ['waiting', [['oven', 'changed', 'approval', 'waits']], 1, 2])
+  // Nobody said that what takes effect at once may go, so Cliux is not told it may.
+  assert.deepEqual(site.pushes.map(({ live }) => live), [false])
   site.kinds.posts![0]!.about.waits = true
   site.yes()
   assert.deepEqual((await it.ask('content', 'push', '--yes')).data.state, 'sent')
@@ -269,6 +273,18 @@ test('a new entry is made once, also when the answer was lost or a build sends i
   assert.deepEqual(JSON.parse(it.read('content/collections/team/items.json')!).items.map((one: any) => one.id), ['items-1', 'items-2', 'i1', 'i2'])
 })
 
+test('a trial run of a folder somebody else filled in promises nothing the push would refuse', async () => {
+  const site = full()
+  const it = await start(site)
+  await it.run('content', 'pull')
+  assert.equal((await it.ask('content', 'push', '--dry-run')).status, 'ok')
+  edit(it, RYE, 'About rye.', 'Mine.')
+  confirmed(it.env)
+  // With nothing to send there is nothing to ask for.
+  assert.equal((await it.ask('content', 'push', 'content/menu.json', '--dry-run')).status, 'ok')
+  assert.deepEqual([(await it.ask('content', 'push', '--dry-run')).reason, (await it.ask('content', 'push', '--yes')).reason, site.pushes.length], ['site_unconfirmed', 'site_unconfirmed', 0])
+})
+
 test('a mistake in one file stops all of them, before and on Cliux', async () => {
   const site = full()
   const it = await start(site)
@@ -369,13 +385,16 @@ test('a file somebody saved while it was sent keeps what they wrote', async () =
 test('to a person every list has its heading, in both languages', async () => {
   const site = full()
   const it = await start(site)
-  assert.match((await it.run('content', 'pull')).out, /The content of "Main" of Bakery\n +Posts +3 brought here/)
+  const pulled = (await it.run('content', 'pull')).out
+  assert.match(pulled, /The content of "Main" of Bakery\n +Posts +3 brought here/)
+  // Of these there is one, whole in its file.
+  assert.match(pulled, /Moved addresses +brought here\n[^]*Look +brought here\n/)
   edit(it, RYE, 'About rye.', 'Mine.')
   edit(it, 'content/products/loaf.json', '4.50', '4.80')
   const diff = await it.run('content', 'diff')
   assert.match(diff.out, /-About rye\.\n\+Mine\./)
-  assert.match((await it.run('content', 'push', '--dry-run')).out, /Visitors see at once:\n +content\/products\/loaf\.json +Loaf +changed\nSaved as a draft/)
-  assert.match((await it.run('content', 'push', '--dry-run', '--lang', 'tr')).out, /Ziyaretçiler hemen görür:/)
-  assert.match((await it.run('content', 'push', '--yes')).err, /1 of these is seen by visitors at once/)
-  assert.match((await it.run('content', 'push', '--yes', '--allow-live')).out, /Sent to "Main" of Bakery\nVisitors see it already:/)
+  assert.match((await it.run('content', 'push', '--dry-run')).out, /Takes effect at once, without a publish:\n +content\/products\/loaf\.json +Loaf +changed\nSaved as a draft/)
+  assert.match((await it.run('content', 'push', '--dry-run', '--lang', 'tr')).out, /Yayın beklemeden hemen geçerli olur:/)
+  assert.match((await it.run('content', 'push', '--yes')).err, /1 of these takes effect at once/)
+  assert.match((await it.run('content', 'push', '--yes', '--allow-live')).out, /Sent to "Main" of Bakery\nIn effect already:/)
 })

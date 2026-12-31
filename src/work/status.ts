@@ -64,7 +64,7 @@ function whole(one: One, { words, language }: Context): string {
       [say.notLive, changes === null ? say.unknown : changes.pages.length + changes.parts.length ? changesIn(changes, words) : say.nothing],
       ...(one.brokenCode.length ? [[say.code, bad(one.brokenCode.map(({ file, line }) => say.brokenAt(file, line)).join(', '))] as const] : []),
       ...one.domains.map(({ domain, state }, i) => [i ? '' : say.domains, `${domain}: ${(say.domainStates as Record<string, string>)[state] ?? state}`] as const),
-      ...one.waiting.map((wait, i) => [i ? '' : say.waiting, `cliux ${wait.command}: ${wait.url}  ${faint(when(wait.until, language))}`] as const),
+      ...one.waiting.map((wait, i) => [i ? '' : say.waiting, `cliux ${wait.command}: ${wait.url}  ${faint(words.publish.openUntil(when(wait.until, language)))}`] as const),
     ]),
   ].join('\n')
 }

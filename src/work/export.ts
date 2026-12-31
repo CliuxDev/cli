@@ -8,12 +8,14 @@ import { ask } from '../api/client.ts'
 import type { SavedPages, WebsiteCode } from '../api/types.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { bold, columns } from '../cli/text.ts'
-import { pageNames, pathsOf, plain, writeInside } from '../code/copy.ts'
+import { dayOf } from '../cli/when.ts'
+import { pageNames, pathsOf, plain } from '../code/copy.ts'
 import { isPlainName } from '../code/files.ts'
 import type { input as Input, output as Output } from '../commands/export.ts'
 import { compare, isThere, onlineContent } from '../content/compare.ts'
 import { KINDS } from '../content/kinds.ts'
 import { putFields, putFiles } from '../content/save.ts'
+import { writeInside } from '../project/inside.ts'
 import { upTo } from '../project/many.ts'
 import { whereOf } from '../project/where.ts'
 import type { Context } from '../registry.ts'
@@ -41,7 +43,7 @@ export async function run({ folder: typed, ...named }: z.infer<typeof Input>, co
   const { first, all: saved } = await upTo(Infinity, (after) => ask<SavedPages>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/pages', { command: COMMAND, params, query: { after } }), ({ pages }) => pages)
   const { site, website } = first
   const at = new Date().toISOString()
-  const to = empty(context, typed ?? `cliux-${pageNames(site.name, siteId)[0]}-${at.slice(0, 10)}`)
+  const to = empty(context, typed ?? `cliux-${pageNames(site.name, siteId)[0]}-${dayOf(at)}`)
   const code = await ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: COMMAND, params }).catch((error: unknown) => {
     if (error instanceof Refusal && error.reason === 'unsupported_page') return null
     throw error
@@ -81,7 +83,7 @@ export async function run({ folder: typed, ...named }: z.infer<typeof Input>, co
     }
     const { folder: _, ...kept } = archive
     writeInside(made, 'archive.json', `${JSON.stringify({ format: FORMAT, madeBy: `cliux ${VERSION}`, ...kept }, null, 2)}\n`)
-    writeInside(made, 'README.md', words.archive.readme(website.name, site.name, at.slice(0, 10)))
+    writeInside(made, 'README.md', words.archive.readme(website.name, site.name, dayOf(at)))
     // Into the empty folder somebody made for it, or as that folder.
     if (existsSync(to)) for (const one of readdirSync(made)) renameSync(join(made, one), join(to, one))
     else renameSync(made, to)

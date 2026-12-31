@@ -7,7 +7,7 @@ import { Refusal } from '../cli/refusal.ts'
 import { bold, columns } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/deliveries-resend.ts'
 import { upTo } from '../project/many.ts'
-import { siteOf, sure } from '../project/where.ts'
+import { couldBeSure, siteOf, sure } from '../project/where.ts'
 import type { Context } from '../registry.ts'
 import { rowOf } from './deliveries-list.ts'
 
@@ -34,6 +34,7 @@ export async function run({ deliveries: typed, allFailed, form, site: siteNamed,
       const one = known.find((each) => each.id === id)
       return { id, form: one?.form ?? null, target: one?.to.target ?? null, outcome }
     })
+  if (dryRun && known.length) couldBeSure(context, session, site)
   if (dryRun || !ids.length) return { state: dryRun ? 'dry_run' : 'done', site, results: told(ids.map((id) => ({ id, outcome: known.some((one) => one.id === id) ? 'again' : 'not_failed' }))) }
 
   if (!context.json && known.length) context.terminal.say(`${bold(site.name)}\n${columns(known.map((one) => rowOf(one, context)))}\n`)

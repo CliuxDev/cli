@@ -117,7 +117,7 @@ function undoes(more: object = {}) {
     'GET /sites/s1/changes': () => ({ data: { site, changes: [change('c1'), change('c2', { mine: false, from: null, about: 'Can', takenBackAt: '2027-01-03T10:00:00.000Z' })], next: null } }),
     'POST /sites/s1/changes/c1/undo': ({ body }) => {
       asked.push(body.dry)
-      return { data: { site, what: 'Changed the moved addresses', about: null, back: 2, left: 1, seenAtOnce: true, ...more } }
+      return { data: { site, what: 'Changed the moved addresses', about: null, back: 2, left: 1, lines: [{ name: '/old', was: '/new', now: `/${'long'.repeat(40)}` }, { name: '/gone', was: null, now: '/x' }], seenAtOnce: true, ...more } }
     },
     'POST /sites/s1/changes/c2/undo': () => ({ status: 409, error: { code: 'already_undone' } }),
   }
@@ -134,13 +134,17 @@ test('what the command line changed is listed, with nobody else named', async ()
 test('a change is tried first, and goes back only with what it takes', async () => {
   const { answers, asked } = undoes()
   const it = await signedIn(answers)
-  assert.equal((await it.ask('changes', 'undo', 'c1', '--dry-run')).data.state, 'dry_run')
+  const dry = await it.ask('changes', 'undo', 'c1', '--dry-run')
+  assert.deepEqual([dry.data.state, dry.data.lines[1]], ['dry_run', { name: '/gone', was: null, now: '/x' }])
   const live = await it.ask('changes', 'undo', 'c1', '--yes')
   assert.deepEqual([live.reason, live.data.state, live.data.back], ['live_change', 'stopped', 2])
   assert.equal((await it.ask('changes', 'undo', 'c1', '--allow-live')).status, 'failed')
   assert.deepEqual(asked, [true, true, true])
   assert.match((await it.run('changes', 'undo', 'c1', '--allow-live', '--yes')).out, /2 things went back to what it was\. 1 thing stays/)
   assert.deepEqual(asked.slice(3), [true, false])
+  // Which things, and what each says now and then, on a line that fits.
+  const said = await it.run('changes', 'undo', 'c1', '--dry-run')
+  assert.match(said.out, /\/old +\/longlong[a-z]+\.\.\. -> \/new\n/)
   assert.equal((await it.ask('changes', 'undo', 'c2', '--yes')).reason, 'already_undone')
 })
 
@@ -158,7 +162,9 @@ test('a site that was never changed from here is not changed by a flag alone', a
   writeFileSync(join(it.cwd, 'cliux.json'), JSON.stringify({ version: 1, site: 's1', website: 'w1' }))
   assert.equal((await it.ask('changes', 'undo', 'c1', '--yes', '--allow-live')).reason, 'site_unconfirmed')
   assert.equal((await it.ask('deliveries', 'resend', 'd1', '--yes')).reason, 'site_unconfirmed')
-  assert.deepEqual([asked, sent], [[true], []])
+  assert.equal((await it.ask('changes', 'undo', 'c1', '--dry-run')).reason, 'site_unconfirmed')
+  assert.equal((await it.ask('deliveries', 'resend', 'd1', '--dry-run')).reason, 'site_unconfirmed')
+  assert.deepEqual([asked.filter((dry) => !dry), sent], [[], []])
 })
 
 const page = (id: string, address: string, design: unknown = { objects: [id] }) => ({ id, name: `Page ${id}`, address, design })
@@ -234,7 +240,7 @@ test('an AI app is told only what is open', async () => {
   const it = await computer({ 'GET /about': () => ({ data: { open: true, agents } }) })
   const none = await it.run('agents', 'setup')
   assert.deepEqual([none.exit, none.out], [0, ''])
-  assert.match(none.err, /can use this program: cliux commands --json/)
+  assert.match(none.err, /can use this program\. cliux commands --json/)
   agents = { connector: 'https://mcp.example.com/mcp', skills: null }
   assert.match((await it.run('agents', 'setup')).out, /Claude Code {2}claude mcp add --transport http cliux https:\/\/mcp\.example\.com\/mcp/)
   agents = { connector: 'https://mcp.example.com/mcp', skills: 'example/skills' }

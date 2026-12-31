@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { CodeKind } from './files.ts'
 import { isModuleName, isPlainName } from './files.ts'
 import type { OnlineFile } from '../api/types.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { PROJECT_FILE, type Project } from '../project/file.ts'
+import { OWN, own } from '../project/inside.ts'
 
 /*
   The copy of a website's code in a folder:
@@ -103,7 +104,6 @@ interface SeenFile {
   version: 1
   websites: Record<string, Seen>
 }
-const OWN = '.cliux'
 /** The code and the content are brought and sent by themselves, so each has a file. */
 type SeenName = 'seen.json' | 'content.json'
 
@@ -121,40 +121,6 @@ export function keepSeen(folder: string, website: string, seen: Seen, name: Seen
   const all = seenFile(folder, name)
   all.websites[website] = seen
   own(folder, name, `${JSON.stringify(all)}\n`)
-}
-
-/** Into `.cliux/`, which keeps itself out of Git. */
-export function own(folder: string, name: string, text: string): void {
-  if (!existsSync(join(folder, OWN, '.gitignore'))) writeInside(folder, `${OWN}/.gitignore`, '*\n')
-  writeInside(folder, `${OWN}/${name}`, text)
-}
-
-/** Writes a file of the folder in one step. No part of its path may be a link: that would write somewhere else. */
-export function writeInside(folder: string, path: string, text: string): void {
-  const to = join(folder, path)
-  const beside = `${to}.${randomUUID().slice(0, 8)}.tmp`
-  try {
-    refuseLinks(folder, path)
-    mkdirSync(dirname(to), { recursive: true })
-    writeFileSync(beside, text)
-    renameSync(beside, to)
-  } catch (error) {
-    rmSync(beside, { force: true })
-    if (error instanceof Refusal) throw error
-    throw new Refusal('cannot_write', { file: path, why: (error as Error).message })
-  }
-}
-export function removeInside(folder: string, path: string): void {
-  refuseLinks(folder, path)
-  rmSync(join(folder, path), { force: true })
-}
-
-export function refuseLinks(folder: string, path: string): void {
-  const parts = path.split('/')
-  for (let count = 1; count <= parts.length; count += 1) {
-    const part = parts.slice(0, count).join('/')
-    if (lstatSync(join(folder, part), { throwIfNoEntry: false })?.isSymbolicLink()) throw new Refusal('cannot_write', { file: path, why: `${part} -> ?` })
-  }
 }
 
 export const mapIn = (project: Project): Map<string, Mapped> => mapOf(project.file.code, join(project.folder, PROJECT_FILE))

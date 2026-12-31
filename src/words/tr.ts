@@ -15,6 +15,7 @@ const WAITING = { wait: 'Onaylanıp yayına çıkana kadar bekler', timeout: 'En
 const NOT_FOUND = {
   website: 'Bu web sitesi artık yok.',
   page: 'Böyle bir sayfa yok ya da aynı adı taşıyan birden çok sayfa var.',
+  item: 'O sayfanın koleksiyonunda böyle bir öğe yok.',
   version: 'Böyle bir sürüm yok.',
   approval: 'Bu bilgisayar bu adla bir şey istemedi.',
   form: 'Burada böyle bir form yok ya da aynı adı taşıyan birden çok form var.',
@@ -29,6 +30,28 @@ const HISTORY = {
   unknown: (commit: string) => `${commit} commit'i bu depoda yok.`,
 }
 
+const ABOUT = {
+  publish: `Web sitesinde kim kaydetmiş olursa olsun, kaydedilen her şey yayına çıkar; listesini --dry-run gösterir. Komut, onay sayfasının adresini alınca biter; --wait ile ziyaretçiler sonucu görene kadar bekler.`,
+  pluginsTest: `Site, eklentiyi yapan ajansın kendi sitelerinden biri olur. Bu bilgisayar bir siteyi ilk kez değiştirirken doğru site mi diye sorar; cevap verecek kimsenin olmadığı yerde bunu önceden söyleyin: cliux link --site <site>`,
+  codePush: `Dosyalar "cliux code pull" komutunun koyduğu yerde durur:
+
+  code/masterPage.js        her sayfada çalışır
+  code/pages/<sayfa>.js     yalnız o sayfada çalışır
+  code/public/<ad>.js       birkaçının ortak kullandığı kod: burada export,
+                            orada import { price } from 'public/<ad>'
+
+code/public/ içindeki yeni bir dosya yeni bir modüldür. Sayfa ise düzenleyicide açılır, dosyası ondan sonra gelir.`,
+  contentPush: `Yeni olan yeni bir dosyadır ve kimliği yoktur. Bir yazı content/posts/<adres>.md dosyasıdır:
+
+  ---
+  title: Çavdar ekmeği
+  ---
+
+  Markdown ile yazılmış metni.
+
+Yeni bir öğe, content/collections/<ad>/items.json içine eklenen bir { "values": { … } } satırıdır; neleri tutabileceğini yanındaki fields.json söyler. Bir ürün content/products/<ad>.json dosyasıdır ve oradaki ötekiler gibi yazılır. Bir yazıdaki [[keep …]] satırı, düz metnin tutamadığı bir şeyin yeridir; olduğu yerde bırakın.`,
+}
+
 export const tr: Words = {
   failed: 'Yapılmadı.',
   next: 'Sıradaki:',
@@ -37,7 +60,7 @@ export const tr: Words = {
   no: 'Hayır',
 
   help: {
-    about: 'Terminalden Cliux: eklenti geliştirme, sayfa kodu denetimi, form gönderimi denemesi.',
+    about: 'Terminalden Cliux: siteleriniz, kodları ve içerikleri, bir de eklentiler.',
     usage: 'Kullanım:',
     command: 'komut',
     flags: 'seçenekler',
@@ -47,6 +70,12 @@ export const tr: Words = {
     examples: 'Örnekler',
     unless: 'yazılmazsa:',
     more: 'Biri hakkında daha fazlası: cliux <komut> --help',
+    approval: {
+      1: 'Okur ya da yalnız bir taslağı veya bu bilgisayarı değiştirir. Hiçbir şey sormaz.',
+      2: 'Neyi değiştireceğini gösterir ve sorar; --yes cevap yerine geçer. Bu bilgisayardan bir site ilk kez değiştirilirken site ayrıca sorulur; bunu --yes değil, adıyla verilen `cliux link` cevaplar.',
+      3: 'Yayın beklemeden hemen geçerli olur: bunun istendiğini, --yes yanında, --allow-live söyler.',
+      4: "Bir kişi Cliux'taki bir sayfada onaylar. Hiçbir seçenek bunun yerine geçmez.",
+    },
     shared: { help: 'Komutun yardımını gösterir', json: 'Programlar için tek bir JSON belgesiyle cevap verir', lang: 'Bu dilde konuşur', version: 'Sürümü gösterir', profile: 'Yalnız bu komutta bu hesabınızı kullanır' },
   },
 
@@ -69,6 +98,7 @@ export const tr: Words = {
     },
     publish: {
       summary: "Kaydedilenlerin yayına çıkmasını ister; onayı Cliux'ta siz verirsiniz",
+      about: ABOUT.publish,
       input: { ...WAITING, dryRun: 'Yalnız yayına çıkacakları listeler', site: SITE, website: WEBSITE },
     },
     'versions list': { summary: 'Web sitesinin son yayınlarını listeler', input: { site: SITE, website: WEBSITE } },
@@ -90,7 +120,7 @@ export const tr: Words = {
     },
     'plugins pack': {
       summary: 'Eklentiyi denetler ve yükleme için paketler',
-      input: { folder: 'Eklentinin klasörü', out: 'Yazılacak zip; belirtilmezse <kimlik>-<sürüm>.zip', slug: "Eklentinin Cliux'taki kimliği", after: 'Yüklediğiniz son sürüm' },
+      input: { folder: 'Eklentinin klasörü', out: 'Yazılacak zip; yazılmazsa eklenti klasörünün yanında <kimlik>-<sürüm>.zip', slug: "Eklentinin Cliux'taki kimliği", after: 'Yüklediğiniz son sürüm' },
     },
     'plugins create': {
       summary: "Bu klasördeki eklentiyi Cliux'ta ajansınızın eklentisi olarak oluşturur",
@@ -102,6 +132,7 @@ export const tr: Words = {
     },
     'plugins test': {
       summary: 'Bir sürümü, yalnız giriş yapanların görmesi için ajansınızın bir sitesine koyar',
+      about: ABOUT.pluginsTest,
       input: { version: 'Sürüm numarası; yazılmazsa en yenisi', site: 'Site; adı ya da kimliği', remove: 'Denemeyi siteden kaldırır', dryRun: DRY, yes: YES, slug: SLUG, agency: AGENCY },
     },
     'plugins submit': {
@@ -128,9 +159,10 @@ export const tr: Words = {
     },
     'code push': {
       summary: "Burada değişen kodu Cliux'a gönderir; ya hepsi gider ya hiçbiri",
+      about: ABOUT.codePush,
       input: {
         files: 'Yalnız bu dosyalar ya da klasörler',
-        sites: 'Bu modülleri başka sitelere gönderir; adları ya da kimlikleri, aralarında virgülle',
+        sites: 'Bu modülleri yalnız adı yazılan sitelere gönderir; adları ya da kimlikleri, aralarında virgülle. Bu klasörün sitesi de ancak adı yazılırsa alır',
         deleteModule: "Dosyası burada silinmiş bir modülü Cliux'tan da siler",
         replaceOnline: "Cliux'ta değişmiş olanın üstüne yazar; `code diff` çıktısının sonundaki kelimeyi ister",
         unchecked: 'Düzeltilecek bir şey olsa da gönderir',
@@ -139,7 +171,7 @@ export const tr: Words = {
       },
     },
     'content pull': {
-      summary: 'Sitenin içeriğini bu klasöre getirir: yazılar, öğeler, ürünler, çeviriler ve diğerleri',
+      summary: 'Sitenin içeriğini bu klasöre getirir: yazılar, öğeler, ürünler, çeviriler, taşınan adresler, menü, arama metinleri',
       input: { what: `Yalnız bunlar: ${KINDS.join(', ')}`, overwrite: "Kayıt burada da değişmiş olsa bile Cliux'takini alır" },
     },
     'content diff': {
@@ -147,11 +179,12 @@ export const tr: Words = {
       input: { what: 'Yalnız bu türler, dosyalar ya da klasörler' },
     },
     'content push': {
-      summary: "Burada değişen içeriği Cliux'a gönderir ve ziyaretçilerin neyi ne zaman göreceğini söyler",
+      summary: "Burada değişen içeriği Cliux'a gönderir ve her birinin ne zaman geçerli olacağını söyler",
+      about: ABOUT.contentPush,
       input: {
         what: 'Yalnız bu türler, dosyalar ya da klasörler',
         replaceOnline: "Cliux'ta değişmiş olanın üstüne yazar; `content diff` çıktısının sonundaki kelimeyi ister",
-        allowLive: 'Ziyaretçilerin hemen göreceklerini de gönderir: ürünler, taşınan adresler, mağaza çevirileri',
+        allowLive: 'Yayın beklemeden hemen geçerli olacakları da gönderir: ürünler, taşınan adresler, mağaza çevirileri',
         dryRun: "Cliux'ta dener ve gönderilecekleri listeler; hiçbir şey değişmez",
         yes: YES,
         ...WAITING,
@@ -171,7 +204,7 @@ export const tr: Words = {
     },
     'changes undo': {
       summary: 'O değişikliklerden birini önceki hâline döndürür',
-      input: { change: 'Kimliği; bakmak için: cliux changes list', allowLive: 'Ziyaretçiler hemen görecek olsa da geri alır', dryRun: "Cliux'ta dener ve neyin geri döneceğini söyler; hiçbir şey değişmez", yes: YES, site: SITE },
+      input: { change: 'Kimliği; bakmak için: cliux changes list', allowLive: 'Yayın beklemeden hemen geçerli olacak olsa da geri alır', dryRun: "Cliux'ta dener ve neyin geri döneceğini söyler; hiçbir şey değişmez", yes: YES, site: SITE },
     },
     'deliveries list': {
       summary: 'Bir sitenin formlarının başka programlara neler gönderdiğini ve nelerin ulaşmadığını listeler',
@@ -200,7 +233,7 @@ export const tr: Words = {
     },
     doctor: { summary: 'Bu bilgisayarda programa gerekenler var mı diye bakar', input: {} },
     completion: { summary: 'Komutları Tab tuşuyla tamamlayan betiği yazar', input: { shell: 'Kullandığınız kabuk' } },
-    commands: { summary: 'Bütün komutları listeler; --json ile girdisi ve çıktısıyla', input: {} },
+    commands: { summary: 'Bütün komutları listeler ya da birinin her şeyini anlatır', input: { name: 'Bir komut ya da birkaçının ortak ilk kelimesi', full: '--json ile: her komutun her şeyi' } },
   },
 
   usage: {
@@ -239,7 +272,7 @@ export const tr: Words = {
     changed_online: ({ count, what }) => `${what === 'entry' ? `${count} kayıt ` : count ? `${count} dosya ` : ''}Cliux'ta değişmiş ve bu değişiklik burada henüz yok. Hiçbir şey gönderilmedi.`,
     older_commit: ({ commit }) => `Cliux'taki kod, sizde olmayan bir commit'ten gönderilmiş${commit ? ` (${commit})` : ''}; sizinki daha eski olabilir. Hiçbir şey gönderilmedi.`,
     history_needed: ({ how, commit }) => `Sizinkinin Cliux'takinden yeni olup olmadığı anlaşılamıyor: ${HISTORY[how as keyof typeof HISTORY](String(commit))} Hiçbir şey gönderilmedi.`,
-    live_change: ({ count }) => `Bunlardan ${count} tanesini ziyaretçiler hemen görür. Hiçbir şey gönderilmedi. İstediğiniz buysa --allow-live ekleyin.`,
+    live_change: ({ count }) => `Bunlardan ${count} tanesi yayın beklemeden hemen geçerli olur. Hiçbir şey değişmedi. İstediğiniz buysa --allow-live ekleyin.`,
     partly_sent: ({ why, done, left }) => `Yarıda kaldı: ${why} Biten: ${done}. Kalan: ${left}. Kalanı göndermek için komutu yeniden çalıştırın.`,
     module_in_use: ({ module, files }) => `${module} dosyasını hâlâ içe aktaranlar var: ${files}. Hiçbir şey gönderilmedi.`,
     too_large: ({ what, file, kb, most }) => (what === 'file' ? `${file}: ${kb} KB. Bir dosya en çok ${most} KB olabilir. Hiçbir şey gönderilmedi.` : `Tek seferde en çok ${most} KB gönderilebilir. Dosyaların bir kısmının adını yazın, kalanını ardından gönderin.`),
@@ -334,12 +367,14 @@ export const tr: Words = {
   link: {
     done: (website, site, file) => `Bu klasör artık şu web sitesi için: "${website}" (${site}). ${file} dosyasına yazıldı; dosyalarınızla birlikte saklayın.`,
     readOnly: 'Bu bilgisayar ona yalnız bakabilir.',
+    above: 'Bu dosya daha üstteki bir klasörde duruyor; onun altındaki her klasör aynı web sitesi içindir.',
   },
 
   changes: {
     all: (pages) => `tamamı, ${pages} sayfa`,
     page: { new: 'yeni', changed: 'değişti', removed: 'siteden kalkıyor' },
     beside: 'Ayrıca',
+    rest: 'kaydedilen diğer her şey: üst bölüm, alt bölüm, menü, renkler ve kod',
     parts: { details: 'ad, açıklama ya da simge', look: 'renkler', header: 'üst bölüm', footer: 'alt bölüm', menu: 'menü', phone: 'telefon çubuğu', social: 'sosyal medya bağlantıları', code: 'kod' },
   },
 
@@ -384,6 +419,7 @@ export const tr: Words = {
     title: (website, site) => `Yayına çıkacaklar: "${website}" (${site})`,
     approve: "Cliux'ta okuyup onaylayın. Onaydan önce hiçbir şey yayına çıkmaz:",
     waits: 'Kararınız bekleniyor. Ctrl+C beklemeyi durdurur, isteği değil.',
+    openUntil: (until) => `Şu ana kadar açık: ${until}`,
     unchanged: (website) => `"${website}" üzerinde kaydedilen her şey zaten yayında.`,
     running: 'Yola çıktı. Ziyaretçiler görene kadar bekleniyor.',
     started: (version) => `Sürüm ${version} yola çıktı.`,
@@ -528,7 +564,7 @@ export const tr: Words = {
     clean: (files) => `${files} dosya, düzeltilecek bir şey yok.`,
     noElements: 'Öğe adları denetlenmedi: bu klasör sitenin sayfalarını bilmiyor.',
     rules: {
-      syntax: ({ why }) => `çalışmaz: ${why}`,
+      syntax: ({ why }) => `çalışmaz: ${why}. Hata bu satırda ya da hemen öncesinde`,
       too_large: ({ kb, most }) => `${kb} KB, sınır ${most} KB`,
       module_name: ({ name }) => `"${name}" modül adı olamaz: en çok 60 harf, rakam, nokta, tire ve _; klasör olmaz`,
       secret: ({ whose }) => `içinde anahtar var (${whose}). Sayfanın kodunu her ziyaretçi okuyabilir; anahtarı alındığı yerde silin`,
@@ -536,7 +572,7 @@ export const tr: Words = {
       import_unknown: ({ from }) => `${from} içe aktarılıyor. Sayfa yalnız public/ içinden alabilir`,
       import_unsent: ({ from }) => `${from} içe aktarılıyor; o dosya Cliux'ta henüz yok ve gönderilenler arasında da değil`,
       import_missing: ({ from }) => `${from} içe aktarılıyor ama böyle bir dosya yok`,
-      unknown_call: ({ call }) => `${call} diye bir şey yok`,
+      unknown_call: ({ call, instead }) => `${call} diye bir şey yok${instead ? `. Belki şu kastedildi: ${instead}` : ''}`,
       unknown_kind: ({ kind, kinds }) => `$w('${kind}') hiçbir şey bulmaz. Öğe '#adı' diye yazılır, tür şunlardan biridir: ${kinds}`,
       unknown_element: ({ element }) => `kod son alındığında ${element} diye bir öğe yoktu`,
       link: () => 'başka bir dosyaya bağ. Okunmaz ve gönderilmez',
@@ -546,19 +582,19 @@ export const tr: Words = {
   content: {
     kinds: { posts: 'Yazılar', collections: 'Öğeler', products: 'Ürünler', translations: 'Çeviriler', redirects: 'Taşınan adresler', menu: 'Menü', seo: 'Arama sonuçları', theme: 'Görünüm' },
     pullTitle: (website, site) => `İçerik: "${website}" (${site})`,
-    did: { written: (count) => `${count} getirildi`, removed: (count) => `${count} burada silindi`, kept: (count) => `${count} yalnız burada değişmiş`, same: (count) => `${count} aynı` },
+    did: { written: (count) => `${count} getirildi`, whole: 'getirildi', removed: (count) => `${count} burada silindi`, kept: (count) => `${count} yalnız burada değişmiş`, same: (count) => `${count} aynı` },
     kept: 'burada değişmiş, olduğu gibi kaldı',
     removed: "Cliux'ta artık yok, burada da silindi",
     nothing: 'Bu sitede henüz içerik yok.',
     notHere: 'komut satırının henüz çalışamadığı bir yolla yapılmış',
     onlyRead: (kind) => `${kind}: burada yalnız okunur. Cliux'ta değiştirin.`,
     noFile: (name, kinds) => `${name}, content/ içinde bir dosya değil; şunlardan biri de değil: ${kinds}.`,
-    will: { now: 'Ziyaretçiler hemen görür:', approval: "Cliux'ta onayınızı bekler, sonra ziyaretçiler görür:", publish: 'Ziyaretçiler bir sonraki yayından sonra görür:', draft: "Taslak olarak kaydedilir, Cliux'ta yayınlanır:" },
-    done: { now: 'Ziyaretçiler şu an görüyor:', approval: 'Onayınızı bekliyor:', publish: 'Ziyaretçiler şundan sonra görür: cliux publish', draft: "Taslak olarak kaydedildi. Cliux'ta yayınlanır:" },
+    will: { now: 'Yayın beklemeden hemen geçerli olur:', approval: "Cliux'ta onayınızı bekler, sonra ziyaretçiler görür:", publish: 'Ziyaretçiler bir sonraki yayından sonra görür:', draft: "Taslak olarak kaydedilir, Cliux'ta siz yayınlarsınız:" },
+    done: { now: 'Şu anda geçerli:', approval: 'Onayınızı bekliyor:', publish: 'Ziyaretçiler şundan sonra görür: cliux publish', draft: "Taslak olarak kaydedildi. Cliux'ta siz yayınlarsınız:" },
     approved: 'Onaylandı, ziyaretçiler görüyor:',
     sentTitle: (website, site) => `Gönderildi: "${website}" (${site})`,
     question: (count) => `${count} kayıt gönderilsin mi?`,
-    questionLive: (count) => `Bunlardan ${count} tanesini ziyaretçiler hemen görür. Onlar da gönderilsin mi?`,
+    questionLive: (count) => `Bunlardan ${count} tanesi yayın beklemeden hemen geçerli olur. Onlar da gönderilsin mi?`,
     refused: "Cliux'un kabul etmedikleri:",
     without: (kinds) => `Bu web sitesinin sayfaları başka bir yolla yapıldığı için atlandı: ${kinds}.`,
     ignored: (files) => `İçerik değil, gönderilmedi: ${files}`,
@@ -606,6 +642,7 @@ export const tr: Words = {
     nothingNew: (website, site) => `"${website}" (${site}) hepsine zaten sahip.`,
     behind: (website, files, command = 'code pull') => `"${website}" web sitesinde buradakinden yeni olanlar var, onlara dokunulmadı: ${files}. Getirmek için: cliux ${command}`,
     notLive: 'Kaydedildi. Ziyaretçiler şundan sonra görür: cliux publish',
+    notLiveThere: 'Kaydedildi. Ziyaretçiler şundan sonra görür:',
     noFile: (name) => `Kodun içinde ${name} diye bir dosya yok.`,
     onlyModules: (name) => `${name}: bu yolla yalnız modül gider, yani public/ ya da canvas/ içindeki bir .js dosyası.`,
     twice: (name) => `${name} iki kez yazılmış.`,
@@ -645,7 +682,9 @@ Bu, saklamak ve okumak için bir kopyadır. Geri yüklenemez; görseller yalnız
     takenBack: 'geri alındı',
     somebody: 'başka biri yaptı',
     question: 'Geri alınsın mı?',
-    questionLive: 'Ziyaretçiler geri dönüşü hemen görebilir. Doğru mu?',
+    questionLive: 'Yayın beklemeden hemen geçerli olur. Doğru mu?',
+    first: (count) => `İlk ${count} tanesi:`,
+    empty: 'boş',
     wouldGo: (count) => `${count} şey önceki hâline dönecek.`,
     back: (count) => `${count} şey önceki hâline döndü.`,
     left: (count) => `${count} şey olduğu gibi kalıyor: o günden sonra biri değiştirdi.`,
@@ -673,8 +712,8 @@ Bu, saklamak ve okumak için bir kopyadır. Geri yüklenemez; görseller yalnız
     connector: 'Yapay zekâ uygulamasının bağlanacağı adres',
     type: 'Yazılacaklar',
     inside: (app) => `${app} içinde`,
-    beside: 'Terminalde çalışan bir yapay zekâ uygulaması bu programı da kullanabilir: her şeyi cliux commands --json anlatır.',
-    alone: 'Terminalde çalışan bir yapay zekâ uygulaması bu programı kullanabilir: her şeyi cliux commands --json anlatır.',
+    beside: 'Terminalde çalışan bir yapay zekâ uygulaması bu programı da kullanabilir. Neler olduğunu cliux commands --json, birinin her şeyini cliux commands <komut> --json anlatır.',
+    alone: 'Terminalde çalışan bir yapay zekâ uygulaması bu programı kullanabilir. Neler olduğunu cliux commands --json, birinin her şeyini cliux commands <komut> --json anlatır.',
   },
 
   webhook: {

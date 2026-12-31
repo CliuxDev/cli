@@ -81,7 +81,7 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
       const says = sentenceOf(refusal, words)
       context.event('not_shown', { address: `/${address}`, reason: refusal.reason, message: says })
       if (!json) terminal.say(`/${address}: ${says}`)
-      return { refusal, says, pages: refusal.reason === 'not_found' ? online.files.flatMap(({ kind, name, address: at }) => (kind === 'page' && at !== null ? [{ name, address: at }] : [])) : [] }
+      return { refusal, says, pages: refusal.reason === 'not_found' || refusal.reason === 'cannot' ? online.files.flatMap(({ kind, name, address: at }) => (kind === 'page' && at !== null ? [{ name, address: at }] : [])) : [] }
     }
   }
 

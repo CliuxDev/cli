@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import platform from '../../contract/plugin-platform.json' with { type: 'json' }
+import { OWN, own, refuseLinks } from '../project/inside.ts'
 import { Refused, type Scope } from './bridge.ts'
 
 type Kept = {
@@ -15,19 +16,23 @@ const bytesOf = (value: unknown) => Buffer.byteLength(JSON.stringify(value))
 const holds = (value: unknown): boolean =>
   typeof value === 'string' ? value.isWellFormed() && !value.includes('\0') : value === null || typeof value !== 'object' || Object.entries(value).flat().every(holds)
 
+const FILE = 'dev.json'
+
 /**
  * What the plugin was given and what it saved, kept in `.cliux/dev.json` of its
  * own folder so it is there again tomorrow. The upload leaves that folder out.
  */
 export class DevStore {
-  readonly #file: string
+  readonly #folder: string
   readonly #kept: Kept
 
   constructor(folder: string) {
-    this.#file = join(folder, '.cliux', 'dev.json')
+    this.#folder = folder
     this.#kept = nothing()
+    // Before it is read: what lies behind a link would be told to the plugin.
+    refuseLinks(folder, `${OWN}/${FILE}`)
     try {
-      const read = JSON.parse(readFileSync(this.#file, 'utf8')) as Partial<Kept>
+      const read = JSON.parse(readFileSync(join(folder, OWN, FILE), 'utf8')) as Partial<Kept>
       Object.assign(this.#kept.settings, read.settings)
       Object.assign(this.#kept.storage, read.storage)
     } catch {
@@ -68,7 +73,6 @@ export class DevStore {
   }
 
   #write(): void {
-    mkdirSync(dirname(this.#file), { recursive: true })
-    writeFileSync(this.#file, `${JSON.stringify(this.#kept, null, 2)}\n`)
+    own(this.#folder, FILE, `${JSON.stringify(this.#kept, null, 2)}\n`)
   }
 }

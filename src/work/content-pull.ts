@@ -5,7 +5,7 @@ import { bold, columns } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/content-pull.ts'
 import { isThere, seenKey, titleOf, type One } from '../content/compare.ts'
 import { FORMS } from '../content/files.ts'
-import { KINDS } from '../content/kinds.ts'
+import { KINDS, ONE_FILE } from '../content/kinds.ts'
 import { begin, look } from '../content/look.ts'
 import { problemsSaid } from '../content/said.ts'
 import { noteDown, putFields, putFiles, type Put } from '../content/save.ts'
@@ -88,7 +88,7 @@ export function show({ site, website, entries, without, problems }: Pulled, cont
     if (!own.length) return without.includes(kind) ? [[say.kinds[kind], say.notHere] as const] : []
     const counts = (['written', 'removed', 'kept', 'same'] as const).flatMap((did) => {
       const count = own.filter((one) => one.did === did).length
-      return count ? [say.did[did](count)] : []
+      return count ? [did === 'written' && ONE_FILE.includes(kind) ? say.did.whole : say.did[did](count)] : []
     })
     return [[say.kinds[kind], counts.join(', ')] as const]
   })

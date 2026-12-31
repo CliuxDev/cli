@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { after } from 'node:test'
+import { change, settingsOf } from '../src/account/profiles.ts'
 import { run } from '../src/run.ts'
 import { PACE } from '../src/api/client.ts'
 import { COMMANDS } from '../src/commands/index.ts'
@@ -16,13 +17,19 @@ after(async () => {
   for (const close of closing) await close()
 })
 
+/** As if the person had said yes to these sites on this computer, and to no other. */
+export function confirmed(env: Record<string, string>, ...sites: string[]): void {
+  const profile = settingsOf(env).current!
+  change(env, (settings) => void (settings.known[profile] = sites))
+}
+
 /** A computer with nothing on it, and a server that knows one code. */
 export async function computer(more: Answers = {}) {
   let challenge = ''
   const server = await fakeCliux({
     'GET /about': () => ({ data: { open: true } }),
     'POST /login/exchange': ({ body }) => (body.code === 'a-code-that-is-good-once' && digestOf(body.verifier) === challenge ? { data: { key: KEY, email: 'ada@example.com', device: 'Desk', canWrite: true, endsAt: ME.endsAt } } : { status: 400, error: { code: 'code_expired' } }),
-    'GET /me': ({ headers }) => (headers.authorization === `Bearer ${KEY}` ? { data: ME } : { status: 401, error: { code: 'not_signed_in' } }),
+    'GET /me': ({ headers }) => (headers.authorization === `Cliux ${KEY}` ? { data: ME } : { status: 401, error: { code: 'not_signed_in' } }),
     'POST /logout': () => ({ data: {} }),
     ...more,
   })

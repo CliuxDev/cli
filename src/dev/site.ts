@@ -58,7 +58,7 @@ export async function serveSite(options: SiteOptions): Promise<LocalServer> {
     const drawn = await options.draw(path.replace(/^\/+|\/+$/g, ''))
     const html = 'html' in drawn ? drawn.html : page(options.language, drawn.says, drawn.pages)
     const end = html.lastIndexOf('</body>')
-    const status = 'html' in drawn ? 200 : drawn.refusal.reason === 'not_found' ? 404 : 502
+    const status = 'html' in drawn ? 200 : ['not_found', 'cannot'].includes(drawn.refusal.reason) ? 404 : 502
     // Nobody else's page may show it in a frame.
     send(response, status, end < 0 ? html + FOLLOW : html.slice(0, end) + FOLLOW + html.slice(end), { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "frame-ancestors 'self'" })
   }

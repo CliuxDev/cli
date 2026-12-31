@@ -17,6 +17,7 @@ const WAITING = { wait: 'Wait until it is approved and live', timeout: 'How many
 const NOT_FOUND = {
   website: 'That website is no longer there.',
   page: 'There is no such page, or more than one is called that.',
+  item: 'The collection of that page has no such item.',
   version: 'There is no such version.',
   approval: 'This computer asked for nothing by that name.',
   form: 'There is no such form here, or more than one is called that.',
@@ -32,6 +33,29 @@ const HISTORY = {
   unknown: (commit: string) => `commit ${commit} is not in this repository.`,
 }
 
+// What somebody has to know before they use a command and cannot see from its flags.
+const ABOUT = {
+  publish: `What goes live is everything that is saved on the website, whoever saved it: --dry-run lists it. The command ends as soon as it has the page to approve it on; --wait stays until visitors see the result.`,
+  pluginsTest: `The site is one of the agency that makes the plugin. The first time this computer changes a site it asks whether it is the right one; where nobody can answer, say so before it with: cliux link --site <site>`,
+  codePush: `The files lie where "cliux code pull" puts them:
+
+  code/masterPage.js        runs on every page
+  code/pages/<page>.js      runs on that page
+  code/public/<name>.js     what several of them share: export it here,
+                            and there: import { price } from 'public/<name>'
+
+A new file in code/public/ is a new module. A page is made in the editor, and its file is there from then on.`,
+  contentPush: `What is new is a new file, and has no id. A post is content/posts/<address>.md:
+
+  ---
+  title: Rye bread
+  ---
+
+  Its text, in Markdown.
+
+An item is one more { "values": { … } } in content/collections/<name>/items.json; fields.json beside it says what it can hold. A product is content/products/<name>.json, made like the others there. A line [[keep …]] in a post stands for something a text cannot hold: leave it in its place.`,
+}
+
 /**
  * Every sentence the program says, in English. `tr.ts` holds the same keys.
  * Names of commands, flags and refusals, and everything in `--json`, are not
@@ -45,7 +69,7 @@ export const en = {
   no: 'No',
 
   help: {
-    about: 'Cliux from the terminal: build plugins, check page code, try form deliveries.',
+    about: 'Cliux from the terminal: your sites, their code and content, and plugins.',
     usage: 'Usage:',
     command: 'command',
     flags: 'flags',
@@ -55,6 +79,13 @@ export const en = {
     examples: 'Examples',
     unless: 'if left out:',
     more: 'More about one: cliux <command> --help',
+    /** What the number under `approval` means, for whoever reads the list of commands as a program. */
+    approval: {
+      1: 'Reads, or changes only a draft or this computer. It asks nothing.',
+      2: 'Shows what it is about to change and asks; --yes answers. The first time a site is changed from this computer it asks for that site as well, which `cliux link` with its name answers and --yes does not.',
+      3: 'Takes effect at once, without a publish: --allow-live says that this is wanted, beside --yes.',
+      4: 'A person approves it on a page of Cliux. No flag does.',
+    },
     shared: { help: 'Show the help of a command', json: 'Answer with one JSON document, for a program', lang: 'Speak this language', version: 'Show the version', profile: 'Use this account of yours, for this one command' },
   },
 
@@ -77,6 +108,7 @@ export const en = {
     },
     publish: {
       summary: 'Ask for what is saved to go live; you approve it on Cliux',
+      about: ABOUT.publish,
       input: { ...WAITING, dryRun: 'Only list what would go live', site: SITE, website: WEBSITE },
     },
     'versions list': { summary: 'List the last times the website was published', input: { site: SITE, website: WEBSITE } },
@@ -98,7 +130,7 @@ export const en = {
     },
     'plugins pack': {
       summary: 'Check a plugin and pack it for the upload',
-      input: { folder: 'The folder of the plugin', out: 'The zip to write; <id>-<version>.zip if left out', slug: 'The id the plugin has on Cliux', after: 'The last version you uploaded' },
+      input: { folder: 'The folder of the plugin', out: 'The zip to write; <id>-<version>.zip beside the folder of the plugin if left out', slug: 'The id the plugin has on Cliux', after: 'The last version you uploaded' },
     },
     'plugins create': {
       summary: 'Make the plugin of this folder one of your agency, on Cliux',
@@ -110,6 +142,7 @@ export const en = {
     },
     'plugins test': {
       summary: 'Put a version on a site of your agency, for the people who sign in there',
+      about: ABOUT.pluginsTest,
       input: { version: 'Its number; the newest one if left out', site: 'The site, by its name or id', remove: 'Take it off the site again', dryRun: DRY, yes: YES, slug: SLUG, agency: AGENCY },
     },
     'plugins submit': {
@@ -136,9 +169,10 @@ export const en = {
     },
     'code push': {
       summary: 'Send the code that was changed here to Cliux, all of it or none',
+      about: ABOUT.codePush,
       input: {
         files: 'Only these files or folders',
-        sites: 'Send these modules to other sites, by name or id, with commas between them',
+        sites: 'Send these modules to exactly these sites, by name or id, with commas between them; the site of this folder only if it is named too',
         deleteModule: 'Delete a module on Cliux whose file is gone here',
         replaceOnline: 'Write over what was changed on Cliux; takes the word `code diff` ends with',
         unchecked: 'Send it although there is something to put right',
@@ -147,7 +181,7 @@ export const en = {
       },
     },
     'content pull': {
-      summary: "Bring the site's content into this folder: posts, items, products, translations and more",
+      summary: "Bring the site's content into this folder: posts, items, products, translations, moved addresses, menu, search texts",
       input: { what: `Only these: ${KINDS.join(', ')}`, overwrite: 'Take what is on Cliux, also where the entry was changed here' },
     },
     'content diff': {
@@ -155,11 +189,12 @@ export const en = {
       input: { what: 'Only these kinds, files or folders' },
     },
     'content push': {
-      summary: 'Send the content that was changed here to Cliux, and say when visitors see each',
+      summary: 'Send the content that was changed here to Cliux, and say when each takes effect',
+      about: ABOUT.contentPush,
       input: {
         what: 'Only these kinds, files or folders',
         replaceOnline: 'Write over what was changed on Cliux; takes the word `content diff` ends with',
-        allowLive: 'Send what visitors see at once too: products, moved addresses, words of the shop',
+        allowLive: 'Send what takes effect at once too, without a publish: products, moved addresses, words of the shop',
         dryRun: 'Try it on Cliux and list what would be sent; nothing is changed',
         yes: YES,
         ...WAITING,
@@ -179,7 +214,7 @@ export const en = {
     },
     'changes undo': {
       summary: 'Put back what one of those changes was before',
-      input: { change: 'Its id; see: cliux changes list', allowLive: 'Also where visitors see it go back at once', dryRun: 'Try it on Cliux and say what would go back; nothing is changed', yes: YES, site: SITE },
+      input: { change: 'Its id; see: cliux changes list', allowLive: 'Also where it takes effect at once, without a publish', dryRun: 'Try it on Cliux and say what would go back; nothing is changed', yes: YES, site: SITE },
     },
     'deliveries list': {
       summary: 'List what the forms of a site sent to other programs, and what did not get through',
@@ -208,7 +243,7 @@ export const en = {
     },
     doctor: { summary: 'Look at this computer for what the program needs', input: {} },
     completion: { summary: 'Write a script that completes commands with the Tab key', input: { shell: 'Your shell' } },
-    commands: { summary: 'List every command; with --json, with its input and output', input: {} },
+    commands: { summary: 'List every command, or tell all about one', input: { name: 'A command, or the first word of several', full: 'With --json: all about every command' } },
   },
 
   usage: {
@@ -247,7 +282,7 @@ export const en = {
     changed_online: ({ count, what }: Facts) => `${what === 'entry' ? `${many(Number(count), 'entry was', 'entries were')} changed` : count ? `${many(Number(count), 'file was', 'files were')} changed` : 'It was changed'} on Cliux, and what is here does not have that yet. Nothing was sent.`,
     older_commit: ({ commit }: Facts) => `What is on Cliux was sent from a commit${commit ? ` (${commit})` : ''} that is not part of what you have here, so yours may be older. Nothing was sent.`,
     history_needed: ({ how, commit }: Facts) => `It cannot be told whether yours is newer than what is on Cliux: ${HISTORY[how as keyof typeof HISTORY](String(commit))} Nothing was sent.`,
-    live_change: ({ count }: Facts) => `${many(Number(count), 'of these is', 'of these are')} seen by visitors at once. Nothing was sent. If that is what you want, add --allow-live.`,
+    live_change: ({ count }: Facts) => `${many(Number(count), 'of these takes', 'of these take')} effect at once, without a publish. Nothing was changed. If that is what you want, add --allow-live.`,
     partly_sent: ({ why, done, left }: Facts) => `It stopped part of the way: ${why} Done: ${done}. Not done: ${left}. Run it again to send the rest.`,
     module_in_use: ({ module, files }: Facts) => `${module} is still imported by: ${files}. Nothing was sent.`,
     too_large: ({ what, file, kb, most }: Facts) => (what === 'file' ? `${file} is ${kb} KB. One file holds ${most} KB at most. Nothing was sent.` : `That is more than ${most} KB at once. Name some of the files, and send the others after them.`),
@@ -342,12 +377,14 @@ export const en = {
   link: {
     done: (website: string, site: string, file: string) => `This folder is for "${website}" of ${site}. It is written in ${file}; keep it with your files.`,
     readOnly: 'This computer may only look at it.',
+    above: 'That file is in a folder above this one, and every folder below it is for the same website.',
   },
 
   changes: {
     all: (pages: number) => `everything, ${many(pages, 'page')}`,
     page: { new: 'new', changed: 'changed', removed: 'taken off the site' },
     beside: 'Also',
+    rest: 'everything else that is saved: header, footer, menu, colors and code',
     parts: { details: 'name, description or icon', look: 'colors', header: 'the header', footer: 'the footer', menu: 'the menu', phone: 'the phone bar', social: 'social links', code: 'code' },
   },
 
@@ -392,6 +429,7 @@ export const en = {
     title: (website: string, site: string) => `Goes live on "${website}" of ${site}`,
     approve: 'Read it and approve it on Cliux. Nothing goes live before that:',
     waits: 'Waiting for your decision. Ctrl+C stops the waiting, not the request.',
+    openUntil: (until: string) => `Open until ${until}`,
     unchanged: (website: string) => `Everything saved on "${website}" is live already.`,
     running: 'It is on its way. Waiting until visitors see it.',
     started: (version: number) => `Version ${version} is on its way.`,
@@ -537,7 +575,7 @@ export const en = {
     clean: (files: number) => `${many(files, 'file')}, nothing to put right.`,
     noElements: 'The names of the elements were not checked: this folder does not know the pages of the site.',
     rules: {
-      syntax: ({ why }: Facts) => `does not run: ${why}`,
+      syntax: ({ why }: Facts) => `does not run: ${why}. The mistake is on this line or just before it`,
       too_large: ({ kb, most }: Facts) => `is ${kb} KB, over ${most} KB`,
       module_name: ({ name }: Facts) => `"${name}" is no name for a module: up to 60 letters, digits, dot, hyphen and _, no folders`,
       secret: ({ whose }: Facts) => `holds a key (${whose}). Every visitor can read the code of a page; delete the key where it was made`,
@@ -545,7 +583,7 @@ export const en = {
       import_unknown: ({ from }: Facts) => `imports ${from}. A page can import only from public/`,
       import_unsent: ({ from }: Facts) => `imports ${from}, which is not on Cliux yet and not among the files that go`,
       import_missing: ({ from }: Facts) => `imports ${from}, and there is no such file`,
-      unknown_call: ({ call }: Facts) => `${call} does not exist`,
+      unknown_call: ({ call, instead }: Facts) => `${call} does not exist${instead ? `. Perhaps ${instead} is meant` : ''}`,
       unknown_kind: ({ kind, kinds }: Facts) => `$w('${kind}') finds nothing. An element is '#its name', a kind is one of: ${kinds}`,
       unknown_element: ({ element }: Facts) => `there was no element ${element} when the code was last fetched`,
       link: () => 'is a link to another file. It is not read and not sent',
@@ -555,19 +593,19 @@ export const en = {
   content: {
     kinds: { posts: 'Posts', collections: 'Items', products: 'Products', translations: 'Translations', redirects: 'Moved addresses', menu: 'Menu', seo: 'Search results', theme: 'Look' },
     pullTitle: (website: string, site: string) => `The content of "${website}" of ${site}`,
-    did: { written: (count: number) => `${count} brought here`, removed: (count: number) => `${count} deleted here`, kept: (count: number) => `${count} only changed here`, same: (count: number) => `${count} the same` },
+    did: { written: (count: number) => `${count} brought here`, whole: 'brought here', removed: (count: number) => `${count} deleted here`, kept: (count: number) => `${count} only changed here`, same: (count: number) => `${count} the same` },
     kept: 'changed here, left as it is',
     removed: 'no longer on Cliux, deleted here',
     nothing: 'This site has no content yet.',
     notHere: 'made in a way the command line cannot work with yet',
     onlyRead: (kind: string) => `${kind}: it is only read here. Change it on Cliux.`,
     noFile: (name: string, kinds: string) => `${name} is no file of content/, and none of: ${kinds}.`,
-    will: { now: 'Visitors see at once:', approval: 'Waits for your approval on Cliux, then visitors see it:', publish: 'Visitors see after the next publish:', draft: 'Saved as a draft, to be published on Cliux:' },
-    done: { now: 'Visitors see it already:', approval: 'Waits for your approval:', publish: 'Visitors see it after: cliux publish', draft: 'Saved as a draft. It is published on Cliux:' },
+    will: { now: 'Takes effect at once, without a publish:', approval: 'Waits for your approval on Cliux, then visitors see it:', publish: 'Visitors see after the next publish:', draft: 'Saved as a draft, which you publish on Cliux:' },
+    done: { now: 'In effect already:', approval: 'Waits for your approval:', publish: 'Visitors see it after: cliux publish', draft: 'Saved as a draft. You publish it on Cliux:' },
     approved: 'Approved, and visitors see it:',
     sentTitle: (website: string, site: string) => `Sent to "${website}" of ${site}`,
     question: (count: number) => `Send ${many(count, 'entry', 'entries')}?`,
-    questionLive: (count: number) => `Visitors see ${count} of these at once. Send them too?`,
+    questionLive: (count: number) => `${many(count, 'of these takes', 'of these take')} effect at once, without a publish. Send them too?`,
     refused: 'Cliux did not take:',
     without: (kinds: string) => `Left out, because the pages of this website are made another way: ${kinds}.`,
     ignored: (files: string) => `Not content, and not sent: ${files}`,
@@ -615,6 +653,7 @@ export const en = {
     nothingNew: (website: string, site: string) => `"${website}" of ${site} has all of it already.`,
     behind: (website: string, files: string, command = 'code pull') => `Newer on "${website}" than here, and left alone: ${files}. Bring them with: cliux ${command}`,
     notLive: 'It is saved. Visitors see it after: cliux publish',
+    notLiveThere: 'It is saved. Visitors see it after:',
     noFile: (name: string) => `There is no file ${name} in the code.`,
     onlyModules: (name: string) => `${name}: only a module, a .js file in public/ or canvas/, can go this way.`,
     twice: (name: string) => `${name} was named twice.`,
@@ -654,7 +693,9 @@ This is a copy to keep and to read. It cannot be put back, and pictures are in i
     takenBack: 'taken back',
     somebody: 'by somebody else',
     question: 'Put it back?',
-    questionLive: 'Visitors may see it go back at once. Is that right?',
+    questionLive: 'It takes effect at once, without a publish. Is that right?',
+    first: (count: number) => `The first ${count}:`,
+    empty: 'nothing',
     wouldGo: (count: number) => `${many(count, 'thing')} would go back to what it was.`,
     back: (count: number) => `${many(count, 'thing')} went back to what it was.`,
     left: (count: number) => `${many(count, 'thing')} stays: somebody changed it since.`,
@@ -682,8 +723,8 @@ This is a copy to keep and to read. It cannot be put back, and pictures are in i
     connector: 'The address an AI app connects to',
     type: 'What to type',
     inside: (app: string) => `in ${app}`,
-    beside: 'An AI app that works in a terminal can use this program as well: cliux commands --json tells it all there is.',
-    alone: 'An AI app that works in a terminal can use this program: cliux commands --json tells it all there is.',
+    beside: 'An AI app that works in a terminal can use this program as well. cliux commands --json tells it what there is, and cliux commands <command> --json all about one.',
+    alone: 'An AI app that works in a terminal can use this program. cliux commands --json tells it what there is, and cliux commands <command> --json all about one.',
   },
 
   webhook: {

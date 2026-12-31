@@ -19,7 +19,7 @@ import { chosen, elementsOf, localCode, type CodeText } from '../code/files.ts'
 import { gitAt, type Git } from '../code/git.ts'
 import type { input as Input, output as Output } from '../commands/code-push.ts'
 import { projectAt, writeProject, type Project } from '../project/file.ts'
-import { allSites, called, isKnown, remember, sure } from '../project/where.ts'
+import { allSites, called, couldBeSure, isKnown, remember, sure } from '../project/where.ts'
 import type { Context } from '../registry.ts'
 
 type Given = z.infer<typeof Input>
@@ -72,7 +72,10 @@ export async function run(given: Given, context: Context): Promise<Pushed> {
   if (problems.length) throw new Refusal('check_failed', { count: problems.length }, { data: answer('stopped', plans, { problems }) })
   const busy = plans.filter((plan) => goingIn(plan) > 0)
   if (busy.some((plan) => goingIn(plan) > page.pushFiles)) throw new Refusal('usage', { what: context.words.sync.tooMany(page.pushFiles) })
-  if (given.dryRun) return answer('dry_run', plans)
+  if (given.dryRun) {
+    if (!many && busy.length) couldBeSure(context, session, plans[0]!.code.site)
+    return answer('dry_run', plans)
+  }
 
   if (busy.length) await agreed(it, busy)
   for (const [count, plan] of plans.entries()) {
@@ -290,5 +293,7 @@ export function show({ state, websites, problems, replace }: Pushed, context: Co
   if (state === 'dry_run') terminal.result(listed(websites, context) || say.nothingToSend)
   else for (const { site, website, files } of websites) terminal.result(files.length ? say.sent(files.length, website.name, site.name) : say.nothingNew(website.name, site.name))
   for (const { behind, website } of websites) if (behind.length) terminal.say(say.behind(website.name, behind.join(', ')))
-  if (state === 'sent' && websites.some(({ files }) => files.length)) terminal.say(say.notLive)
+  const waits = state === 'sent' ? websites.filter(({ files }) => files.length) : []
+  if (waits.length > 1 || (waits.length && waits[0]!.website.id !== projectAt(terminal.cwd)?.file.website)) terminal.say(`${say.notLiveThere}\n${columns(waits.map(({ site, website }) => [`cliux publish --site ${site.id} --website ${website.id}`, website.name] as const))}`)
+  else if (waits.length) terminal.say(say.notLive)
 }

@@ -2,6 +2,7 @@
 import { spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { configFolder } from '../cli/places.ts'
+import { ELSEWHERE, ofWindows } from '../cli/programs.ts'
 import type { Terminal } from '../cli/terminal.ts'
 import { readSettings, writeSettings } from './files.ts'
 
@@ -29,7 +30,7 @@ const PLAIN = /^[\w@.+-]{1,512}$/
 /** Runs a program of the system without a shell. Null when it is not there, fails or takes too long. */
 function told(program: string, args: string[], given = ''): Promise<string | null> {
   return new Promise((done) => {
-    const child = spawn(program, args, { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true })
+    const child = spawn(program, args, { cwd: ELSEWHERE, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true })
     let said = ''
     const late = setTimeout(() => child.kill(), 10_000)
     child.stdout.on('data', (part) => (said += part))
@@ -71,7 +72,7 @@ const inFile = (path: string): Store => ({
 
 const PROTECT = '[Console]::In.ReadToEnd().Trim() | ConvertTo-SecureString -AsPlainText -Force | ConvertFrom-SecureString'
 const UNPROTECT = "[System.Net.NetworkCredential]::new('', ([Console]::In.ReadToEnd().Trim() | ConvertTo-SecureString)).Password"
-const powershell = (script: string, given: string) => told('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], given)
+const powershell = (script: string, given: string) => told(ofWindows('WindowsPowerShell\\v1.0\\powershell.exe'), ['-NoProfile', '-NonInteractive', '-Command', script], given)
 /** Windows keeps no secret of ours itself: it encrypts one for this person on this machine, and we keep that. */
 const windows = (path: string): Store => {
   const file = inFile(path)

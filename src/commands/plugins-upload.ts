@@ -17,6 +17,8 @@ export const output = z.object({
   /** Beside the warnings: what the reviewer is told, and what a visitor would notice. */
   notes: z.array(finding),
   leftOut: z.array(z.string()),
+  /** What is missing on the page of the plugin before a version can be sent for review. Null when nothing was uploaded. */
+  listing: z.object({ missing: z.array(z.string()), url: z.string() }).nullable(),
 })
 
 export const pluginsUpload = command({

@@ -28,5 +28,6 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
 
 export function show({ site, website, canWrite, file }: Linked, { terminal, words }: Context): void {
   terminal.result(words.link.done(website.name, site.name, file))
+  if (file.startsWith('..')) terminal.say(words.link.above)
   if (!canWrite) terminal.say(words.link.readOnly)
 }

@@ -4520,11 +4520,19 @@
                             "type": "string"
                           },
                           "additionalProperties": {}
+                        },
+                        "about": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
                         }
                       },
                       "required": [
                         "stamp",
-                        "data"
+                        "data",
+                        "about"
                       ],
                       "additionalProperties": false
                     },
@@ -5386,6 +5394,35 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "was": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "now": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "was",
+                "now"
+              ],
+              "additionalProperties": false
+            }
+          },
           "seenAtOnce": {
             "type": "boolean"
           }
@@ -5396,6 +5433,7 @@
           "about",
           "back",
           "left",
+          "lines",
           "seenAtOnce"
         ],
         "additionalProperties": false
@@ -5813,6 +5851,25 @@
           },
           "url": {
             "type": "string"
+          },
+          "listing": {
+            "type": "object",
+            "properties": {
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "missing",
+              "url"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -5820,7 +5877,8 @@
           "state",
           "warnings",
           "notes",
-          "url"
+          "url",
+          "listing"
         ],
         "additionalProperties": false
       }

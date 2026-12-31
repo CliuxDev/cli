@@ -10,7 +10,7 @@ const ELEMENT_NAME = new RegExp(page.elementName)
 /** Keys that open an account. A page's code is read by everybody who opens the page. */
 const SECRETS: ReadonlyArray<readonly [string, RegExp]> = [
   ['Stripe', /\b[sr]k_(?:live|test)_[A-Za-z0-9]{16,}/],
-  ['Cliux', /\bcxwh_[\w-]{20,}/],
+  ['Cliux', /\b(?:cxwh|ak)_[\w-]{20,}/],
   ['AWS', /\bAKIA[0-9A-Z]{16}\b/],
   ['GitHub', /\b(?:gh[pousr]_[A-Za-z0-9]{36}|github_pat_\w{50,})/],
   ['Slack', /\bxox[abprs]-[\w-]{20,}/],
@@ -93,8 +93,11 @@ function checkFile({ file, kind, code, bytes }: CodeText, modules: { there: Read
     if (node.type === 'MemberExpression' && !node.computed) {
       const whose = node.object
       const name = String(node.property.name)
-      if (whose.type === 'Identifier' && whose.name! in GLOBALS && !own.has(whose.name!) && !GLOBALS[whose.name!]!.includes(name)) {
-        add('errors', 'unknown_call', node.start, { call: `${whose.name}.${name}` })
+      // `$w` is called and has nothing of its own, but what every function has.
+      const has = whose.type !== 'Identifier' || own.has(whose.name!) ? null : whose.name === '$w' ? Object.getOwnPropertyNames(Function.prototype) : Object.hasOwn(GLOBALS, whose.name!) ? GLOBALS[whose.name!]! : null
+      if (has && !has.includes(name)) {
+        const instead = Object.keys(GLOBALS).find((other) => other !== whose.name && GLOBALS[other]!.includes(name))
+        add('errors', 'unknown_call', node.start, { call: `${whose.name}.${name}`, ...(instead ? { instead: `${instead}.${name}` } : {}) })
       }
       const picked = own.has('$w') ? null : pickedBy(whose)
       if (picked && !(picked.startsWith('#') ? page.element : page.elements).includes(name)) add('errors', 'unknown_call', node.property.start, { call: `$w('${picked}').${name}` })

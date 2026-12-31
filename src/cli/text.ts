@@ -38,6 +38,12 @@ export function shown(text: string, colour: boolean): string {
 export const widthOf = (text: string): number => [...text.replace(/[\ue000-\ue003]/g, '')].length
 export const padded = (text: string, width: number): string => text + ' '.repeat(Math.max(0, width - widthOf(text)))
 
+/** The beginning of a text that may be long, on one line. */
+export function shortly(text: string, most = 60): string {
+  const letters = [...text.replace(/\s+/g, ' ').trim()]
+  return letters.length > most ? `${letters.slice(0, most - 3).join('')}...` : letters.join('')
+}
+
 /** Two columns, the first as wide as its widest. */
 export function columns(rows: ReadonlyArray<readonly [string, string]>, indent = 2): string {
   const width = Math.max(0, ...rows.map(([left]) => widthOf(left)))

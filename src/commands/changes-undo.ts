@@ -19,7 +19,9 @@ export const output = z.object({
   back: z.number(),
   /** How many stay, because somebody changed them since. */
   left: z.number(),
-  /** Visitors may see it go back at once. */
+  /** Those things by name, the first 20: what each says now, and what it was. */
+  lines: z.array(z.object({ name: z.string(), was: z.string().nullable(), now: z.string().nullable() })),
+  /** It takes effect without a publish. */
   seenAtOnce: z.boolean(),
 })
 
