@@ -12,7 +12,7 @@ This is the source of the command line of Cliux. If you only want to use it, rea
 | `src/cli/refusal.ts` | The reasons. Their names never change |
 | `src/dev/`, `src/page/` | `plugins dev`: the server, the bridge to the plugin, and the page |
 | `assets/check-plugin/` | The checker of the [Cliux skills](https://github.com/Cliuxcom/skills), to the byte. Change it there |
-| `contract/`, `assets/sdk/` | Written from the product. Never change them here |
+| `contract/`, `assets/sdk/` | Written from the product. Never change them here. `contract/bridge.json` is what the bridge of Cliux answered when it was asked; ours is held to it |
 
 After any change: `npm run check`. After a change to a command: `node tools/docs.ts` first.
 

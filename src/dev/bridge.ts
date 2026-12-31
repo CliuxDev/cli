@@ -197,7 +197,7 @@ export class Bridge {
       }
     }
 
-    const scope = surface === 'widget' ? (given.scope ?? 'public') : (given.scope ?? 'console')
+    const scope = surface === 'widget' ? (given.scope === undefined ? 'public' : given.scope) : (given.scope ?? 'console')
     if (surface === 'widget' && scope !== 'public') throw wrong('a widget reads the public scope only')
     if (scope !== 'public' && scope !== 'console') throw wrong("scope must be 'public' or 'console'")
     if (method === 'storage.list') return behind.storage.list(scope)

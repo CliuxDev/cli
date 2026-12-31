@@ -2,5 +2,6 @@
   "contract/page.json": "00827cdb0b19788133062aa5858f73a436eeecab943c58243a826d6810c6c889",
   "contract/page-types.d.ts": "f7fe9595fd672fa96f9f706bc5c0e629d914d25d598ba8bfe6b5161d9fe3c781",
   "contract/webhook.json": "88259679706313641b5b7b4aaaf799c80d617c572c33ef0af8ea46f0ef04d31e",
+  "contract/bridge.json": "e8274782f20c34f20c392308890b5972790157fa0a89a4944cc77e2c0fd2fbf0",
   "assets/sdk/v1.js": "a42621060f7c4f5331f062b4e61951edcdaae9e06fddba549ea0f6e80999c7d3"
 }
