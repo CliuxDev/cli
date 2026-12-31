@@ -1,0 +1,15 @@
+{
+  "name": "@cliux/cli",
+  "version": "1.0.0",
+  "description": "Cliux from the terminal: build plugins, check page code, try form deliveries.",
+  "keywords": ["cliux", "cli", "website", "plugin"],
+  "homepage": "https://cliux.com",
+  "bugs": "https://github.com/Cliuxcom/cli/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/Cliuxcom/cli.git", "directory": "packages/cli" },
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": { "cliux": "dist/cliux.js" },
+  "files": ["dist", "LICENSE", "NOTICE", "README.md", "THIRD-PARTY.md"],
+  "engines": { "node": ">=22.12" },
+  "publishConfig": { "access": "public", "provenance": true }
+}

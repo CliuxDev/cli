@@ -1,0 +1,15 @@
+{
+  "name": "@cliux/create-plugin",
+  "version": "1.0.0",
+  "description": "Start a plugin for Cliux: npm create @cliux/plugin",
+  "keywords": ["cliux", "plugin", "create"],
+  "homepage": "https://cliux.com",
+  "bugs": "https://github.com/Cliuxcom/cli/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/Cliuxcom/cli.git", "directory": "packages/create-plugin" },
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": { "create-plugin": "dist/create.js" },
+  "files": ["dist", "LICENSE", "NOTICE", "README.md", "THIRD-PARTY.md"],
+  "engines": { "node": ">=22.12" },
+  "publishConfig": { "access": "public", "provenance": true }
+}

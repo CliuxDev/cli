@@ -1,0 +1,73 @@
+# Cliux from the terminal
+
+`cliux` is the command line of [Cliux](https://cliux.com), a website builder for agencies, freelancers and people with a site of their own. This repository holds two packages:
+
+| Package | |
+|---|---|
+| [`@cliux/cli`](packages/cli) | The command `cliux` |
+| [`@cliux/create-plugin`](packages/create-plugin) | `npm create @cliux/plugin`, the shortest way to a new plugin |
+
+## Start
+
+You need [Node.js](https://nodejs.org) 22.12 or newer.
+
+```bash
+npm install --global @cliux/cli
+cliux --help
+```
+
+Or without installing anything:
+
+```bash
+npx @cliux/cli --help
+```
+
+**A plugin on your own computer**, without an account and without the internet:
+
+```bash
+cliux plugins init --name "Opening hours" --kind both
+cd opening-hours
+cliux plugins dev --open
+```
+
+A page opens with your plugin in it, in the same kind of frame Cliux gives it, with the same rules. Change a file, save, and it is there. When it is ready:
+
+```bash
+cliux plugins pack
+```
+
+**The code of a page**, checked before it reaches a site:
+
+```bash
+cliux code check my-site
+```
+
+**A form delivery**, tried against your own program:
+
+```bash
+CLIUX_WEBHOOK_SECRET=… cliux webhooks send http://localhost:3000/hook
+```
+
+Every command is in [docs/commands.md](docs/commands.md).
+
+## What it does on your computer
+
+- It sends no statistics and has none.
+- It never updates itself, and nothing runs when it is installed.
+- It reads and writes in the folder you name. `plugins dev` keeps what your plugin saved in `.cliux/` there.
+- `plugins dev` listens on `127.0.0.1` only. Nobody else in your network can open it.
+- The secret of a delivery is read from the environment and shown nowhere.
+
+It speaks English and Turkish: the language of your computer, or `--lang tr`. The names of commands and everything in `--json` are English in both.
+
+## For scripts and AI agents
+
+`--json` gives one document with a `reason` that does not change, and `cliux commands --json` gives every command with its input and output. See [how a command answers](docs/commands.md#how-a-command-answers).
+
+## Something is wrong?
+
+Open an [issue](https://github.com/Cliuxcom/cli/issues). For a security problem, see [SECURITY.md](SECURITY.md). For your account, [write to us](https://cliux.com/company/contact). We take no code from outside yet, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+[Apache 2.0](LICENSE). It covers these programs and not the Cliux product, and gives no right to the name Cliux or its logo. See [NOTICE](NOTICE). A plugin you start with `plugins init` is yours alone.

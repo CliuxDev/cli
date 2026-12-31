@@ -1,0 +1,20 @@
+{
+  "manifestVersion": 1,
+  "slug": "announcement",
+  "name": "Announcement",
+  "version": "1.0.0",
+  "surfaces": {
+    "widget": {
+      "entry": "widget.html",
+      "defaultSize": { "width": 480, "height": 160 },
+      "minSize": { "width": 240, "height": 100 },
+      "settings": [
+        { "key": "text", "label": "Text", "type": "textarea", "maxLength": 300, "default": "We are closed on Monday." },
+        { "key": "linkLabel", "label": "Words on the button", "help": "Leave empty for no button.", "type": "text", "maxLength": 40, "default": "" },
+        { "key": "link", "label": "Where the button goes", "help": "An address that starts with https://", "type": "url", "default": "" },
+        { "key": "ground", "label": "Background color", "type": "color", "default": "#e7e7e7" },
+        { "key": "ink", "label": "Text color", "help": "Choose one that can be read on the background.", "type": "color", "default": "#252523" }
+      ]
+    }
+  }
+}

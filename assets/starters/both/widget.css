@@ -1,0 +1,60 @@
+/* The box is the one the owner drew on the page. It never grows with the
+   content, so what does not fit is scrolled, and nothing is cut off. */
+:root {
+  --ink: #252523;
+  --accent: #252523;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+p,
+dl {
+  margin: 0;
+}
+
+.day {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.day:last-child {
+  border-bottom: 0;
+}
+
+dt,
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.today {
+  color: var(--accent);
+  font-weight: 600;
+}

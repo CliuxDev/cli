@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: Apache-2.0
+import { statSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { assetUrl } from '../assets.ts'
+import { Refusal } from '../cli/refusal.ts'
+import type { Checked, Finding } from '../commands/plugins-check.ts'
+
+export interface PluginFile {
+  path: string
+  bytes: Buffer
+}
+type Manifest = { slug: string; name: string; version: string }
+interface Checker {
+  checkFiles(files: PluginFile[], against: { slug?: string; after?: string }): { errors: Finding[]; warnings: Finding[]; advice: Finding[]; manifest: Manifest | null }
+  readFolder(folder: string): { files: PluginFile[]; left: string[] }
+  packZip(files: PluginFile[]): Buffer
+}
+
+/**
+ * The checker of the Cliux skills, byte for byte (assets/check-plugin,
+ * test/one-checker.test.ts): a rule of the upload is written down once.
+ */
+export const checker = async (): Promise<Checker> => {
+  try {
+    return (await import(assetUrl('check-plugin/check-plugin.mjs').href)) as Checker
+  } catch (error) {
+    throw new Refusal('check_unavailable', { why: (error as Error).message })
+  }
+}
+
+export function folderAt(cwd: string, folder: string): string {
+  const path = resolve(cwd, folder)
+  if (!statSync(path, { throwIfNoEntry: false })?.isDirectory()) throw new Refusal('folder_missing', { folder })
+  return path
+}
+
+/** The folder as the upload would see it, and what the upload would say. */
+export async function lookAt(folder: string, against: { slug?: string; after?: string }): Promise<{ files: PluginFile[]; checked: Checked }> {
+  const { readFolder, checkFiles } = await checker()
+  let read: ReturnType<Checker['readFolder']>
+  try {
+    read = readFolder(folder)
+  } catch (error) {
+    throw new Refusal('check_unavailable', { why: (error as Error).message })
+  }
+  const { manifest, ...found } = checkFiles(read.files, against)
+  return {
+    files: read.files,
+    checked: {
+      taken: !found.errors.length,
+      slug: manifest?.slug ?? null,
+      name: manifest?.name ?? null,
+      version: manifest?.version ?? null,
+      files: read.files.length,
+      bytes: read.files.reduce((sum, file) => sum + file.bytes.length, 0),
+      ...found,
+      leftOut: read.left,
+    },
+  }
+}

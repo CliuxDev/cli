@@ -1,0 +1,258 @@
+# Commands
+
+Written from the program by `node tools/docs.ts`. The same is in `cliux <command> --help`, and for a program in `cliux commands --json`.
+
+- [`cliux plugins init`](#cliux-plugins-init)
+- [`cliux plugins dev`](#cliux-plugins-dev)
+- [`cliux plugins check`](#cliux-plugins-check)
+- [`cliux plugins pack`](#cliux-plugins-pack)
+- [`cliux code check`](#cliux-code-check)
+- [`cliux webhooks send`](#cliux-webhooks-send)
+- [`cliux webhooks verify`](#cliux-webhooks-verify)
+- [`cliux doctor`](#cliux-doctor)
+- [`cliux completion`](#cliux-completion)
+- [`cliux commands`](#cliux-commands)
+
+## How a command answers
+
+- The result goes to standard output, everything else to standard error.
+- It ends with 0 when it is done, 1 when it was refused or found something, 2 when it was typed wrong and 130 when it was stopped with Ctrl+C.
+- With `--json` there is one document: `{"status":"ok","data":…}` or `{"status":"failed","reason":…,"message":…,"next":…,"retryable":…}`. A command that keeps running writes one line for each thing that happens.
+- `reason` and the names in `data` do not change within a version number's first digit. `message` is for people: it follows the language and may be put better.
+
+| Reason | Try the same again? |
+|---|---|
+| `usage` | No, change something first |
+| `cancelled` | No, change something first |
+| `unexpected` | No, change something first |
+| `check_failed` | No, change something first |
+| `check_unavailable` | No, change something first |
+| `folder_not_empty` | No, change something first |
+| `folder_missing` | No, change something first |
+| `cannot_write` | No, change something first |
+| `manifest_invalid` | No, change something first |
+| `port_in_use` | Yes, later |
+| `not_local` | No, change something first |
+| `no_answer` | Yes, later |
+| `receiver_refused` | Yes, later |
+| `signature_mismatch` | No, change something first |
+| `not_healthy` | No, change something first |
+
+## cliux plugins init
+
+```
+Start a new plugin in a folder of its own
+
+Usage: cliux plugins init [folder] [flags]
+
+  [folder]  Where to put it; named after the plugin if left out
+
+Flags
+  --name <value>                What the plugin is called
+  --kind <widget|console|both>  What it shows: something on a page, a screen in the console, or both
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux plugins init
+  cliux plugins init price-list --name "Price list" --kind both
+```
+
+## cliux plugins dev
+
+```
+Try a plugin on this computer, without an account
+
+Usage: cliux plugins dev [folder] [flags]
+
+  [folder]  The folder of the plugin (if left out: .)
+
+Flags
+  --port <value>  The port of the page; the first free one from 4600 if left out
+  --open          Open the page in your browser
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux plugins dev
+  cliux plugins dev price-list --port 4700 --open
+```
+
+## cliux plugins check
+
+```
+Check a plugin the way the upload does
+
+Usage: cliux plugins check [folder] [flags]
+
+  [folder]  The folder of the plugin (if left out: .)
+
+Flags
+  --slug <value>   The id the plugin has on Cliux
+  --after <value>  The last version you uploaded
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux plugins check
+  cliux plugins check price-list --after 1.0.0
+```
+
+## cliux plugins pack
+
+```
+Check a plugin and pack it for the upload
+
+Usage: cliux plugins pack [folder] [flags]
+
+  [folder]  The folder of the plugin (if left out: .)
+
+Flags
+  --out <value>    The zip to write; <id>-<version>.zip if left out
+  --slug <value>   The id the plugin has on Cliux
+  --after <value>  The last version you uploaded
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux plugins pack
+  cliux plugins pack price-list --out price-list.zip
+```
+
+## cliux code check
+
+```
+Check page code before it reaches a site
+
+Usage: cliux code check [folder]
+
+  [folder]  The folder of the site's code (if left out: .)
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux code check
+  cliux code check client-site --json
+```
+
+## cliux webhooks send
+
+```
+Send a signed test delivery to a program on this computer
+
+Usage: cliux webhooks send <url> [flags]
+
+  <url>  The address of your program, on this computer
+
+Flags
+  --body <value>  A JSON file to send in place of the example
+  --dry-run       Show what would be sent, and send nothing
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  CLIUX_WEBHOOK_SECRET=... cliux webhooks send http://localhost:3000/hook
+  cliux webhooks send http://localhost:3000/hook --body answers.json --dry-run
+```
+
+## cliux webhooks verify
+
+```
+Check the signature of a delivery you received
+
+Usage: cliux webhooks verify [flags]
+
+Flags
+  --signature <value>  What the X-Cliux-Signature header held
+  --body <value>       The file with the body as it came; - for standard input (if left out: -)
+  --tolerance <value>  How old it may be, in seconds; 0 takes only this second (if left out: 300)
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  CLIUX_WEBHOOK_SECRET=... cliux webhooks verify --signature "t=1767200000,v1=..." --body body.json
+```
+
+## cliux doctor
+
+```
+Look at this computer for what the program needs
+
+Usage: cliux doctor
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux doctor
+```
+
+## cliux completion
+
+```
+Write a script that completes commands with the Tab key
+
+Usage: cliux completion <shell>
+
+  <shell>  Your shell
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux completion zsh > "${fpath[1]}/_cliux"
+  source <(cliux completion bash)
+  cliux completion fish > ~/.config/fish/completions/cliux.fish
+```
+
+## cliux commands
+
+```
+List every command; with --json, with its input and output
+
+Usage: cliux commands
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux commands
+  cliux commands --json
+```

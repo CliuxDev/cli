@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { AnyCommand } from '../registry.ts'
+import type { Words } from '../words/index.ts'
+import { flagsOf, type Flag } from './input.ts'
+import { bold, columns, faint } from './text.ts'
+
+const about = (command: AnyCommand, words: Words) => words.commands[command.name as keyof Words['commands']]
+export const summaryOf = (command: AnyCommand, words: Words): string => about(command, words).summary
+export const meaningOf = (command: AnyCommand, flag: Flag, words: Words): string => (about(command, words).input as Record<string, string>)[flag.key] ?? ''
+
+const typedAs = (flag: Flag) => `${flag.short ? `-${flag.short}, ` : ''}--${flag.name}${flag.kind === 'switch' ? '' : ` <${flag.choices?.join('|') ?? 'value'}>`}`
+const placeAs = (flag: Flag) => {
+  const name = flag.kind === 'list' ? `${flag.name}...` : flag.name
+  return flag.required ? `<${name}>` : `[${name}]`
+}
+
+const list = (commands: readonly AnyCommand[], words: Words) => columns(commands.map((one) => [bold(one.name), summaryOf(one, words)] as const))
+const shared = (words: Words) => columns([
+  ['-h, --help', words.help.shared.help],
+  ['--json', words.help.shared.json],
+  ['--lang <en|tr>', words.help.shared.lang],
+  ['-v, --version', words.help.shared.version],
+])
+
+export function overview(commands: readonly AnyCommand[], words: Words): string {
+  return [
+    words.help.about,
+    '',
+    `${words.help.usage} cliux <${words.help.command}> [${words.help.flags}]`,
+    '',
+    words.help.commands,
+    list(commands, words),
+    '',
+    words.help.everywhere,
+    shared(words),
+    '',
+    faint(words.help.more),
+  ].join('\n')
+}
+
+export const groupHelp = (group: string, commands: readonly AnyCommand[], words: Words): string =>
+  [`${words.help.usage} cliux ${group} <${words.help.command}>`, '', list(commands, words)].join('\n')
+
+export function commandHelp(command: AnyCommand, words: Words): string {
+  const flags = flagsOf(command)
+  const places = flags.filter((flag) => flag.place)
+  const named = flags.filter((flag) => !flag.place)
+  const meaning = (flag: Flag) => meaningOf(command, flag, words) + (flag.fallback === undefined || flag.kind === 'switch' ? '' : ` ${faint(`(${words.help.unless} ${String(flag.fallback)})`)}`)
+  return [
+    summaryOf(command, words),
+    '',
+    `${words.help.usage} cliux ${[command.name, ...places.map(placeAs), named.length ? `[${words.help.flags}]` : ''].filter(Boolean).join(' ')}`,
+    ...(places.length ? ['', columns(places.map((flag) => [placeAs(flag), meaning(flag)] as const))] : []),
+    ...(named.length ? ['', words.help.flagsTitle, columns(named.map((flag) => [typedAs(flag), meaning(flag)] as const))] : []),
+    '',
+    words.help.everywhere,
+    shared(words),
+    '',
+    words.help.examples,
+    ...command.examples.map((one) => `  ${one}`),
+  ].join('\n')
+}

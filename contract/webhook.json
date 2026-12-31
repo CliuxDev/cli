@@ -1,0 +1,43 @@
+{
+  "headers": {
+    "signature": "X-Cliux-Signature",
+    "event": "X-Cliux-Event",
+    "delivery": "X-Cliux-Delivery"
+  },
+  "toleranceSeconds": 300,
+  "body": {
+    "event": "form.submitted",
+    "delivery": "5f0c1c5e-6a51-4c39-9f2f-0d3c2d8b7a10",
+    "form": {
+      "id": "0b8f0a0e-0b52-4c7e-8d0a-3b8a1c9d2e41",
+      "name": "Contact"
+    },
+    "submission": {
+      "id": "c2b7f6de-49a5-4a51-9f35-6f1d6f2b8e77",
+      "createdAt": "2027-01-04T09:30:00.000Z",
+      "answers": [
+        {
+          "name": "name",
+          "label": "Your name",
+          "value": "Ada Example"
+        },
+        {
+          "name": "email",
+          "label": "Your email",
+          "value": "ada@example.com"
+        },
+        {
+          "name": "message",
+          "label": "Your message",
+          "value": "Do you deliver on Saturday?"
+        }
+      ]
+    }
+  },
+  "example": {
+    "secret": "cxwh_this-secret-is-made-up-for-an-example-only",
+    "at": 1798709400,
+    "body": "{\"event\":\"form.submitted\",\"delivery\":\"5f0c1c5e-6a51-4c39-9f2f-0d3c2d8b7a10\",\"form\":{\"id\":\"0b8f0a0e-0b52-4c7e-8d0a-3b8a1c9d2e41\",\"name\":\"Contact\"},\"submission\":{\"id\":\"c2b7f6de-49a5-4a51-9f35-6f1d6f2b8e77\",\"createdAt\":\"2027-01-04T09:30:00.000Z\",\"answers\":[{\"name\":\"name\",\"label\":\"Your name\",\"value\":\"Ada Example\"},{\"name\":\"email\",\"label\":\"Your email\",\"value\":\"ada@example.com\"},{\"name\":\"message\",\"label\":\"Your message\",\"value\":\"Do you deliver on Saturday?\"}]}}",
+    "signature": "t=1798709400,v1=237cc979d43150310ef32ae193183e3ed2579fb71a3725547cbe12b2a4e95936"
+  }
+}

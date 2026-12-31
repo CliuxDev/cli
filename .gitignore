@@ -1,0 +1,11 @@
+.DS_Store
+.cliux/
+node_modules/
+dist/
+*.tgz
+*.zip
+packages/*/dist/
+packages/*/LICENSE
+packages/*/NOTICE
+packages/*/THIRD-PARTY.md
+assets/dev/page.js

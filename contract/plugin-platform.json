@@ -1,0 +1,175 @@
+{
+  "manifestVersion": 1,
+  "reservedSlugs": [
+    "admin",
+    "api",
+    "app",
+    "apps",
+    "cliux",
+    "core",
+    "cores",
+    "help",
+    "market",
+    "official",
+    "plugin",
+    "plugins",
+    "sdk",
+    "support",
+    "system",
+    "www"
+  ],
+  "permissions": [
+    "storage",
+    "site:read-basic"
+  ],
+  "trackingCategories": [
+    "analytics",
+    "advertising"
+  ],
+  "limits": {
+    "settingsPerList": 30,
+    "hostsPerList": 10,
+    "zipBytes": 6291456,
+    "totalBytes": 5242880,
+    "fileBytes": 2097152,
+    "files": 300,
+    "compressionRatio": 100,
+    "pathLength": 200,
+    "pathDepth": 20,
+    "versionsPerPlugin": 50,
+    "uploadsPerHour": 20
+  },
+  "fileTypes": [
+    "avif",
+    "css",
+    "gif",
+    "html",
+    "ico",
+    "jpeg",
+    "jpg",
+    "js",
+    "json",
+    "map",
+    "md",
+    "mjs",
+    "png",
+    "svg",
+    "txt",
+    "webp",
+    "woff",
+    "woff2"
+  ],
+  "listing": {
+    "name": 60,
+    "tagline": 80,
+    "descriptionFrom": 40,
+    "descriptionTo": 4000,
+    "screenshots": 6
+  },
+  "sdk": {
+    "version": 1,
+    "script": "/api/plugin-sdk/v1.js",
+    "methods": [
+      {
+        "name": "context.get",
+        "widget": true,
+        "console": true,
+        "permission": null
+      },
+      {
+        "name": "settings.get",
+        "widget": true,
+        "console": true,
+        "permission": null
+      },
+      {
+        "name": "ui.resize",
+        "widget": true,
+        "console": true,
+        "permission": null
+      },
+      {
+        "name": "ui.openLink",
+        "widget": true,
+        "console": true,
+        "permission": null
+      },
+      {
+        "name": "storage.get",
+        "widget": true,
+        "console": true,
+        "permission": "storage"
+      },
+      {
+        "name": "storage.set",
+        "widget": false,
+        "console": true,
+        "permission": "storage"
+      },
+      {
+        "name": "storage.delete",
+        "widget": false,
+        "console": true,
+        "permission": "storage"
+      },
+      {
+        "name": "storage.list",
+        "widget": false,
+        "console": true,
+        "permission": "storage"
+      },
+      {
+        "name": "token.get",
+        "widget": false,
+        "console": true,
+        "permission": null
+      }
+    ],
+    "errors": [
+      "unknown-method",
+      "not-allowed",
+      "needs-permission",
+      "bad-params",
+      "rate-limited",
+      "too-many-pending",
+      "unavailable",
+      "read-only",
+      "quota-exceeded",
+      "failed",
+      "timeout"
+    ],
+    "requestsPerSecond": 50,
+    "requestsAtOnce": 32,
+    "messageBytes": 65536,
+    "consoleHeight": {
+      "min": 200,
+      "start": 560,
+      "max": 4000
+    }
+  },
+  "settingsBytes": 32768,
+  "token": {
+    "algorithm": "EdDSA",
+    "issuer": "https://cliux.com",
+    "audience": "cliux:plugin-console:<slug>",
+    "keys": "https://cliux.com/api/plugins/jwks",
+    "seconds": 300
+  },
+  "platformHosts": [
+    "cliux.com",
+    "cliux.site"
+  ],
+  "storage": {
+    "public": {
+      "maxKeys": 200,
+      "maxBytes": 262144
+    },
+    "console": {
+      "maxKeys": 500,
+      "maxBytes": 1048576
+    },
+    "valueBytes": 32768,
+    "valueDepth": 64,
+    "key": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+  }
+}

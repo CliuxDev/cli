@@ -1,0 +1,32 @@
+{
+  "manifestVersion": 1,
+  "slug": "opening-hours",
+  "name": "Opening hours",
+  "version": "1.0.0",
+  "surfaces": {
+    "widget": {
+      "entry": "widget.html",
+      "defaultSize": { "width": 320, "height": 300 },
+      "minSize": { "width": 220, "height": 120 },
+      "settings": [
+        {
+          "key": "language",
+          "label": "Language",
+          "help": "The language of the days and the short messages.",
+          "type": "select",
+          "options": [
+            { "value": "en", "label": "English" },
+            { "value": "tr", "label": "Türkçe" }
+          ],
+          "default": "en"
+        },
+        { "key": "heading", "label": "Heading", "help": "Leave empty for none.", "type": "text", "maxLength": 80, "default": "" },
+        { "key": "ink", "label": "Text color", "type": "color", "default": "#252523" },
+        { "key": "accent", "label": "Color of today", "help": "Choose one that can be read on your page.", "type": "color", "default": "#252523" }
+      ]
+    },
+    "consolePage": { "entry": "console.html", "title": "Opening hours" }
+  },
+  "permissions": ["storage"],
+  "locales": ["en", "tr"]
+}

@@ -1,0 +1,10 @@
+{
+  "manifestVersion": 1,
+  "slug": "team-notes",
+  "name": "Team notes",
+  "version": "1.0.0",
+  "surfaces": {
+    "consolePage": { "entry": "console.html", "title": "Team notes" }
+  },
+  "permissions": ["storage"]
+}

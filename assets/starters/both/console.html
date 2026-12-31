@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Opening hours</title>
+    <link rel="stylesheet" href="console.css" />
+    <script src="/api/plugin-sdk/v1.js"></script>
+    <script type="module" src="console.js"></script>
+  </head>
+  <body>
+    <main>
+      <p class="intro">Set when you are open. The widget on your pages shows these hours to visitors.</p>
+      <form id="form" hidden>
+        <div id="rows"></div>
+        <div class="end">
+          <button id="save" type="submit">Save hours</button>
+          <p id="status" role="status"></p>
+        </div>
+      </form>
+      <p id="problem" class="problem" role="alert" hidden></p>
+    </main>
+  </body>
+</html>

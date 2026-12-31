@@ -1,0 +1,23 @@
+name: Something is wrong
+description: A command did something else than it should
+body:
+  - type: markdown
+    attributes:
+      value: Leave out keys, names, addresses and anything of your customers. For a security problem write to security@cliux.com instead.
+  - type: textarea
+    attributes:
+      label: What did you type, and what came back?
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What does `cliux doctor` say?
+      render: text
+    validations:
+      required: true
