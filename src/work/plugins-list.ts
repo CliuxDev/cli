@@ -28,7 +28,7 @@ export function show({ agencies: all }: Listed, { terminal, words }: Context): v
     terminal.result(
       [
         bold(agency.name),
-        ...(terms.accepted ? [] : [`  ${bad(say.termsWait(terms.page))}`]),
+        ...(terms.accepted ? [] : [`  ${bad(say.termsWait(terms.url))}`]),
         plugins.length
           ? columns(plugins.map(({ slug, name, state, live, latest }) => [slug, [name, stateSaid(words, 'plugin', state), live && say.liveIs(live), latest && latest.version !== live && `${latest.version} ${stateSaid(words, 'version', latest.state)}`].filter(Boolean).join(', ')] as const))
           : `  ${say.none}`,

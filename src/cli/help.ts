@@ -46,7 +46,7 @@ export function commandHelp(command: AnyCommand, words: Words): string {
   const flags = flagsOf(command)
   const places = flags.filter((flag) => flag.place)
   const named = flags.filter((flag) => !flag.place)
-  const meaning = (flag: Flag) => meaningOf(command, flag, words) + (flag.fallback === undefined || flag.kind === 'switch' ? '' : ` ${faint(`(${words.help.unless} ${String(flag.fallback)})`)}`)
+  const meaning = (flag: Flag) => meaningOf(command, flag, words) + (flag.fallback === undefined || flag.kind === 'switch' || String(flag.fallback) === '' ? '' : ` ${faint(`(${words.help.unless} ${String(flag.fallback)})`)}`)
   return [
     summaryOf(command, words),
     '',

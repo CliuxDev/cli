@@ -31,9 +31,9 @@ const review = (id: string, of = site) => ({ site: of, website: { id, name: 'Mai
 
 test('the review is of one website, of the sites that are named, or of all', async () => {
   const it = await signedIn({
-    'GET /sites/s1/websites/w1/search': () => ({ data: review('w1') }),
-    'GET /sites/s1/websites/w9/search': () => ({ status: 409, error: { code: 'unsupported_page' } }),
-    'GET /sites/s2/websites/w2/search': () => ({ data: { ...review('w2', { id: 's2', name: 'Clinic' }), whole: [], pages: [] } }),
+    'GET /sites/s1/websites/w1/seo': () => ({ data: review('w1') }),
+    'GET /sites/s1/websites/w9/seo': () => ({ status: 409, error: { code: 'unsupported_page' } }),
+    'GET /sites/s2/websites/w2/seo': () => ({ data: { ...review('w2', { id: 's2', name: 'Clinic' }), whole: [], pages: [] } }),
   })
   const { out } = await it.run('seo', 'review')
   assert.match(out, /Bakery \/ Main {2}3 pages\n {2}The whole website +The sitemap is off\.\n {2}About {2}\/about +No title\.\n {2,}No description\./)
@@ -55,7 +55,7 @@ const delivery = (id: string, state: string, more: object = {}) => ({
   to: { kind: 'webhook', target: 'hooks.example.com/…9f2c', on: true },
   state,
   tries: state === 'sent' ? 1 : 8,
-  answered: state === 'sent' ? 200 : 500,
+  status: state === 'sent' ? 200 : 500,
   why: state === 'failed' ? { code: 'http', message: 'The receiver answered with status 500.' } : null,
   at: '2027-01-02T10:00:00.000Z',
   sentAt: null,
@@ -187,7 +187,7 @@ test('an archive holds every page, the code and the content, and says that it ca
   const folder = join(it.cwd, 'kept/december')
   assert.deepEqual(filesIn(folder), [
     'README.md', 'archive.json', 'code/masterPage.js', 'code/public/prices.js',
-    'content/collections/team/fields.json', 'content/collections/team/items.json', 'content/posts/mill.md', 'content/posts/oven.md', 'content/posts/rye.md', 'content/search.json', 'content/theme.json',
+    'content/collections/team/fields.json', 'content/collections/team/items.json', 'content/posts/mill.md', 'content/posts/oven.md', 'content/posts/rye.md', 'content/seo.json', 'content/theme.json',
     'pages/con-p4.json', 'pages/home.json', 'pages/uber-uns-p3.json', 'pages/uber-uns.json',
   ])
   assert.deepEqual(JSON.parse(readFileSync(join(folder, 'pages/home.json'), 'utf8')), { format: 1, id: 'p1', name: 'Page p1', address: '/', design: { objects: ['p1'] } })
@@ -214,7 +214,7 @@ test('what a website keeps in another way is said to be left out', async () => {
   content.unsupported = true
   const it = await signedIn({ ...answers, 'GET /sites/s1/websites/w1/code': () => ({ status: 409, error: { code: 'unsupported_page' } }) })
   const { data } = await it.ask('export', 'kept')
-  assert.deepEqual(data.without, ['code', 'menu', 'search', 'theme'])
+  assert.deepEqual(data.without, ['code', 'menu', 'seo', 'theme'])
   assert.deepEqual([data.pages[0].file, data.code], [null, []])
 })
 

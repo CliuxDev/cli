@@ -14,11 +14,10 @@ type Told = z.infer<typeof Output>
 const LATEST = 10
 
 export async function run(which: z.infer<typeof Input>, context: Context): Promise<Told> {
-  const { plugin } = await pluginOf(context, await sessionOf(context), which, 'plugins status')
-  return { ...plugin, versions: plugin.versions.map((version) => ({ ...version, warnings: version.warnings.map(({ message, ...one }) => ({ ...one, what: message })) })) }
+  return (await pluginOf(context, await sessionOf(context), which, 'plugins status')).plugin
 }
 
-export function show({ agency, slug, name, state, stopped, page, versions, listing, waiting }: Told, { terminal, words, language }: Context): void {
+export function show({ agency, slug, name, state, stopped, url, versions, listing, waiting }: Told, { terminal, words, language }: Context): void {
   const say = words.plugins
   const lines = versions.slice(0, LATEST).flatMap(({ version, state: stands, uploadedAt, note, triedOn }) => [
     [version, [stateSaid(words, 'version', stands), faint(when(uploadedAt, language)), triedOn.length > 0 && say.triedOn(triedOn.map((site) => site.name).join(', '))].filter(Boolean).join('  ')] as const,
@@ -32,8 +31,8 @@ export function show({ agency, slug, name, state, stopped, page, versions, listi
       ...(stopped ? [`  ${bad(stopped)}`] : []),
       versions.length ? columns(lines) : `  ${say.noVersions}`,
       ...(older > 0 ? [faint(`  ${say.older(older)}`)] : []),
-      ...waiting.map((wait) => `  ${words.status.waiting}: cliux ${wait.command}  ${wait.approveAt}  ${faint(when(wait.until, language))}`),
-      ...(listing.missing.length ? ['', bold(say.missing), ...listing.missing.map((one) => `  ${one}`), `  ${listing.page}`] : ['', page]),
+      ...waiting.map((wait) => `  ${words.status.waiting}: cliux ${wait.command}  ${wait.url}  ${faint(when(wait.until, language))}`),
+      ...(listing.missing.length ? ['', bold(say.missing), ...listing.missing.map((one) => `  ${one}`), `  ${listing.url}`] : ['', url]),
     ].join('\n')
   )
 }

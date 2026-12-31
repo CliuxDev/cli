@@ -27,11 +27,12 @@ export function contentSite(rows: Partial<Record<string, Row[]>> = {}, website =
     translations: [],
     redirects: [{ id: 'redirects', when: 'now', data: { rows: [] }, about: {} }],
     menu: [{ id: website.id, when: 'publish', data: { rows: [] }, about: { pages: [{ id: 'p1', name: 'Home', address: '' }] } }],
-    search: [{ id: 'p1', when: 'publish', data: { title: null, description: null }, about: { page: 'Home', address: '' } }],
+    seo: [{ id: 'p1', when: 'publish', data: { title: null, description: null }, about: { page: 'Home', address: '' } }],
     theme: [{ id: website.id, when: 'never', data: { colors: { main: '#111111' } }, about: {} }],
     ...(rows as Record<string, Row[]>),
   }
-  const sent = new Map<string, { stamp: string; commit: string | null; key: string | null }>()
+  const sent = new Map<string, { stamp: string; commit: string | null; key: string | null; at: string }>()
+  const note = (key: string, one: { stamp: string; commit: string | null; key: string | null }) => void sent.set(key, { ...one, at: new Date().toISOString() })
   let made = 0
   const asked: any[] = []
   const site = { id: 's1', name: 'Bakery' }
@@ -58,18 +59,18 @@ export function contentSite(rows: Partial<Record<string, Row[]>> = {}, website =
       for (const { id } of body.posts) at('posts', id)!.about.waits = false
       for (const { id, data } of body.items) {
         at('items', id)!.data = data
-        sent.set(`items:${id}`, { stamp: stampOf(data), commit: body.commit, key: null })
+        note(`items:${id}`, { stamp: stampOf(data), commit: body.commit, key: null })
       }
     },
     answers: {
       [`GET /sites/s1/websites/${website.id}/content`]: ({ query }) => {
         const kind = query.kind!
-        if (it.unsupported && ['menu', 'search', 'theme'].includes(kind)) return { status: 409, error: { code: 'unsupported_page' } }
+        if (it.unsupported && ['menu', 'seo', 'theme'].includes(kind)) return { status: 409, error: { code: 'unsupported_page' } }
         const from = Number(query.after ?? 0)
         const page = kinds[kind]!.slice(from, from + 2)
         const entries = page.map((row) => {
           const last = sent.get(`${kind}:${row.id}`)
-          return { ...row, stamp: stampOf(row.data), sent: last ? { commit: last.commit, key: last.key, now: last.stamp === stampOf(row.data) } : null }
+          return { ...row, stamp: stampOf(row.data), sent: last ? { commit: last.commit, key: last.key, now: last.stamp === stampOf(row.data), at: last.at } : null }
         })
         return { data: { kind, site, website, entries, next: from + 2 < kinds[kind]!.length ? String(from + 2) : null, ...(kind === 'items' ? { collections: [{ id: 'c1', address: 'team', name: 'Our team', fields: [{ field: 'name', name: 'Name', type: 'text', required: true, choices: [] }] }] } : {}) } }
       },
@@ -80,7 +81,7 @@ export function contentSite(rows: Partial<Record<string, Row[]>> = {}, website =
           it.pushes.push(body)
         }
         const { kind, dry, live, commit } = body
-        if (!dry && commit) for (const { id, seen } of body.noted) sent.set(`${kind}:${id}`, { key: null, ...sent.get(`${kind}:${id}`), stamp: seen, commit })
+        if (!dry && commit) for (const { id, seen } of body.noted) note(`${kind}:${id}`, { key: null, ...sent.get(`${kind}:${id}`), stamp: seen, commit })
         const results = body.entries.map(({ id, key, seen, data }: any) => {
           const row = id === null ? null : at(kind, id)
           const no = (code: string, when = row?.when ?? 'draft') => ({ id, when, outcome: 'refused', why: { code, message: `Not that: ${code}.`, field: null }, now: null })
@@ -98,7 +99,7 @@ export function contentSite(rows: Partial<Record<string, Row[]>> = {}, website =
           if (!row) kinds[kind]!.push(own)
           own.data = now
           if (kind === 'posts' && own.when === 'approval') own.about.waits = true
-          sent.set(`${kind}:${own.id}`, { stamp: stampOf(now), commit, key: key ?? sent.get(`${kind}:${own.id}`)?.key ?? null })
+          note(`${kind}:${own.id}`, { stamp: stampOf(now), commit, key: key ?? sent.get(`${kind}:${own.id}`)?.key ?? null })
           return { ...result, id: own.id }
         })
         return { data: { results } }
@@ -108,7 +109,7 @@ export function contentSite(rows: Partial<Record<string, Row[]>> = {}, website =
         it.before = null
         if (body.items.some((one: any) => stampOf(at('items', one.id)?.data) !== one.seen) || body.posts.some((one: any) => stampOf(at('posts', one.id)?.data) !== one.seen)) return { status: 409, error: { code: 'changed_online' } }
         asked.push(body)
-        return { data: { approval: { id: `a${asked.length}`, what: 'Changes', approveAt: `https://cliux.com/approve/a${asked.length}`, until: '2027-01-02T00:00:00.000Z' }, run: null } }
+        return { data: { approval: { id: `a${asked.length}`, what: 'Changes', url: `https://cliux.com/approve/a${asked.length}`, until: '2027-01-02T00:00:00.000Z' }, run: null } }
       },
     } as Answers,
   }

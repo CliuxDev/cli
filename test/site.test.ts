@@ -27,8 +27,8 @@ const statusOf = (change: object = {}) => ({
   links: { console: 'https://cliux.com/dashboard/s1', editor: 'https://cliux.com/dashboard/s1/editor' },
   ...change,
 })
-const approval = { id: 'a1', what: 'site.publish', approveAt: 'https://cliux.com/connect/approvals/a1', until: '2027-01-03T10:00:00.000Z' }
-const asked = (state: string, why: object | null = null) => ({ data: { id: 'a1', command: 'publish', place: 'Bakery', state, why, left: [], approveAt: null, until: approval.until } })
+const approval = { id: 'a1', what: 'site.publish', url: 'https://cliux.com/connect/approvals/a1', until: '2027-01-03T10:00:00.000Z' }
+const asked = (state: string, why: object | null = null) => ({ data: { id: 'a1', command: 'publish', place: 'Bakery', state, why, left: [], url: null, until: approval.until } })
 const version = (change: object = {}) => ({ id: 'r7', version: 7, at: '2027-01-02T10:00:00.000Z', what: 'publish', result: 'live', why: null, current: true, ...change })
 
 async function signedIn(answers: Answers = {}) {
@@ -120,7 +120,7 @@ test('publishing asks for exactly what was shown, and hands the link on', async 
   assert.equal(it.server.heard.some(({ line }) => line.startsWith('POST /sites')), false)
   const { exit, out, err } = await it.run('publish')
   assert.equal(exit, 0)
-  assert.equal(out, `${approval.approveAt}\n`)
+  assert.equal(out, `${approval.url}\n`)
   assert.match(err, /About +changed/)
   const sent = it.server.heard.at(-1)!
   assert.deepEqual(sent.body, { draft: DRAFT })
@@ -164,7 +164,7 @@ test('--wait ends with what happened', async () => {
   }
   const done = await wait(asked('waiting'), asked('running'), asked('done'))
   assert.deepEqual([done.data.state, done.data.version, done.exit], ['live', 7, 0])
-  assert.deepEqual([done.first.event, done.first.approveAt], ['approval', approval.approveAt])
+  assert.deepEqual([done.first.event, done.first.url], ['approval', approval.url])
   assert.equal((await wait(asked('declined'))).reason, 'declined')
   assert.equal((await wait(asked('expired', { code: 'expired', message: 'It lapsed.' }))).reason, 'not_approved')
   const failed = await wait(asked('failed', { code: 'x', message: 'A page could not be drawn.' }))
@@ -231,4 +231,15 @@ test('open says where the page is, and that a website nobody can see has none', 
   assert.equal((await it.run('open', 'site')).out, 'https://bakery.example\n')
   published = false
   assert.equal((await it.run('open', 'site', '--json')).json.reason, 'not_published')
+})
+
+test('with --dry-run a link and a way back are looked up and not made', async () => {
+  const it = await signedIn()
+  await it.run('link', '--site', 'bakery')
+  const link = (await it.run('preview', '--dry-run', '--json')).json
+  assert.deepEqual([link.status, link.data.state, link.data.website.name, link.data.url], ['ok', 'dry_run', 'Main', null])
+  const back = (await it.run('rollback', '7', '--dry-run', '--json')).json
+  assert.deepEqual([back.data.to, back.data.state, back.data.approval], [7, 'dry_run', null])
+  assert.equal((await it.run('rollback', '4', '--dry-run', '--json')).json.reason, 'version_gone')
+  assert.deepEqual(it.server.heard.filter(({ line }) => line.startsWith(`POST ${W1}`)), [])
 })

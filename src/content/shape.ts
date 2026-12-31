@@ -25,7 +25,7 @@ const FILE = {
   translations: z.strictObject({ language: text, rows: z.array(z.strictObject({ key: text, source: text, text, skip: z.boolean().default(false) })) }),
   redirects: z.strictObject({ rows: z.array(z.strictObject({ from: text, to: text, type: z.union([z.literal(301), z.literal(302), z.literal(307), z.literal(308)]), on: z.boolean() })) }),
   menu: z.strictObject({ rows: z.array(menuLine.extend({ children: z.array(menuLine).optional() })) }),
-  search: z.strictObject({ title: some, description: some }).partial(),
+  seo: z.strictObject({ title: some, description: some }).partial(),
   theme: z.record(z.string(), z.unknown()),
 } satisfies Record<Kind, z.ZodType>
 
@@ -52,7 +52,7 @@ type Fields = Record<string, any>
 const EMPTY: Partial<Record<Kind, Fields>> = {
   posts: { title: '', address: '', summary: null, category: null, tags: [], picture: null, searchTitle: null, searchDescription: null, text: '' },
   products: { name: '', category: null, brand: null, tags: [], shortDescription: null, description: null, searchTitle: null, searchDescription: null, pictures: [], options: [], lines: [] },
-  search: { title: null, description: null },
+  seo: { title: null, description: null },
 }
 const LINE = { price: '', compareAtPrice: null, costPrice: null, weight: null, sku: null, barcode: null }
 const known = (names: Fields, from: Fields) => Object.fromEntries(Object.keys(names).map((name) => [name, from[name]]))
@@ -90,8 +90,8 @@ export function whole(kind: Kind, said: ContentData, online: ContentData | null)
       const one = ({ kind: what, page, label, address, newTab, visible }: Fields) => ({ kind: what, ...(page && what !== 'heading' ? { page } : {}), ...(what === 'page' ? {} : { label: (label ?? '').trim() }), ...(what === 'link' ? { address: address ?? '', newTab: !!newTab } : {}), visible: visible ?? true })
       return { rows: it.rows.map(({ children, ...row }: Fields) => ({ ...one(row), ...(children?.length ? { children: children.map(one) } : {}) })) }
     }
-    case 'search': {
-      const all: Fields = { ...EMPTY.search, ...was, ...it }
+    case 'seo': {
+      const all: Fields = { ...EMPTY.seo, ...was, ...it }
       return { title: plain(all.title), description: plain(all.description) }
     }
     case 'theme':

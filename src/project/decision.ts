@@ -21,14 +21,14 @@ export interface Settled {
 }
 
 /** Hands the link on: opened when that was asked for, and shown before any waiting starts, or nobody could say yes. */
-export function toApprove(context: Context, { id, approveAt, until }: Asked, { wait, open }: Pick<How, 'wait' | 'open'>): Omit<Asked, 'what'> {
+export function toApprove(context: Context, { id, url, until }: Asked, { wait, open }: Pick<How, 'wait' | 'open'>): Omit<Asked, 'what'> {
   const { terminal, words, json } = context
-  if (open) openUrl(approveAt)
+  if (open) openUrl(url)
   if (wait) {
-    context.event('approval', { id, approveAt, until })
-    if (!json) terminal.say(`${words.publish.approve}\n\n  ${bold(approveAt)}\n\n${words.publish.waits}`)
+    context.event('approval', { id, url, until })
+    if (!json) terminal.say(`${words.publish.approve}\n\n  ${bold(url)}\n\n${words.publish.waits}`)
   }
-  return { id, approveAt, until }
+  return { id, url, until }
 }
 
 /** What came of it, once the person let it happen and it did. Null while they have not decided, or it is still at work. */
@@ -80,7 +80,7 @@ export async function settle(context: Context, session: Session, { siteId, websi
 export function settledSaid({ state, approval, version, website }: Omit<Settled, 'state'> & { state: Settled['state'] | 'dry_run'; website?: { address: string | null } }, { terminal, words }: Context): void {
   if (state === 'waiting') {
     terminal.say(words.publish.approve)
-    terminal.result(approval!.approveAt)
+    terminal.result(approval!.url)
   } else if (state === 'running') terminal.result(words.publish.started(version!))
   else terminal.result(words.publish.live(version, website?.address ?? null))
 }

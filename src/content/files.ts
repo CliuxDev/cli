@@ -18,7 +18,7 @@ import { tableOf, tableText } from './table.ts'
     content/translations/de.json            the site's words in one language
     content/redirects.csv                   where moved addresses lead
     content/menu.json                       the menu of the website
-    content/search.json                     what a search engine shows of each page
+    content/seo.json                        what a search engine shows of each page
     content/theme.json                      the look, only to read
     content/versions.json                   what each was when it was brought here
 */
@@ -201,8 +201,8 @@ export const FORMS: Record<Kind, Form> = {
     path: () => 'content/menu.json',
   },
 
-  search: {
-    owns: /^content\/search\.json$/,
+  seo: {
+    owns: /^content\/seo\.json$/,
     many: true,
     read(text) {
       const said = parsed(text)
@@ -211,11 +211,11 @@ export const FORMS: Record<Kind, Form> = {
         const at = placed('pages', count)
         const known = idOf(id, `${at}.id`)
         if (!known) throw new Wrong('missing', null, { where: `${at}.id` })
-        return { id: known, key: known, at, data: checked('search', withoutNotes(page), at) }
+        return { id: known, key: known, at, data: checked('seo', withoutNotes(page), at) }
       })
     },
     write: (entries) => json({ pages: entries.map(({ id, data, about }) => ({ id, ...(about ? { _page: about.page, _address: about.address } : {}), ...data })) }),
-    path: () => 'content/search.json',
+    path: () => 'content/seo.json',
   },
 
   theme: {

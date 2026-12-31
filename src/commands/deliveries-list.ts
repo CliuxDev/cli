@@ -12,7 +12,7 @@ export const Delivery = z.object({
   state: z.enum(STATES),
   tries: z.number(),
   /** The number the receiver answered with. */
-  answered: z.number().nullable(),
+  status: z.number().nullable(),
   why: z.object({ code: z.string(), message: z.string() }).nullable(),
   at: z.string(),
   sentAt: z.string().nullable(),

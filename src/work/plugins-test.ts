@@ -9,6 +9,7 @@ import type { input as Input, output as Output } from '../commands/plugins-test.
 import { pluginOf, versionIn } from '../plugin/here.ts'
 import { projectAt } from '../project/file.ts'
 import { allSites, called, one, sure } from '../project/where.ts'
+import { wouldSay } from '../project/would.ts'
 import type { Context } from '../registry.ts'
 
 type Tried = z.infer<typeof Output>
@@ -16,7 +17,7 @@ type Tried = z.infer<typeof Output>
 /** Those that may run for the people who sign in to the site: all but a rejected or withdrawn one. */
 const TESTABLE = ['draft', 'in_review', 'approved', 'published', 'superseded']
 
-export async function run({ version: named, site: siteNamed, remove, yes, ...which }: z.infer<typeof Input>, context: Context): Promise<Tried> {
+export async function run({ version: named, site: siteNamed, remove, yes, dryRun, ...which }: z.infer<typeof Input>, context: Context): Promise<Tried> {
   const { words, terminal } = context
   const session = await sessionOf(context)
   const { plugin, at } = await pluginOf(context, session, which, 'plugins test')
@@ -26,12 +27,15 @@ export async function run({ version: named, site: siteNamed, remove, yes, ...whi
   const said = siteNamed ?? projectAt(terminal.cwd)?.file.site
   if (!sites.length) throw new Refusal('usage', { what: words.where.noSites }, { next: 'cliux login' })
   const site = said ? called(context, sites, said, '--site') : await one(context, sites, '--site', words.where.whichSite, (each) => [each.name, each.agency].filter(Boolean).join(', '))
+  if (dryRun) return { state: 'dry_run', agency: plugin.agency, slug: plugin.slug, version, site: { id: site.id, name: site.name }, on: !remove, url: plugin.url }
   await sure(context, session, site, { yes, question: remove ? words.plugins.takeOffQuestion(plugin.name, site.name) : words.plugins.tryQuestion(plugin.name, version, site.name) })
   const { site: on, ...tried } = await ask<Answer>(context, session, 'POST /agencies/[agencyId]/plugins/[slug]/versions/[version]/test', { command: 'plugins test', params: { ...at, version }, body: { siteId: site.id, remove } })
-  return { agency: plugin.agency, slug: plugin.slug, ...tried, site: on }
+  return { state: 'done', agency: plugin.agency, slug: plugin.slug, ...tried, site: on }
 }
 
-export function show({ slug, version, site, on }: Tried, { terminal, words }: Context): void {
+export function show({ state, slug, version, site, on }: Tried, context: Context): void {
+  const { terminal, words } = context
+  if (state === 'dry_run') return wouldSay(context, on ? words.would.tryOut(slug, version, site.name) : words.would.takeOff(slug, site.name))
   terminal.result(on ? words.plugins.tried(slug, version, site.name) : words.plugins.takenOff(slug, site.name))
   if (on) terminal.say(faint(words.plugins.whoSees))
 }

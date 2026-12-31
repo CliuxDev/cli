@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod'
 import { command } from '../registry.ts'
-import { finding, named, plugin } from './shapes.ts'
+import { dry, finding, named, plugin } from './shapes.ts'
 
-export const input = z.object({ source: z.string().min(1).default('.'), ...plugin })
+export const input = z.object({ source: z.string().min(1).default('.'), ...dry, ...plugin })
 export const output = z.object({
   /** Null when it was stopped here, before Cliux was asked. */
   agency: named.nullable(),
@@ -11,7 +11,7 @@ export const output = z.object({
   /** Null when it was not taken. */
   version: z.string().nullable(),
   state: z.string().nullable(),
-  page: z.string().nullable(),
+  url: z.string().nullable(),
   errors: z.array(finding),
   warnings: z.array(finding),
   /** Beside the warnings: what the reviewer is told, and what a visitor would notice. */

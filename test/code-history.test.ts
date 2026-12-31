@@ -156,6 +156,31 @@ test('what was tried out first and committed after that is ground enough', async
   assert.equal(await push(it.clone(old)), 'history_needed')
 })
 
+test('a change in the panel over what was tried out is brought here, and builds go on from it', async () => {
+  const { site, it, next, push } = await repository()
+  it.write(FILE, '// tried out\n')
+  assert.equal(await push(it), 'ok')
+  assert.equal(site.commitOf('page:p1'), null)
+  site.panel('page:p1', '// panel 2\n')
+  // One who never brought it here is stopped.
+  assert.equal(await push(it.clone(next('// tried out, and more\n'))), 'changed_online')
+  it.write(FILE, '// tried out\n')
+  await it.run('code', 'pull')
+  assert.equal(await push(it.clone(next('// panel 2, and more\n'))), 'ok')
+  assert.equal(site.says('page:p1'), '// panel 2, and more\n')
+})
+
+test('what was made from the panel before something was tried out is an old build, though the text came back', async () => {
+  const { site, it, next, push } = await repository()
+  const old = next('// made from panel 1\n')
+  it.write(FILE, '// tried out\n')
+  assert.equal(await push(it), 'ok')
+  site.held[0]!.sent = { ...site.held[0]!.sent!, at: new Date(Date.now() + 5000).toISOString() }
+  site.panel('page:p1', '// panel 1\n')
+  assert.equal(await push(it.clone(old)), 'changed_online')
+  assert.equal(site.says('page:p1'), '// panel 1\n')
+})
+
 test('a folder outside Git works for the one who fills it', async () => {
   const site = website('w1', [{ ...HOME, code: '// one\n' }])
   const it = await linked(site)

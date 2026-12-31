@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod'
 import { command } from '../registry.ts'
-import { moved, plugin, pluginVersion } from './shapes.ts'
+import { dry, moved, plugin, pluginVersion } from './shapes.ts'
 
-export const input = z.object({ version: pluginVersion.optional(), yes: z.boolean().default(false), ...plugin })
+export const input = z.object({ version: pluginVersion.optional(), ...dry, yes: z.boolean().default(false), ...plugin })
 export const output = moved
 
 export const pluginsWithdraw = command({

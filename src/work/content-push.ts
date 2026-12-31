@@ -190,7 +190,7 @@ export function show({ state, site, website, entries, refused, behind, blocked, 
   if (refused.length) terminal.result(`${bold(say.refused)}\n${columns(refused.map(({ file, name, message }) => [file, `${name}: ${message}`] as const))}`)
   if (state === 'waiting') {
     terminal.say(words.publish.approve)
-    for (const { approveAt } of approvals) terminal.result(approveAt)
+    for (const { url } of approvals) terminal.result(url)
   }
   if (behind.length) terminal.say(sync.behind(website.name, [...new Set(behind)].join(', '), 'content pull'))
   if (without.length) terminal.say(say.without(without.map((kind) => say.kinds[kind]).join(', ')))

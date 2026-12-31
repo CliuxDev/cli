@@ -8,6 +8,7 @@ import { faint } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/plugins-create.ts'
 import { folderAt } from '../plugin/checker.ts'
 import { agencyOf, pluginIn } from '../plugin/here.ts'
+import { wouldSay } from '../project/would.ts'
 import type { Context } from '../registry.ts'
 
 type Created = z.infer<typeof Output>
@@ -19,10 +20,13 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
   if (!name) throw new Refusal('usage', { what: context.words.usage.missing('--name') })
   const session = await sessionOf(context)
   const agency = await agencyOf(context, session, input.agency, 'plugins create')
-  return { agency, ...(await ask<PluginMade>(context, session, 'POST /agencies/[agencyId]/plugins', { command: 'plugins create', params: { agencyId: agency.id }, body: { slug, name } })) }
+  if (input.dryRun) return { agency, slug, name, state: 'dry_run', url: null }
+  return { agency, state: 'draft', ...(await ask<PluginMade>(context, session, 'POST /agencies/[agencyId]/plugins', { command: 'plugins create', params: { agencyId: agency.id }, body: { slug, name } })) }
 }
 
-export function show({ agency, slug, name, page }: Created, { terminal, words }: Context): void {
-  terminal.result(`${words.plugins.created(name, slug, agency.name)}\n${page}`)
+export function show({ agency, slug, name, url }: Created, context: Context): void {
+  const { terminal, words } = context
+  if (!url) return wouldSay(context, words.would.create(name, slug, agency.name))
+  terminal.result(`${words.plugins.created(name, slug, agency.name)}\n${url}`)
   terminal.say(faint(words.plugins.listingThere))
 }

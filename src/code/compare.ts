@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import type { OnlineFile, WebsiteCode } from '../api/types.ts'
 import { mapOf, pathsOf, plain, revOf, type Mapped, type Seen } from './copy.ts'
 import type { CodeKind, CodeText } from './files.ts'
+import { PROJECT_FILE } from '../project/file.ts'
 import type { Git } from './git.ts'
 import { FROM_LENGTH, groundOf, type Unsure } from './ground.ts'
 
@@ -102,21 +103,27 @@ export async function compare(code: WebsiteCode, local: readonly Local[], known:
       last: seen?.[id],
       from,
       git,
-      heldSince: async () => (await git?.heldSince(sent!.at, lies, rev)) ?? false,
+      heldSince: async () => (await git?.changedSince(sent!.at, lies, (text) => revOf(text) === rev)) ?? false,
       fromAt: async (commit) => {
         const then = await mapAt(commit)
         return then ? (then.get(id) ?? null) : undefined
       },
+      fromSince: async () => (await git?.changedSince(sent!.at, PROJECT_FILE, (now, before) => madeFrom(now)?.get(id) === from && madeFrom(before)?.get(id) !== from)) ?? false,
     })
   }
 
   async function mapAt(commit: string): Promise<Map<string, string | null> | null> {
-    const [text] = await git!.texts(commit, ['cliux.json'])
-    try {
-      return new Map([...mapOf((JSON.parse(text!) as { code?: Record<string, unknown> }).code, 'cliux.json').values()].map((one) => [one.id, one.from]))
-    } catch {
-      return null
-    }
+    const [text] = await git!.texts(commit, [PROJECT_FILE])
+    return madeFrom(text ?? null)
+  }
+}
+
+/** What each file was made from, as a `cliux.json` says it; null for one that cannot be read. */
+function madeFrom(project: string | null): Map<string, string | null> | null {
+  try {
+    return new Map([...mapOf((JSON.parse(project!) as { code?: Record<string, unknown> }).code, PROJECT_FILE).values()].map((one) => [one.id, one.from]))
+  } catch {
+    return null
   }
 }
 

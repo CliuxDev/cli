@@ -35,13 +35,13 @@ export interface WebsiteStatus {
   changes: { draft: string; first: boolean; pages: Array<{ id: string; name: string; what: 'new' | 'changed' | 'removed' }>; parts: string[] } | null
   brokenCode: Array<{ file: string; line: number }>
   domains: Array<{ domain: string; main: boolean; state: string }>
-  waiting: Array<{ id: string; command: string; approveAt: string; until: string }>
+  waiting: Array<{ id: string; command: string; url: string; until: string }>
   links: { console: string; editor: string | null }
 }
 
 /** What a request only a person lets happen comes to: it waits for them, or a key that may has begun. */
 export interface Started {
-  approval: { id: string; what: string; approveAt: string; until: string } | null
+  approval: { id: string; what: string; url: string; until: string } | null
   run: { id: string; version: number } | null
 }
 
@@ -57,7 +57,7 @@ export interface Approval {
   state: 'waiting' | 'running' | 'done' | 'failed' | 'declined' | 'expired' | 'cancelled'
   why: Why | null
   left: Array<{ id: string; why: Why }>
-  approveAt: string | null
+  url: string | null
   until: string
 }
 
@@ -93,16 +93,16 @@ export interface CodeSent {
 }
 
 type Named = { id: string; name: string }
-export type Said = { code: string; message: string; path?: string }
+export type Said = { code: string; message: string; file?: string }
 export interface Plugins {
   agency: Named
-  terms: { accepted: boolean; page: string }
-  plugins: Array<{ slug: string; name: string; state: string; live: string | null; latest: { version: string; state: string } | null; page: string }>
+  terms: { accepted: boolean; url: string }
+  plugins: Array<{ slug: string; name: string; state: string; live: string | null; latest: { version: string; state: string } | null; url: string }>
 }
 export interface PluginMade {
   slug: string
   name: string
-  page: string
+  url: string
 }
 export interface Plugin {
   agency: Named
@@ -111,10 +111,10 @@ export interface Plugin {
   state: string
   stopped: string | null
   live: string | null
-  page: string
+  url: string
   /** The newest first. */
-  versions: Array<{ version: string; state: string; uploadedAt: string; note: string | null; warnings: Said[]; triedOn: Named[]; page: string }>
-  listing: { missing: string[]; page: string }
+  versions: Array<{ version: string; state: string; uploadedAt: string; note: string | null; warnings: Said[]; triedOn: Named[]; url: string }>
+  listing: { missing: string[]; url: string }
   waiting: WebsiteStatus['waiting']
 }
 export interface Uploaded {
@@ -122,18 +122,18 @@ export interface Uploaded {
   state: string
   warnings: Said[]
   notes: Said[]
-  page: string
+  url: string
 }
 export interface VersionMoved {
   version: string
   state: string
-  page: string
+  url: string
 }
 export interface Tried {
   version: string
   site: Named
   on: boolean
-  page: string
+  url: string
 }
 
 /** Whatever an entry holds: `content/shape.ts` knows it by its kind. */
@@ -147,7 +147,7 @@ export interface ContentEntry {
   data: ContentData
   about: Record<string, any>
   /** What the command line sent of it last; `now` while it says that still. */
-  sent: { commit: string | null; key: string | null; now: boolean } | null
+  sent: { commit: string | null; key: string | null; now: boolean; at: string } | null
 }
 export interface Collection {
   id: string
@@ -187,7 +187,7 @@ export interface Deliveries {
     to: { kind: string; target: string; on: boolean }
     state: 'waiting' | 'sent' | 'failed'
     tries: number
-    answered: number | null
+    status: number | null
     why: Why | null
     at: string
     sentAt: string | null

@@ -245,9 +245,9 @@ function control(field: Field, value: Values[string], save: (value: Values[strin
 }
 
 function drawChecks(): void {
-  const { errors, warnings, advice } = state.checked
-  const part = (name: string, found: DevState['checked']['errors']) => (found.length ? [make('h3', {}, name), make('ul', {}, ...found.map((one) => make('li', {}, one.path ? make('code', {}, one.path) : null, one.path ? ' ' : null, one.what)))] : [])
-  const all = [...part(words.errors, errors), ...part(words.warnings, warnings), ...part(words.advice, advice)]
+  const { errors, warnings, notes } = state.checked
+  const part = (name: string, found: DevState['checked']['errors']) => (found.length ? [make('h3', {}, name), make('ul', {}, ...found.map((one) => make('li', {}, one.file ? make('code', {}, one.file) : null, one.file ? ' ' : null, one.message)))] : [])
+  const all = [...part(words.errors, errors), ...part(words.warnings, warnings), ...part(words.notes, notes)]
   checks.replaceChildren(make('h2', {}, words.upload), ...(all.length ? all : [make('p', {}, words.taken)]))
 }
 

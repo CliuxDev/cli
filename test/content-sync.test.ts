@@ -18,7 +18,7 @@ const full = () =>
 type Site = ReturnType<typeof contentSite>
 const start = async (site: Site, more = {}) => linked(website('w1', []), { ...site.answers, ...more })
 type At = Awaited<ReturnType<typeof start>>
-const FILES = ['collections/team/items.json', 'menu.json', 'posts/mill.md', 'posts/oven.md', 'posts/rye.md', 'products/loaf.json', 'redirects.csv', 'search.json', 'theme.json', 'translations/de.json'].map((file) => `content/${file}`)
+const FILES = ['collections/team/items.json', 'menu.json', 'posts/mill.md', 'posts/oven.md', 'posts/rye.md', 'products/loaf.json', 'redirects.csv', 'seo.json', 'theme.json', 'translations/de.json'].map((file) => `content/${file}`)
 const edit = (at: Pick<At, 'read' | 'write'>, file: string, from: string | RegExp, to: string) => {
   const text = at.read(file)!
   assert.notEqual(text.replace(from, to), text, `${file} holds ${from}`)
@@ -65,7 +65,7 @@ test('each change says when visitors see it, and nothing they see at once goes w
   assert.equal((await it.ask('content', 'push', '--allow-live')).message, '--yes is missing.')
   const { status, data } = await it.ask('content', 'push', '--yes', '--allow-live')
   assert.equal(status, 'ok')
-  assert.deepEqual([data.state, data.approvals.map((one: any) => one.approveAt)], ['waiting', ['https://cliux.com/approve/a1']])
+  assert.deepEqual([data.state, data.approvals.map((one: any) => one.url)], ['waiting', ['https://cliux.com/approve/a1']])
   assert.deepEqual(Object.fromEntries(told({ data }).map(([name, , , did]: string[]) => [name, did])), { 'Rye: again': 'sent', oven: 'waits', 'Bran ': 'sent', Ada: 'waits', Loaf: 'sent', menu: 'sent' })
   assert.deepEqual(site.asked[0].posts, [{ id: 'oven', seen: stampOf(site.says('posts', 'oven')) }])
   assert.deepEqual(site.asked[0].items.map((one: any) => one.id), ['i1'])
@@ -99,7 +99,7 @@ test('a live post that waits for its yes is asked for again, and only by whoever
 test('with --wait it ends when somebody decided, and says what was left as it is', async () => {
   const site = full()
   let looked = 0
-  const it = await start(site, { 'GET /approvals/a1': () => ({ data: { id: 'a1', state: (looked += 1) > 1 ? 'done' : 'waiting', why: null, left: [{ id: 'oven', why: { code: 'changed', message: 'Changed since.' } }], approveAt: null, until: '' } }) })
+  const it = await start(site, { 'GET /approvals/a1': () => ({ data: { id: 'a1', state: (looked += 1) > 1 ? 'done' : 'waiting', why: null, left: [{ id: 'oven', why: { code: 'changed', message: 'Changed since.' } }], url: null, until: '' } }) })
   await it.run('content', 'pull')
   edit(it, 'content/posts/oven.md', 'Very.', 'Very hot.')
   edit(it, 'content/collections/team/items.json', '30', '31')
@@ -235,6 +235,25 @@ test('what was sent before it was in a commit is said to be of none, until it is
   assert.equal(site.sent.get('posts:rye')!.commit, commit)
 })
 
+test('a change on Cliux over what was sent from no commit is brought here, and builds go on from it', async () => {
+  const site = full()
+  const it = await start(site)
+  await it.run('content', 'pull')
+  it.commit()
+  edit(it, RYE, 'About rye.', 'Tried out.')
+  await it.ask('content', 'push', '--yes')
+  assert.equal(site.sent.get('posts:rye')!.commit, null)
+  site.online('posts', 'rye', { text: 'By Can.' })
+  // One who never brought it here is stopped.
+  edit(it, RYE, 'Tried out.', 'Tried out, and more.')
+  const no = await it.clone(it.commit()).ask('content', 'push', '--yes')
+  assert.deepEqual([no.reason, no.data.blocked[0].why], ['changed_online', 'changed'])
+  await it.run('content', 'pull', '--overwrite')
+  edit(it, RYE, 'By Can.', 'By Can and me.')
+  const ok = await it.clone(it.commit()).ask('content', 'push', '--yes')
+  assert.deepEqual([ok.status, site.says('posts', 'rye').text], ['ok', 'By Can and me.'])
+})
+
 test('a new entry is made once, also when the answer was lost or a build sends it each time', async () => {
   const site = full()
   const it = await start(site)
@@ -309,7 +328,7 @@ test('only what was named is looked at, and a kind Cliux cannot give is left out
   site.unsupported = true
   const it = await start(site)
   const { status, data } = await it.ask('content', 'pull')
-  assert.deepEqual([status, data.without, existsSync(join(it.cwd, 'content/menu.json'))], ['ok', ['menu', 'search', 'theme'], false])
+  assert.deepEqual([status, data.without, existsSync(join(it.cwd, 'content/menu.json'))], ['ok', ['menu', 'seo', 'theme'], false])
   assert.equal((await it.ask('content', 'pull', 'menu')).reason, 'unsupported_page')
   edit(it, RYE, 'About rye.', 'Mine.')
   edit(it, 'content/products/loaf.json', '4.50', '4.80')

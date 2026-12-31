@@ -4,7 +4,7 @@ import { KINDS } from '../content/kinds.ts'
 import { command } from '../registry.ts'
 import { contentProblem, contentWhy, named } from './shapes.ts'
 
-export const input = z.object({ kinds: z.array(z.enum(KINDS)).default([]), overwrite: z.boolean().default(false) })
+export const input = z.object({ what: z.array(z.enum(KINDS)).default([]), overwrite: z.boolean().default(false) })
 export const output = z.object({
   site: named,
   website: named,
@@ -16,7 +16,7 @@ export const output = z.object({
 
 export const contentPull = command({
   name: 'content pull',
-  places: ['kinds'],
+  places: ['what'],
   input,
   output,
   approval: 1,

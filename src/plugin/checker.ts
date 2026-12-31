@@ -11,8 +11,13 @@ export interface PluginFile {
   bytes: Buffer
 }
 type Manifest = { slug: string; name: string; version: string }
+interface Told {
+  code: string
+  path?: string
+  what: string
+}
 interface Checker {
-  checkFiles(files: PluginFile[], against: { slug?: string; after?: string }): { errors: Finding[]; warnings: Finding[]; advice: Finding[]; manifest: Manifest | null }
+  checkFiles(files: PluginFile[], against: { slug?: string; after?: string }): { errors: Told[]; warnings: Told[]; advice: Told[]; manifest: Manifest | null }
   readFolder(folder: string): { files: PluginFile[]; left: string[] }
   packZip(files: PluginFile[]): Buffer
 }
@@ -28,6 +33,9 @@ export const checker = async (): Promise<Checker> => {
     throw new Refusal('check_unavailable', { why: (error as Error).message })
   }
 }
+
+/** What it found, in the words every other command uses for it. */
+const asHere = ({ code, path, what }: Told): Finding => ({ code, message: what, ...(path ? { file: path } : {}) })
 
 export function folderAt(cwd: string, folder: string): string {
   const path = resolve(cwd, folder)
@@ -46,17 +54,19 @@ export async function lookAt(folder: string, against: { slug?: string; after?: s
   } catch (error) {
     throw new Refusal('check_unavailable', { why: (error as Error).message })
   }
-  const { manifest, ...found } = checkFiles(read.files, against)
+  const { manifest, errors, warnings, advice } = checkFiles(read.files, against)
   return {
     files: read.files,
     checked: {
-      taken: !found.errors.length,
+      taken: !errors.length,
       slug: manifest?.slug ?? null,
       name: manifest?.name ?? null,
       version: manifest?.version ?? null,
       files: read.files.length,
       bytes: read.files.reduce((sum, file) => sum + file.bytes.length, 0),
-      ...found,
+      errors: errors.map(asHere),
+      warnings: warnings.map(asHere),
+      notes: advice.map(asHere),
       leftOut: read.left,
     },
   }

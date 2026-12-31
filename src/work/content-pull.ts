@@ -19,7 +19,7 @@ type Did = Pulled['entries'][number]['did']
  * here stays, unless it was changed on Cliux as well: then nothing is written
  * at all, until somebody has looked.
  */
-export async function run({ kinds, overwrite }: z.infer<typeof Input>, context: Context): Promise<Pulled> {
+export async function run({ what: kinds, overwrite }: z.infer<typeof Input>, context: Context): Promise<Pulled> {
   const start = await begin(context)
   const { folder, file } = start.project
   const wanted = kinds.length ? KINDS.filter((kind) => kinds.includes(kind)) : KINDS

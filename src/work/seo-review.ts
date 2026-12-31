@@ -14,7 +14,7 @@ const COMMAND = 'seo review'
 
 export async function run(given: z.infer<typeof Input>, context: Context): Promise<Reviewed> {
   const session = await sessionOf(context)
-  const reviewOf = (siteId: string, websiteId: string) => ask<SearchReview>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/search', { command: COMMAND, params: { siteId, websiteId } })
+  const reviewOf = (siteId: string, websiteId: string) => ask<SearchReview>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/seo', { command: COMMAND, params: { siteId, websiteId } })
   const many = await manyOf(context, session, given, COMMAND)
   if (many) {
     const { told, failed } = await askEach(context, many, ({ site, website }) => reviewOf(site.id, website.id))

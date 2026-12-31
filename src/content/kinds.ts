@@ -2,7 +2,7 @@
 import limits from '../../contract/content.json' with { type: 'json' }
 
 /** What a site says, by the name it has here: that of its file or its folder in `content/`. */
-export const KINDS = ['posts', 'collections', 'products', 'translations', 'redirects', 'menu', 'search', 'theme'] as const
+export const KINDS = ['posts', 'collections', 'products', 'translations', 'redirects', 'menu', 'seo', 'theme'] as const
 export type Kind = (typeof KINDS)[number]
 /** The look is made in the editor. It is brought here to be read, and never sent. */
 export type SentKind = Exclude<Kind, 'theme'>

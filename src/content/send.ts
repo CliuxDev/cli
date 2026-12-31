@@ -22,7 +22,7 @@ export interface Sender {
 type Asked = NonNullable<Started['approval']>
 
 /** A translation is held against the words it is of, so it goes before what may change those. */
-const ORDER: readonly SentKind[] = ['translations', 'redirects', 'menu', 'search', 'collections', 'products', 'posts']
+const ORDER: readonly SentKind[] = ['translations', 'redirects', 'menu', 'seo', 'collections', 'products', 'posts']
 
 /** As many as one request takes, by their number and by their size. */
 function* partsOf(send: readonly One[]): Generator<{ kind: SentKind; ones: One[] }> {

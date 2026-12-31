@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod'
 import { command } from '../registry.ts'
-import { named, place } from './shapes.ts'
+import { dry, named, place } from './shapes.ts'
 
-export const input = z.object({ page: z.string().min(1).max(200).optional(), days: z.coerce.number().int().min(1).max(90).default(7), yes: z.boolean().default(false), ...place })
-export const output = z.object({ url: z.string(), page: named, until: z.string() })
+export const input = z.object({ page: z.string().min(1).max(200).optional(), days: z.coerce.number().int().min(1).max(90).default(7), ...dry, yes: z.boolean().default(false), ...place })
+/** The link, the page it opens at and until when; null each where none was made. */
+export const output = z.object({ state: z.enum(['dry_run', 'done']), site: named, website: named, url: z.string().nullable(), page: named.nullable(), until: z.string().nullable() })
 
 export const preview = command({
   name: 'preview',

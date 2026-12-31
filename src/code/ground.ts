@@ -19,6 +19,8 @@ export interface Ground {
   heldSince: () => Promise<boolean>
   /** What the repository said of it in that commit; undefined where that cannot be read. */
   fromAt: (commit: string) => Promise<string | null | undefined>
+  /** The same for what was sent from no commit: whether one made since then says it, where the one before did not. */
+  fromSince: () => Promise<boolean>
 }
 
 /**
@@ -28,9 +30,10 @@ export interface Ground {
  *   2. it was sent from a commit, and that commit is part of what is checked out;
  *      or it was sent before it was in one, and was committed after that;
  *   3. it was written on Cliux, and the repository says this was made from it,
- *      in a commit that came after the last one that was sent.
+ *      in a commit that came after the last one that was sent, or after that
+ *      moment, when it was sent from none.
  */
-export async function groundOf({ rev, sent, last, from, git, heldSince, fromAt }: Ground): Promise<Unsure | null> {
+export async function groundOf({ rev, sent, last, from, git, heldSince, fromAt, fromSince }: Ground): Promise<Unsure | null> {
   if (last && last.rev === rev) return last.commit && (await git?.isBefore(last.commit)) ? 'older' : null
   if (sent?.now) {
     if (!sent.commit) return (await heldSince()) ? null : 'no_history'
@@ -40,7 +43,8 @@ export async function groundOf({ rev, sent, last, from, git, heldSince, fromAt }
   if (from !== rev.slice(0, FROM_LENGTH)) return 'changed'
   if (!sent) return null
   // Whether it was made from this text after that commit, and not before it: a text can come back.
-  if (!sent.commit || (await git?.holds(sent.commit)) !== 'yes') return 'changed'
+  if (!sent.commit) return (await fromSince()) ? null : 'changed'
+  if ((await git?.holds(sent.commit)) !== 'yes') return 'changed'
   const then = await fromAt(sent.commit)
   return then !== undefined && then !== from ? null : 'changed'
 }

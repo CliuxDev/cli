@@ -10,6 +10,7 @@ const SITES = 'Yalnız bu siteler; adları ya da kimlikleri, aralarında virgül
 const ALL_SITES = 'Bu bilgisayarın erişebildiği bütün siteler'
 const SLUG = "Eklentinin Cliux'taki kimliği; buradaki manifest.json dosyasındakinin yerine geçer"
 const AGENCY = 'Eklentiyi yapan ajans; adı ya da kimliği'
+const DRY = 'Yalnız ne yapılacağını söyler; hiçbir şey değişmez'
 const WAITING = { wait: 'Onaylanıp yayına çıkana kadar bekler', timeout: 'En çok kaç dakika bekleneceği', open: 'Onay sayfasını tarayıcıda açar' }
 const NOT_FOUND = {
   website: 'Bu web sitesi artık yok.',
@@ -64,7 +65,7 @@ export const tr: Words = {
     open: { summary: 'Web sitesini, yönetim panelini ya da düzenleyicisini tarayıcıda açar', input: { what: 'Açılacak yer: console (yönetim paneli), editor (düzenleyici) ya da site', site: SITE, website: WEBSITE } },
     preview: {
       summary: 'Kaydedilmiş hâli, elinde bağlantı olan herkese gösteren bir bağlantı oluşturur',
-      input: { page: 'Açılacağı sayfa; adresi ya da adı. Belirtilmezse ana sayfa', days: 'Kaç gün çalışacağı', yes: YES, site: SITE, website: WEBSITE },
+      input: { page: 'Açılacağı sayfa; adresi ya da adı. Belirtilmezse ana sayfa', days: 'Kaç gün çalışacağı', dryRun: DRY, yes: YES, site: SITE, website: WEBSITE },
     },
     publish: {
       summary: "Kaydedilenlerin yayına çıkmasını ister; onayı Cliux'ta siz verirsiniz",
@@ -73,7 +74,7 @@ export const tr: Words = {
     'versions list': { summary: 'Web sitesinin son yayınlarını listeler', input: { site: SITE, website: WEBSITE } },
     rollback: {
       summary: "Eski bir sürümün yeniden yayına çıkmasını ister; onayı Cliux'ta siz verirsiniz",
-      input: { version: 'Sürümün numarası; görmek için: cliux versions list', ...WAITING, site: SITE, website: WEBSITE },
+      input: { version: 'Sürümün numarası; görmek için: cliux versions list', ...WAITING, dryRun: DRY, site: SITE, website: WEBSITE },
     },
     'plugins init': {
       summary: 'Kendi klasöründe yeni bir eklenti başlatır',
@@ -93,27 +94,27 @@ export const tr: Words = {
     },
     'plugins create': {
       summary: "Bu klasördeki eklentiyi Cliux'ta ajansınızın eklentisi olarak oluşturur",
-      input: { folder: 'Eklentinin klasörü', slug: "Cliux'taki kimliği; yazılmazsa manifest.json dosyasındaki", name: 'Eklentinin adı; yazılmazsa manifest.json dosyasındaki', agency: AGENCY },
+      input: { folder: 'Eklentinin klasörü', slug: "Cliux'taki kimliği; yazılmazsa manifest.json dosyasındaki", name: 'Eklentinin adı; yazılmazsa manifest.json dosyasındaki', agency: AGENCY, dryRun: DRY },
     },
     'plugins upload': {
       summary: 'Eklentiyi denetler ve yeni bir sürüm olarak yükler',
-      input: { source: "Eklentinin klasörü ya da zip'i", slug: SLUG, agency: AGENCY },
+      input: { source: "Eklentinin klasörü ya da zip'i", dryRun: DRY, slug: SLUG, agency: AGENCY },
     },
     'plugins test': {
       summary: 'Bir sürümü, yalnız giriş yapanların görmesi için ajansınızın bir sitesine koyar',
-      input: { version: 'Sürüm numarası; yazılmazsa en yenisi', site: 'Site; adı ya da kimliği', remove: 'Denemeyi siteden kaldırır', yes: YES, slug: SLUG, agency: AGENCY },
+      input: { version: 'Sürüm numarası; yazılmazsa en yenisi', site: 'Site; adı ya da kimliği', remove: 'Denemeyi siteden kaldırır', dryRun: DRY, yes: YES, slug: SLUG, agency: AGENCY },
     },
     'plugins submit': {
       summary: 'Bir sürümü Cliux inceleme ekibine gönderir',
-      input: { version: 'Sürüm numarası; yazılmazsa en yeni taslak', yes: YES, slug: SLUG, agency: AGENCY },
+      input: { version: 'Sürüm numarası; yazılmazsa en yeni taslak', dryRun: DRY, yes: YES, slug: SLUG, agency: AGENCY },
     },
     'plugins withdraw': {
       summary: 'Bir sürümü inceleme ekibinden geri alır',
-      input: { version: 'Sürüm numarası; yazılmazsa incelemede olan', yes: YES, slug: SLUG, agency: AGENCY },
+      input: { version: 'Sürüm numarası; yazılmazsa incelemede olan', dryRun: DRY, yes: YES, slug: SLUG, agency: AGENCY },
     },
     'plugins publish': {
       summary: "Onaylanmış bir sürümün yayına çıkmasını ister; son sözü Cliux'ta siz söylersiniz",
-      input: { version: 'Sürüm numarası; yazılmazsa onaylanmış en yeni sürüm', ...WAITING, slug: SLUG, agency: AGENCY },
+      input: { version: 'Sürüm numarası; yazılmazsa onaylanmış en yeni sürüm', ...WAITING, dryRun: DRY, slug: SLUG, agency: AGENCY },
     },
     'plugins status': { summary: 'Her sürümün durumunu ve inceleme ekibinin yazdıklarını gösterir', input: { slug: SLUG, agency: AGENCY } },
     'plugins list': { summary: 'Ajansınızın yaptığı eklentileri listeler', input: { agency: 'Yalnız bu ajans; adı ya da kimliği' } },
@@ -139,7 +140,7 @@ export const tr: Words = {
     },
     'content pull': {
       summary: 'Sitenin içeriğini bu klasöre getirir: yazılar, öğeler, ürünler, çeviriler ve diğerleri',
-      input: { kinds: `Yalnız bunlar: ${KINDS.join(', ')}`, overwrite: "Kayıt burada da değişmiş olsa bile Cliux'takini alır" },
+      input: { what: `Yalnız bunlar: ${KINDS.join(', ')}`, overwrite: "Kayıt burada da değişmiş olsa bile Cliux'takini alır" },
     },
     'content diff': {
       summary: "Buradaki içeriğin Cliux'takinden farkını gösterir",
@@ -252,11 +253,11 @@ export const tr: Words = {
     not_published: ({ website }) => `${website} henüz yayında değil, açılacak bir şey yok.`,
     nothing_changed: () => 'Kaydedilen her şey zaten yayında. Yayınlanacak bir şey yok.',
     draft_changed: () => 'Siz bakarken bir şey kaydedildi. Görmek için komutu yeniden çalıştırın.',
-    terms_needed: ({ page }) => `Önce ajansın sahibinin geliştirici sözleşmesini kabul etmesi gerekiyor: ${page}`,
+    terms_needed: ({ url }) => `Önce ajansın sahibinin geliştirici sözleşmesini kabul etmesi gerekiyor: ${url}`,
     slug_taken: () => 'Bu kimlik başka bir eklentide kullanılıyor. Başka bir tane seçin ve manifest.json dosyasına da yazın.',
     upload_refused: ({ message }) => String(message),
     not_your_site: () => 'Bir sürüm yalnız eklentiyi yapan ajansın kendi sitesinde denenebilir.',
-    listing_incomplete: ({ page, missing }) => `Eklentinin pazarda görünecek bilgileri eksik:\n  ${missing}\nBuradan tamamlanır: ${page}`,
+    listing_incomplete: ({ url, missing }) => `Eklentinin pazarda görünecek bilgileri eksik:\n  ${missing}\nBuradan tamamlanır: ${url}`,
     not_approved_yet: () => 'Yalnız Cliux inceleme ekibinin onayladığı bir sürüm yayına çıkabilir.',
     plan_required: () => 'Bu sitenin planında yayında olmak yok.',
     version_gone: () => 'O eski sürüm artık saklanmıyor.',
@@ -385,6 +386,19 @@ export const tr: Words = {
     live: (version, address) => `${version === null ? 'Yayında' : `Sürüm ${version} yayında`}.${address ? ` ${address}` : ''}`,
   },
 
+  would: {
+    nothing: 'Hiçbir şey yapılmadı.',
+    rollback: (version) => `Sürüm ${version} için yeniden yayın onayı istenecek.`,
+    preview: (website) => `Kaydedilmiş hâli gösteren bir bağlantı oluşturulacak: "${website}"`,
+    create: (name, slug, agency) => `Oluşturulacak eklenti: ${name} (${slug}). Ajans: ${agency}`,
+    upload: (slug, version, agency) => `Yüklenecek sürüm: ${slug} ${version}. Ajans: ${agency}`,
+    tryOut: (slug, version, site) => `${slug} ${version} denenmek üzere "${site}" sitesine konacak.`,
+    takeOff: (slug, site) => `${slug} denemesi, orada sakladığı verilerle birlikte "${site}" sitesinden kaldırılacak.`,
+    submit: (slug, version) => `${slug} ${version} incelemeye gönderilecek.`,
+    withdraw: (slug, version) => `${slug} ${version} inceleme ekibinden geri alınacak.`,
+    publishPlugin: (slug, version) => `${slug} ${version} sürümünün markete çıkması için onayınız istenecek.`,
+  },
+
   rollback: { draftStays: 'Kaydedilmiş hâl olduğu gibi kalır; bir sonraki yayın onu geri getirir.' },
 
   versions: {
@@ -409,7 +423,7 @@ export const tr: Words = {
   check: {
     errors: 'Sürümün yüklenmesini engelleyenler',
     warnings: 'İnceleyen kişinin göreceği uyarılar',
-    advice: 'Yükleme bunlara bakmaz, ziyaretçi fark eder',
+    notes: 'Yükleme bunlara bakmaz, ziyaretçi fark eder',
     leftOut: (names) => `Zip'e girmeyenler: ${names}`,
     taken: (name, version, files, kib) => `Yükleme kabul eder: ${name} ${version}, ${files} dosya, ${kib} KiB.`,
     finding: findingInTurkish,
@@ -446,7 +460,7 @@ export const tr: Words = {
     taken: 'Yükleme bunu kabul eder.',
     errors: 'Yüklenmesini engelleyenler',
     warnings: 'İnceleyenin göreceği uyarılar',
-    advice: 'Ziyaretçinin fark edeceği',
+    notes: 'Ziyaretçinin fark edeceği',
     data: 'Saklanan veri',
     noData: 'Henüz yok',
     clearData: 'Hepsini sil',
@@ -470,7 +484,7 @@ export const tr: Words = {
     },
     none: 'Henüz eklenti yok.',
     liveIs: (version) => `${version} yayında`,
-    termsWait: (page) => `Ajansın sahibi geliştirici sözleşmesini henüz kabul etmedi: ${page}`,
+    termsWait: (url) => `Ajansın sahibi geliştirici sözleşmesini henüz kabul etmedi: ${url}`,
     created: (name, slug, agency) => `${name} (${slug}) eklentisi oluşturuldu. Ajans: ${agency}`,
     listingThere: 'Tanıtım metni, görseller ve fiyat orada doldurulur. Kodu göndermek için: cliux plugins upload',
     uploaded: (slug, version, agency) => `${slug} ${version} taslak olarak yüklendi. Ajans: ${agency}`,
@@ -518,7 +532,7 @@ export const tr: Words = {
   },
 
   content: {
-    kinds: { posts: 'Yazılar', collections: 'Öğeler', products: 'Ürünler', translations: 'Çeviriler', redirects: 'Taşınan adresler', menu: 'Menü', search: 'Arama sonuçları', theme: 'Görünüm' },
+    kinds: { posts: 'Yazılar', collections: 'Öğeler', products: 'Ürünler', translations: 'Çeviriler', redirects: 'Taşınan adresler', menu: 'Menü', seo: 'Arama sonuçları', theme: 'Görünüm' },
     pullTitle: (website, site) => `İçerik: "${website}" (${site})`,
     did: { written: (count) => `${count} getirildi`, removed: (count) => `${count} burada silindi`, kept: (count) => `${count} yalnız burada değişmiş`, same: (count) => `${count} aynı` },
     kept: 'burada değişmiş, olduğu gibi kaldı',

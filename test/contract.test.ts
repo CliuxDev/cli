@@ -41,3 +41,9 @@ test('a command that changes something says it may be refused to a computer that
   assert.ok(writes.length > 8)
   assert.deepEqual(writes.filter((one) => !refusalsOf(one).includes('read_only')).map(({ name }) => name), [])
 })
+
+test('a command that changes something on Cliux can be asked what it would do', () => {
+  const writes = COMMANDS.filter((one) => one.needs === 'write' || (one.needs === 'plugins' && asked.some(({ file, line }) => file === `work/${one.name.replaceAll(' ', '-')}.ts` && line.startsWith('POST '))))
+  assert.ok(writes.length > 11)
+  assert.deepEqual(writes.filter((one) => !('dryRun' in one.input.shape)).map(({ name }) => name), [])
+})

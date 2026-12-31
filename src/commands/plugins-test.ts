@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod'
 import { command } from '../registry.ts'
-import { named, place, plugin, pluginVersion } from './shapes.ts'
+import { dry, named, place, plugin, pluginVersion } from './shapes.ts'
 
-export const input = z.object({ version: pluginVersion.optional(), site: place.site, remove: z.boolean().default(false), yes: z.boolean().default(false), ...plugin })
-export const output = z.object({ agency: named, slug: z.string(), version: z.string(), site: named, on: z.boolean(), page: z.string() })
+export const input = z.object({ version: pluginVersion.optional(), site: place.site, remove: z.boolean().default(false), ...dry, yes: z.boolean().default(false), ...plugin })
+export const output = z.object({ state: z.enum(['dry_run', 'done']), agency: named, slug: z.string(), version: z.string(), site: named, on: z.boolean(), url: z.string() })
 
 export const pluginsTest = command({
   name: 'plugins test',

@@ -17,9 +17,11 @@ export const Changes = z.object({
 export const plugin = { slug: z.string().min(1).max(100).optional(), agency: z.string().min(1).max(200).optional() }
 export const pluginVersion = z.string().regex(/^\d+\.\d+\.\d+$/)
 /** One thing the upload's checks say. */
-export const finding = z.object({ code: z.string(), path: z.string().optional(), what: z.string() })
+export const finding = z.object({ code: z.string(), message: z.string(), file: z.string().optional() })
 /** What came of moving a version: where it stands now, and its page on Cliux. */
-export const moved = z.object({ agency: named, slug: z.string(), version: z.string(), state: z.string(), page: z.string() })
+export const moved = z.object({ agency: named, slug: z.string(), version: z.string(), state: z.string(), url: z.string() })
+/** Every command that changes something on Cliux takes it: it looks everything up, says what it would do and does not do it. Its `state` is then `dry_run`. */
+export const dry = { dryRun: z.boolean().default(false) }
 /** For a command that a person has to let happen. */
 export const waiting = {
   wait: z.boolean().default(false),
@@ -28,7 +30,7 @@ export const waiting = {
 }
 export const settled = {
   state: z.enum(['dry_run', 'waiting', 'running', 'live']),
-  approval: z.object({ id: z.string(), approveAt: z.string(), until: z.string() }).nullable(),
+  approval: z.object({ id: z.string(), url: z.string(), until: z.string() }).nullable(),
   version: z.number().nullable(),
 }
 /** Who changed a file on Cliux last, and from where: `panel`, `cli`, `restore`, `rename`. */

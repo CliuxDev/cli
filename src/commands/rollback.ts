@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod'
 import { command } from '../registry.ts'
-import { place, settled, waiting } from './shapes.ts'
+import { dry, place, settled, waiting } from './shapes.ts'
 
-export const input = z.object({ version: z.coerce.number().int().positive(), ...waiting, ...place })
+export const input = z.object({ version: z.coerce.number().int().positive(), ...waiting, ...dry, ...place })
 export const output = z.object({ to: z.number(), ...settled })
 
 export const rollback = command({

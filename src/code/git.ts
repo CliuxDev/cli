@@ -15,8 +15,8 @@ export interface Git {
   holds(commit: string): Promise<'yes' | 'no' | 'unknown'>
   /** Whether what is checked out is what came before this commit. */
   isBefore(commit: string): Promise<boolean>
-  /** Whether a commit that is part of what is checked out, and was made at that moment or later, has this text in this file. */
-  heldSince(moment: string, path: string, rev: string): Promise<boolean>
+  /** Whether a commit that is part of what is checked out, and was made at that moment or later, changed this file so; `before` is what it said until then. */
+  changedSince(moment: string, path: string, so: (now: string, before: string | null) => boolean): Promise<boolean>
   /** The texts of files of the folder as a commit has them, by their paths; null for one it has not. */
   texts(commit: string, paths: readonly string[]): Promise<Array<string | null>>
   /** Of these paths, those whose text here is the one in the commit that is checked out. */
@@ -48,11 +48,16 @@ export async function gitAt(folder: string): Promise<Git | null> {
       const code = await isIn(commit, head)
       return code === 0 ? 'yes' : code === 1 && shallow !== 'true' ? 'no' : 'unknown'
     },
-    async heldSince(moment, path, rev) {
+    async changedSince(moment, path, so) {
       const from = Math.floor(Date.parse(moment) / 1000)
       const { said } = await git(['log', '-n', '100', '--format=%H %ct', head, '--', path])
-      const commits = said.toString('utf8').trim().split('\n').map((line) => line.split(' ')).filter(([, at]) => Number(at) >= from)
-      for (const [commit] of commits) if ((await texts(commit!, [path])).some((text) => text !== null && revOf(text) === rev)) return true
+      const commits = said.toString('utf8').trim().split('\n').map((line) => line.split(' '))
+      const textAt = async (at: number) => (commits[at]?.[0] ? (await texts(commits[at][0], [path]))[0]! : null)
+      for (let at = 0; at < commits.length; at += 1) {
+        if (!(Number(commits[at]![1]) >= from)) continue
+        const now = await textAt(at)
+        if (now !== null && so(now, await textAt(at + 1))) return true
+      }
       return false
     },
     isBefore: async (commit) => COMMIT.test(commit) && commit !== head && (await isIn(head, commit)) === 0,

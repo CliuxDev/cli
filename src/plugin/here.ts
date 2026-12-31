@@ -27,15 +27,15 @@ export async function agencyOf(context: Context, session: Session, said: string 
 }
 
 /** What a manifest says the plugin is called, on Cliux and to people. */
-export function namesIn({ words }: Context, manifest: string): { slug: string; name: string } {
-  let read: { slug?: unknown; name?: unknown }
+export function namesIn({ words }: Context, manifest: string): { slug: string; name: string; version: string | null } {
+  let read: { slug?: unknown; name?: unknown; version?: unknown }
   try {
     read = JSON.parse(manifest.replace(/^\uFEFF/, '')) as typeof read
   } catch (error) {
     throw new Refusal('manifest_invalid', { why: (error as Error).message })
   }
   if (typeof read?.slug !== 'string' || !read.slug) throw new Refusal('manifest_invalid', { why: words.plugins.noSlug })
-  return { slug: read.slug, name: typeof read.name === 'string' ? read.name : '' }
+  return { slug: read.slug, name: typeof read.name === 'string' ? read.name : '', version: typeof read.version === 'string' ? read.version : null }
 }
 
 /** The plugin of a folder. A command that is run elsewhere names it with `--slug`. */

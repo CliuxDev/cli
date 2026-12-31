@@ -12,6 +12,7 @@ const SITES = 'These sites, by name or id, with commas between them'
 const ALL_SITES = 'Every site this computer may reach'
 const SLUG = 'The id the plugin has on Cliux, in place of the one in manifest.json here'
 const AGENCY = 'The agency that makes it, by its name or id'
+const DRY = 'Only say what would be done; nothing is changed'
 const WAITING = { wait: 'Wait until it is approved and live', timeout: 'How many minutes to wait', open: 'Open the page to approve it on in your browser' }
 const NOT_FOUND = {
   website: 'That website is no longer there.',
@@ -72,7 +73,7 @@ export const en = {
     open: { summary: 'Open the website, its console or its editor in your browser', input: { what: 'What to open: console, editor or site', site: SITE, website: WEBSITE } },
     preview: {
       summary: 'Make a link that shows what is saved to whoever has it',
-      input: { page: 'The page it opens at, by its address or name; the home page if left out', days: 'How many days it works', yes: YES, site: SITE, website: WEBSITE },
+      input: { page: 'The page it opens at, by its address or name; the home page if left out', days: 'How many days it works', dryRun: DRY, yes: YES, site: SITE, website: WEBSITE },
     },
     publish: {
       summary: 'Ask for what is saved to go live; you approve it on Cliux',
@@ -81,7 +82,7 @@ export const en = {
     'versions list': { summary: 'List the last times the website was published', input: { site: SITE, website: WEBSITE } },
     rollback: {
       summary: 'Ask for an earlier version to go live again; you approve it on Cliux',
-      input: { version: 'Its number; see: cliux versions list', ...WAITING, site: SITE, website: WEBSITE },
+      input: { version: 'Its number; see: cliux versions list', ...WAITING, dryRun: DRY, site: SITE, website: WEBSITE },
     },
     'plugins init': {
       summary: 'Start a new plugin in a folder of its own',
@@ -101,27 +102,27 @@ export const en = {
     },
     'plugins create': {
       summary: 'Make the plugin of this folder one of your agency, on Cliux',
-      input: { folder: 'The folder of the plugin', slug: 'Its id on Cliux; the one in manifest.json if left out', name: 'What it is called; the name in manifest.json if left out', agency: AGENCY },
+      input: { folder: 'The folder of the plugin', slug: 'Its id on Cliux; the one in manifest.json if left out', name: 'What it is called; the name in manifest.json if left out', agency: AGENCY, dryRun: DRY },
     },
     'plugins upload': {
       summary: 'Check a plugin and upload it as a new version',
-      input: { source: 'The folder of the plugin, or a zip of it', slug: SLUG, agency: AGENCY },
+      input: { source: 'The folder of the plugin, or a zip of it', dryRun: DRY, slug: SLUG, agency: AGENCY },
     },
     'plugins test': {
       summary: 'Put a version on a site of your agency, for the people who sign in there',
-      input: { version: 'Its number; the newest one if left out', site: 'The site, by its name or id', remove: 'Take it off the site again', yes: YES, slug: SLUG, agency: AGENCY },
+      input: { version: 'Its number; the newest one if left out', site: 'The site, by its name or id', remove: 'Take it off the site again', dryRun: DRY, yes: YES, slug: SLUG, agency: AGENCY },
     },
     'plugins submit': {
       summary: 'Send a version to the Cliux review team',
-      input: { version: 'Its number; the newest draft if left out', yes: YES, slug: SLUG, agency: AGENCY },
+      input: { version: 'Its number; the newest draft if left out', dryRun: DRY, yes: YES, slug: SLUG, agency: AGENCY },
     },
     'plugins withdraw': {
       summary: 'Take a version back from the review team',
-      input: { version: 'Its number; the one in review if left out', yes: YES, slug: SLUG, agency: AGENCY },
+      input: { version: 'Its number; the one in review if left out', dryRun: DRY, yes: YES, slug: SLUG, agency: AGENCY },
     },
     'plugins publish': {
       summary: 'Ask for an approved version to go live; you confirm it on Cliux',
-      input: { version: 'Its number; the newest approved one if left out', ...WAITING, slug: SLUG, agency: AGENCY },
+      input: { version: 'Its number; the newest approved one if left out', ...WAITING, dryRun: DRY, slug: SLUG, agency: AGENCY },
     },
     'plugins status': { summary: 'Show where each version stands and what the reviewers wrote', input: { slug: SLUG, agency: AGENCY } },
     'plugins list': { summary: 'List the plugins your agency makes', input: { agency: 'Only this agency, by its name or id' } },
@@ -147,7 +148,7 @@ export const en = {
     },
     'content pull': {
       summary: "Bring the site's content into this folder: posts, items, products, translations and more",
-      input: { kinds: `Only these: ${KINDS.join(', ')}`, overwrite: 'Take what is on Cliux, also where the entry was changed here' },
+      input: { what: `Only these: ${KINDS.join(', ')}`, overwrite: 'Take what is on Cliux, also where the entry was changed here' },
     },
     'content diff': {
       summary: 'Show how the content here differs from the one on Cliux',
@@ -260,11 +261,11 @@ export const en = {
     not_published: ({ website }: Facts) => `${website} is not live yet, so there is nothing to open.`,
     nothing_changed: () => 'Everything saved is live already. There is nothing to publish.',
     draft_changed: () => 'Something was saved while you were looking. Run it again to see it.',
-    terms_needed: ({ page }: Facts) => `The owner of the agency has to accept the developer agreement first: ${page}`,
+    terms_needed: ({ url }: Facts) => `The owner of the agency has to accept the developer agreement first: ${url}`,
     slug_taken: () => 'Another plugin has this id. Choose another one, and write it into manifest.json as well.',
     upload_refused: ({ message }: Facts) => String(message),
     not_your_site: () => 'A version can be tried only on a site of the agency that makes the plugin.',
-    listing_incomplete: ({ page, missing }: Facts) => `What the market shows about the plugin is not finished:\n  ${missing}\nIt is filled in here: ${page}`,
+    listing_incomplete: ({ url, missing }: Facts) => `What the market shows about the plugin is not finished:\n  ${missing}\nIt is filled in here: ${url}`,
     not_approved_yet: () => 'Only a version the Cliux review team approved can go live.',
     plan_required: () => 'The plan of this site does not include being online.',
     version_gone: () => 'That earlier version is no longer kept.',
@@ -393,6 +394,20 @@ export const en = {
     live: (version: number | null, address: string | null) => `${version === null ? 'It' : `Version ${version}`} is live.${address ? ` ${address}` : ''}`,
   },
 
+  /** What `--dry-run` says: the thing that was not done. */
+  would: {
+    nothing: 'Nothing was done.',
+    rollback: (version: number) => `Version ${version} would be asked to go live again.`,
+    preview: (website: string) => `A link that shows what is saved on "${website}" would be made.`,
+    create: (name: string, slug: string, agency: string) => `${name} (${slug}) would become a plugin of ${agency}.`,
+    upload: (slug: string, version: string, agency: string) => `${slug} ${version} would be uploaded for ${agency}.`,
+    tryOut: (slug: string, version: string, site: string) => `${slug} ${version} would be put on "${site}" to try it.`,
+    takeOff: (slug: string, site: string) => `The trial of ${slug} would be taken off "${site}", with what it stored there.`,
+    submit: (slug: string, version: string) => `${slug} ${version} would be sent for review.`,
+    withdraw: (slug: string, version: string) => `${slug} ${version} would be taken back from the review team.`,
+    publishPlugin: (slug: string, version: string) => `You would be asked to let ${slug} ${version} onto the market.`,
+  },
+
   rollback: { draftStays: 'What is saved stays as it is, so the next publish brings it back.' },
 
   versions: {
@@ -417,7 +432,7 @@ export const en = {
   check: {
     errors: 'Keeps the version out',
     warnings: 'The reviewer will see',
-    advice: 'The upload does not look at this, a visitor will',
+    notes: 'The upload does not look at this, a visitor will',
     leftOut: (names: string) => `Not in the zip: ${names}`,
     taken: (name: string, version: string, files: number, kib: number) => `The upload takes ${name} ${version}: ${many(files, 'file')}, ${kib} KiB.`,
     finding: (what: string): string => what,
@@ -454,7 +469,7 @@ export const en = {
     taken: 'The upload would take it.',
     errors: 'Keeps the version out',
     warnings: 'The reviewer will see',
-    advice: 'A visitor will notice',
+    notes: 'A visitor will notice',
     data: 'Saved data',
     noData: 'Nothing yet',
     clearData: 'Delete all',
@@ -478,7 +493,7 @@ export const en = {
     },
     none: 'No plugin yet.',
     liveIs: (version: string) => `${version} live`,
-    termsWait: (page: string) => `The owner has not accepted the developer agreement yet: ${page}`,
+    termsWait: (url: string) => `The owner has not accepted the developer agreement yet: ${url}`,
     created: (name: string, slug: string, agency: string) => `${name} (${slug}) is now a plugin of ${agency}.`,
     listingThere: 'Its description, pictures and price are filled in there. Send the code with: cliux plugins upload',
     uploaded: (slug: string, version: string, agency: string) => `${slug} ${version} is uploaded to ${agency}, as a draft.`,
@@ -526,7 +541,7 @@ export const en = {
   },
 
   content: {
-    kinds: { posts: 'Posts', collections: 'Items', products: 'Products', translations: 'Translations', redirects: 'Moved addresses', menu: 'Menu', search: 'Search results', theme: 'Look' },
+    kinds: { posts: 'Posts', collections: 'Items', products: 'Products', translations: 'Translations', redirects: 'Moved addresses', menu: 'Menu', seo: 'Search results', theme: 'Look' },
     pullTitle: (website: string, site: string) => `The content of "${website}" of ${site}`,
     did: { written: (count: number) => `${count} brought here`, removed: (count: number) => `${count} deleted here`, kept: (count: number) => `${count} only changed here`, same: (count: number) => `${count} the same` },
     kept: 'changed here, left as it is',

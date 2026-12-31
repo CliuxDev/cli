@@ -12,7 +12,8 @@ export const checked = z.object({
   bytes: z.number(),
   errors: z.array(finding),
   warnings: z.array(finding),
-  advice: z.array(finding),
+  /** What the upload does not look at, and a visitor will. */
+  notes: z.array(finding),
   leftOut: z.array(z.string()),
 })
 export type Checked = z.infer<typeof checked>

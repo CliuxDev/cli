@@ -15,7 +15,7 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
   // Without a manifest that can be read there is no surface to show. What else is wrong is told on the page.
   if (!checked.slug) {
     const first = checked.errors.find((one) => one.code.startsWith('manifest'))
-    throw new Refusal('manifest_invalid', { why: words.check.finding(first?.what ?? '') }, { next: 'cliux plugins check' })
+    throw new Refusal('manifest_invalid', { why: words.check.finding(first?.message ?? '') }, { next: 'cliux plugins check' })
   }
 
   let server: DevServer

@@ -55,12 +55,12 @@ export async function serve(options: DevOptions): Promise<DevServer> {
   const listeners = new Set<ServerResponse>()
   let files = new Map<string, Buffer>()
   let manifest: DevManifest | null = null
-  let checked: DevState['checked'] = { errors: [], warnings: [], advice: [] }
+  let checked: DevState['checked'] = { errors: [], warnings: [], notes: [] }
 
   async function read(): Promise<void> {
     const looked = await lookAt(options.folder, {})
     files = new Map(looked.files.map((one: PluginFile) => [one.path, one.bytes]))
-    checked = { errors: looked.checked.errors, warnings: looked.checked.warnings, advice: looked.checked.advice }
+    checked = { errors: looked.checked.errors, warnings: looked.checked.warnings, notes: looked.checked.notes }
     manifest = looked.checked.slug ? (JSON.parse(files.get('manifest.json')!.toString('utf8').replace(/^\ufeff/, '')) as DevManifest) : null
   }
   await read()
@@ -118,10 +118,10 @@ export async function serve(options: DevOptions): Promise<DevServer> {
     refuse(response, 404)
   }
 
-  const told = (one: Finding): Finding => ({ ...one, what: options.words.check.finding(one.what) })
+  const told = (one: Finding): Finding => ({ ...one, message: options.words.check.finding(one.message) })
   const state = (): DevState => ({
     manifest,
-    checked: { errors: checked.errors.map(told), warnings: checked.warnings.map(told), advice: checked.advice.map(told) },
+    checked: { errors: checked.errors.map(told), warnings: checked.warnings.map(told), notes: checked.notes.map(told) },
     files: `${origin(fileServer)}/api/plugin-assets/${key}/`,
     settings: { widget: valuesOf(manifest?.surfaces.widget?.settings ?? [], store.settings.widget), installation: valuesOf(manifest?.installationSettings ?? [], store.settings.installation) },
     storage: store.storage,
@@ -146,7 +146,7 @@ export async function serve(options: DevOptions): Promise<DevServer> {
       try {
         await read()
       } catch (error) {
-        checked = { errors: [{ code: 'folder', what: (error as Error).message }], warnings: [], advice: [] }
+        checked = { errors: [{ code: 'folder', message: (error as Error).message }], warnings: [], notes: [] }
       }
       const now = fingerprint(files)
       if (now === last && checked.errors[0]?.code !== 'folder') return

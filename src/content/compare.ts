@@ -120,6 +120,10 @@ export async function compare({ entries }: Pick<Online, 'entries'>, local: reado
           const then = await versionsAt(commit)
           return then ? (then[kind]?.[entry.id] ?? null) : undefined
         },
+        fromSince: async () => {
+          const says = (text: string | null) => orNull(() => versionsOf(text!))?.[kind]?.[entry.id] === onlineRev
+          return (await git?.changedSince(entry.sent!.at, VERSIONS, (now, before) => says(now) && !says(before))) ?? false
+        },
       })
       if (!found) ones.push({ ...one, state: 'only_online', why })
       else if (!why) ones.push({ ...one, state: 'here', why })
@@ -150,7 +154,7 @@ export function titleOf({ kind, id, local, online, here, there }: Pick<One, 'kin
   if (kind === 'products') return data.name
   if (kind === 'collections') return about?.title || local?.key.slice(local.key.indexOf('/') + 1) || id || ''
   if (kind === 'translations') return `${data.language}, ${about?.title ?? id}`
-  if (kind === 'search') return about?.page ?? id ?? ''
+  if (kind === 'seo') return about?.page ?? id ?? ''
   return kind
 }
 

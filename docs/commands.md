@@ -274,7 +274,7 @@ Usage: cliux status [flags]
 Flags
   --site <value>     The site, by its name or id, in place of the one this folder is for
   --website <value>  The website, by its name or id
-  --sites <value>    These sites, by name or id, with commas between them (if left out: )
+  --sites <value>    These sites, by name or id, with commas between them
   --all-sites        Every website this computer may reach, one line each
 
 With every command
@@ -327,6 +327,7 @@ Usage: cliux preview [page] [flags]
 
 Flags
   --days <value>     How many days it works (if left out: 7)
+  --dry-run          Only say what would be done; nothing is changed
   -y, --yes          Go on without asking
   --site <value>     The site, by its name or id, in place of the one this folder is for
   --website <value>  The website, by its name or id
@@ -406,6 +407,7 @@ Flags
   --wait             Wait until it is approved and live
   --timeout <value>  How many minutes to wait (if left out: 10)
   --open             Open the page to approve it on in your browser
+  --dry-run          Only say what would be done; nothing is changed
   --site <value>     The site, by its name or id, in place of the one this folder is for
   --website <value>  The website, by its name or id
 
@@ -531,6 +533,7 @@ Flags
   --slug <value>    Its id on Cliux; the one in manifest.json if left out
   --name <value>    What it is called; the name in manifest.json if left out
   --agency <value>  The agency that makes it, by its name or id
+  --dry-run         Only say what would be done; nothing is changed
 
 With every command
   --profile <name>  Use this account of yours, for this one command
@@ -554,6 +557,7 @@ Usage: cliux plugins upload [source] [flags]
   [source]  The folder of the plugin, or a zip of it (if left out: .)
 
 Flags
+  --dry-run         Only say what would be done; nothing is changed
   --slug <value>    The id the plugin has on Cliux, in place of the one in manifest.json here
   --agency <value>  The agency that makes it, by its name or id
 
@@ -581,6 +585,7 @@ Usage: cliux plugins test [version] [flags]
 Flags
   --site <value>    The site, by its name or id
   --remove          Take it off the site again
+  --dry-run         Only say what would be done; nothing is changed
   --yes             Go on without asking
   --slug <value>    The id the plugin has on Cliux, in place of the one in manifest.json here
   --agency <value>  The agency that makes it, by its name or id
@@ -608,6 +613,7 @@ Usage: cliux plugins submit [version] [flags]
   [version]  Its number; the newest draft if left out
 
 Flags
+  --dry-run         Only say what would be done; nothing is changed
   --yes             Go on without asking
   --slug <value>    The id the plugin has on Cliux, in place of the one in manifest.json here
   --agency <value>  The agency that makes it, by its name or id
@@ -634,6 +640,7 @@ Usage: cliux plugins withdraw [version] [flags]
   [version]  Its number; the one in review if left out
 
 Flags
+  --dry-run         Only say what would be done; nothing is changed
   --yes             Go on without asking
   --slug <value>    The id the plugin has on Cliux, in place of the one in manifest.json here
   --agency <value>  The agency that makes it, by its name or id
@@ -663,6 +670,7 @@ Flags
   --wait             Wait until it is approved and live
   --timeout <value>  How many minutes to wait (if left out: 10)
   --open             Open the page to approve it on in your browser
+  --dry-run          Only say what would be done; nothing is changed
   --slug <value>     The id the plugin has on Cliux, in place of the one in manifest.json here
   --agency <value>   The agency that makes it, by its name or id
 
@@ -752,7 +760,7 @@ Show how the code here differs from the one on Cliux
 
 Usage: cliux code diff [files...]
 
-  [files...]  Only these files or folders (if left out: )
+  [files...]  Only these files or folders
 
 With every command
   --profile <name>  Use this account of yours, for this one command
@@ -774,11 +782,11 @@ Send the code that was changed here to Cliux, all of it or none
 
 Usage: cliux code push [files...] [flags]
 
-  [files...]  Only these files or folders (if left out: )
+  [files...]  Only these files or folders
 
 Flags
-  --sites <value>           Send these modules to other sites, by name or id, with commas between them (if left out: )
-  --delete-module <value>   Delete a module on Cliux whose file is gone here (if left out: )
+  --sites <value>           Send these modules to other sites, by name or id, with commas between them
+  --delete-module <value>   Delete a module on Cliux whose file is gone here
   --replace-online <value>  Write over what was changed on Cliux; takes the word `code diff` ends with
   --unchecked               Send it although there is something to put right
   --dry-run                 Only list what would be sent
@@ -823,9 +831,9 @@ Examples
 ```
 Bring the site's content into this folder: posts, items, products, translations and more
 
-Usage: cliux content pull [kinds...] [flags]
+Usage: cliux content pull [what...] [flags]
 
-  [kinds...]  Only these: posts, collections, products, translations, redirects, menu, search, theme (if left out: )
+  [what...]  Only these: posts, collections, products, translations, redirects, menu, seo, theme
 
 Flags
   --overwrite  Take what is on Cliux, also where the entry was changed here
@@ -850,7 +858,7 @@ Show how the content here differs from the one on Cliux
 
 Usage: cliux content diff [what...]
 
-  [what...]  Only these kinds, files or folders (if left out: )
+  [what...]  Only these kinds, files or folders
 
 With every command
   --profile <name>  Use this account of yours, for this one command
@@ -872,7 +880,7 @@ Send the content that was changed here to Cliux, and say when visitors see each
 
 Usage: cliux content push [what...] [flags]
 
-  [what...]  Only these kinds, files or folders (if left out: )
+  [what...]  Only these kinds, files or folders
 
 Flags
   --replace-online <value>  Write over what was changed on Cliux; takes the word `content diff` ends with
@@ -907,7 +915,7 @@ Usage: cliux seo review [flags]
 Flags
   --site <value>     The site, by its name or id, in place of the one this folder is for
   --website <value>  The website, by its name or id
-  --sites <value>    These sites, by name or id, with commas between them (if left out: )
+  --sites <value>    These sites, by name or id, with commas between them
   --all-sites        Every site this computer may reach
 
 With every command
@@ -1013,7 +1021,7 @@ Flags
   --state <waiting|sent|failed>  Only these: waiting, sent or failed
   --limit <value>                How many of each site, the newest first (if left out: 50)
   --site <value>                 The site, by its name or id, in place of the one this folder is for
-  --sites <value>                These sites, by name or id, with commas between them (if left out: )
+  --sites <value>                These sites, by name or id, with commas between them
   --all-sites                    Every site this computer may reach
 
 With every command
@@ -1036,7 +1044,7 @@ Send again what did not get through
 
 Usage: cliux deliveries resend [deliveries...] [flags]
 
-  [deliveries...]  Their ids; see: cliux deliveries list (if left out: )
+  [deliveries...]  Their ids; see: cliux deliveries list
 
 Flags
   --all-failed    All that failed

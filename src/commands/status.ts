@@ -13,7 +13,7 @@ export const Status = z.object({
   changes: Changes.nullable(),
   brokenCode: z.array(z.object({ file: z.string(), line: z.number() })),
   domains: z.array(z.object({ domain: z.string(), main: z.boolean(), state: z.string() })),
-  waiting: z.array(z.object({ id: z.string(), command: z.string(), approveAt: z.string(), until: z.string() })),
+  waiting: z.array(z.object({ id: z.string(), command: z.string(), url: z.string(), until: z.string() })),
   links: z.object({ console: z.string(), editor: z.string().nullable() }),
 })
 export const output = z.object({

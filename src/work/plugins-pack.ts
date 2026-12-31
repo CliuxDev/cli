@@ -20,7 +20,7 @@ export async function run(input: z.infer<typeof Input>, { terminal, words }: Con
 
   const bytes = (await checker()).packZip(files)
   if (bytes.length > platform.limits.zipBytes) {
-    const errors = [{ code: 'zip', what: `the zip is over ${platform.limits.zipBytes / 1024 / 1024} MiB` }]
+    const errors = [{ code: 'zip', message: `the zip is over ${platform.limits.zipBytes / 1024 / 1024} MiB` }]
     throw refused({ ...checked, taken: false, errors, zip: null, zipBytes: bytes.length })
   }
   const inside = (path: string) => path === folder || path.startsWith(folder + sep)

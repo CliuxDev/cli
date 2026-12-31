@@ -17,11 +17,11 @@ const EXPECTED = new Set(['.git', '.gitignore', '.cliux', 'cliux.json', '.DS_Sto
 export function show(checked: Checked, { terminal, words }: Context): void {
   const say = words.check
   const part = (title: string, items: Finding[]) => {
-    if (items.length) terminal.result(`${bold(title)}\n${columns(items.map((one) => [one.code, `${one.path ? `${one.path}: ` : ''}${say.finding(one.what)}`] as const))}\n`)
+    if (items.length) terminal.result(`${bold(title)}\n${columns(items.map((one) => [one.code, `${one.file ? `${one.file}: ` : ''}${say.finding(one.message)}`] as const))}\n`)
   }
   part(say.errors, checked.errors)
   part(say.warnings, checked.warnings)
-  part(say.advice, checked.advice)
+  part(say.notes, checked.notes)
   const left = checked.leftOut.filter((name) => !EXPECTED.has(name))
   if (left.length) terminal.result(faint(say.leftOut(left.join(', '))))
   if (checked.taken) terminal.result(say.taken(checked.name ?? '', checked.version ?? '', checked.files, Math.ceil(checked.bytes / 1024)))

@@ -60,7 +60,7 @@ const ENTRIES: Record<Kind, Shown[]> = {
   translations: [{ id: 'de/home', data: { language: 'de', rows: [{ key: 'b', source: 'Bread', text: 'Brot', skip: false }, { key: 'a', source: 'Rye', text: '', skip: true }] }, about: { title: 'Home' } }],
   redirects: [{ id: 'redirects', data: { rows: [{ from: '/a,b', to: '/c', type: 302, on: false }, { from: '/z', to: 'https://x.y', type: 301, on: true }] }, about: {} }],
   menu: [{ id: 'w1', data: { rows: [{ kind: 'page', page: 'p1', visible: true, children: [{ kind: 'link', label: 'Out', address: 'https://x.y', newTab: true, visible: false }] }, { kind: 'heading', label: 'More', visible: true }] }, about: { pages: [] } }],
-  search: [{ id: 'p1', data: { title: 'T', description: null }, about: { page: 'Home', address: '' } }],
+  seo: [{ id: 'p1', data: { title: 'T', description: null }, about: { page: 'Home', address: '' } }],
   theme: [{ id: 'w1', data: { colors: { a: '#fff' } }, about: {} }],
 }
 
@@ -98,7 +98,7 @@ test('a name nobody knows, a price in another spelling and a wrong type are said
   no('wrong_type', 'posts', '---\ntitle: [a, b]\n---\n')
   no('missing', 'products', '{"lines":[{"price":"4.50"}]}')
   no('missing', 'translations', '{"language":"de","groups":[{"texts":[]}]}')
-  no('missing', 'search', '{"pages":[{"title":"x"}]}')
+  no('missing', 'seo', '{"pages":[{"title":"x"}]}')
   no('not_json', 'products', '{"name": }')
   no('not_json', 'menu', '[]')
   no('move_type', 'redirects', 'from,to,type,on\n/a,/b,300,true\n')

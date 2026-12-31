@@ -21,7 +21,7 @@ export interface DevManifest {
 export interface DevState {
   /** Null while the manifest cannot be read; `checked` says why. */
   manifest: DevManifest | null
-  checked: Pick<Checked, 'errors' | 'warnings' | 'advice'>
+  checked: Pick<Checked, 'errors' | 'warnings' | 'notes'>
   /** Where the plugin's files are: another origin, with a path nobody guesses. */
   files: string
   settings: { widget: Values; installation: Values }

@@ -11,10 +11,10 @@ export const output = z.object({
   state: z.string(),
   stopped: z.string().nullable(),
   live: z.string().nullable(),
-  page: z.string(),
-  versions: z.array(z.object({ version: z.string(), state: z.string(), uploadedAt: z.string(), note: z.string().nullable(), warnings: z.array(finding), triedOn: z.array(named), page: z.string() })),
-  listing: z.object({ missing: z.array(z.string()), page: z.string() }),
-  waiting: z.array(z.object({ id: z.string(), command: z.string(), approveAt: z.string(), until: z.string() })),
+  url: z.string(),
+  versions: z.array(z.object({ version: z.string(), state: z.string(), uploadedAt: z.string(), note: z.string().nullable(), warnings: z.array(finding), triedOn: z.array(named), url: z.string() })),
+  listing: z.object({ missing: z.array(z.string()), url: z.string() }),
+  waiting: z.array(z.object({ id: z.string(), command: z.string(), url: z.string(), until: z.string() })),
 })
 
 export const pluginsStatus = command({

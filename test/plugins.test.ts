@@ -34,7 +34,7 @@ test('every kind of new plugin is taken by the upload as it is, with nothing to 
     assert.equal(manifest.name, 'Çalışma Saatleri')
     const { exit, json } = await cliux(['plugins', 'check', 'calisma-saatleri', '--json'], { cwd })
     assert.equal(exit, 0)
-    assert.deepEqual([json.data.errors, json.data.warnings, json.data.advice], [[], [], []], kind)
+    assert.deepEqual([json.data.errors, json.data.warnings, json.data.notes], [[], [], []], kind)
   }
 })
 

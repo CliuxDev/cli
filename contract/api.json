@@ -513,7 +513,7 @@
                 "command": {
                   "type": "string"
                 },
-                "approveAt": {
+                "url": {
                   "type": "string"
                 },
                 "until": {
@@ -525,7 +525,7 @@
               "required": [
                 "id",
                 "command",
-                "approveAt",
+                "url",
                 "until"
               ],
               "additionalProperties": false
@@ -655,7 +655,7 @@
                   "what": {
                     "type": "string"
                   },
-                  "approveAt": {
+                  "url": {
                     "type": "string"
                   },
                   "until": {
@@ -667,7 +667,7 @@
                 "required": [
                   "id",
                   "what",
-                  "approveAt",
+                  "url",
                   "until"
                 ],
                 "additionalProperties": false
@@ -828,7 +828,7 @@
                   "what": {
                     "type": "string"
                   },
-                  "approveAt": {
+                  "url": {
                     "type": "string"
                   },
                   "until": {
@@ -840,7 +840,7 @@
                 "required": [
                   "id",
                   "what",
-                  "approveAt",
+                  "url",
                   "until"
                 ],
                 "additionalProperties": false
@@ -1251,7 +1251,7 @@
                 "translations",
                 "redirects",
                 "menu",
-                "search",
+                "seo",
                 "theme"
               ]
             },
@@ -1481,12 +1481,16 @@
                             },
                             "now": {
                               "type": "boolean"
+                            },
+                            "at": {
+                              "type": "string"
                             }
                           },
                           "required": [
                             "commit",
                             "key",
-                            "now"
+                            "now",
+                            "at"
                           ],
                           "additionalProperties": false
                         },
@@ -1680,12 +1684,16 @@
                             },
                             "now": {
                               "type": "boolean"
+                            },
+                            "at": {
+                              "type": "string"
                             }
                           },
                           "required": [
                             "commit",
                             "key",
-                            "now"
+                            "now",
+                            "at"
                           ],
                           "additionalProperties": false
                         },
@@ -2085,12 +2093,16 @@
                             },
                             "now": {
                               "type": "boolean"
+                            },
+                            "at": {
+                              "type": "string"
                             }
                           },
                           "required": [
                             "commit",
                             "key",
-                            "now"
+                            "now",
+                            "at"
                           ],
                           "additionalProperties": false
                         },
@@ -2278,12 +2290,16 @@
                             },
                             "now": {
                               "type": "boolean"
+                            },
+                            "at": {
+                              "type": "string"
                             }
                           },
                           "required": [
                             "commit",
                             "key",
-                            "now"
+                            "now",
+                            "at"
                           ],
                           "additionalProperties": false
                         },
@@ -2466,12 +2482,16 @@
                             },
                             "now": {
                               "type": "boolean"
+                            },
+                            "at": {
+                              "type": "string"
                             }
                           },
                           "required": [
                             "commit",
                             "key",
-                            "now"
+                            "now",
+                            "at"
                           ],
                           "additionalProperties": false
                         },
@@ -2714,12 +2734,16 @@
                             },
                             "now": {
                               "type": "boolean"
+                            },
+                            "at": {
+                              "type": "string"
                             }
                           },
                           "required": [
                             "commit",
                             "key",
-                            "now"
+                            "now",
+                            "at"
                           ],
                           "additionalProperties": false
                         },
@@ -2767,7 +2791,7 @@
             "properties": {
               "kind": {
                 "type": "string",
-                "const": "search"
+                "const": "seo"
               },
               "site": {
                 "type": "object",
@@ -2889,12 +2913,16 @@
                             },
                             "now": {
                               "type": "boolean"
+                            },
+                            "at": {
+                              "type": "string"
                             }
                           },
                           "required": [
                             "commit",
                             "key",
-                            "now"
+                            "now",
+                            "at"
                           ],
                           "additionalProperties": false
                         },
@@ -3028,12 +3056,16 @@
                             },
                             "now": {
                               "type": "boolean"
+                            },
+                            "at": {
+                              "type": "string"
                             }
                           },
                           "required": [
                             "commit",
                             "key",
-                            "now"
+                            "now",
+                            "at"
                           ],
                           "additionalProperties": false
                         },
@@ -4203,7 +4235,7 @@
               "properties": {
                 "kind": {
                   "type": "string",
-                  "const": "search"
+                  "const": "seo"
                 },
                 "entries": {
                   "maxItems": 100,
@@ -4571,7 +4603,7 @@
                   "what": {
                     "type": "string"
                   },
-                  "approveAt": {
+                  "url": {
                     "type": "string"
                   },
                   "until": {
@@ -4583,7 +4615,7 @@
                 "required": [
                   "id",
                   "what",
-                  "approveAt",
+                  "url",
                   "until"
                 ],
                 "additionalProperties": false
@@ -4626,7 +4658,7 @@
         "additionalProperties": false
       }
     },
-    "GET /sites/[siteId]/websites/[websiteId]/search": {
+    "GET /sites/[siteId]/websites/[websiteId]/seo": {
       "asks": {},
       "answers": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -4950,7 +4982,7 @@
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
                 },
-                "answered": {
+                "status": {
                   "anyOf": [
                     {
                       "type": "integer",
@@ -5009,7 +5041,7 @@
                 "to",
                 "state",
                 "tries",
-                "answered",
+                "status",
                 "why",
                 "at",
                 "sentAt"
@@ -5317,13 +5349,13 @@
               "accepted": {
                 "type": "boolean"
               },
-              "page": {
+              "url": {
                 "type": "string"
               }
             },
             "required": [
               "accepted",
-              "page"
+              "url"
             ],
             "additionalProperties": false
           },
@@ -5370,7 +5402,7 @@
                     }
                   ]
                 },
-                "page": {
+                "url": {
                   "type": "string"
                 }
               },
@@ -5380,7 +5412,7 @@
                 "state",
                 "live",
                 "latest",
-                "page"
+                "url"
               ],
               "additionalProperties": false
             }
@@ -5427,14 +5459,14 @@
           "name": {
             "type": "string"
           },
-          "page": {
+          "url": {
             "type": "string"
           }
         },
         "required": [
           "slug",
           "name",
-          "page"
+          "url"
         ],
         "additionalProperties": false
       }
@@ -5482,7 +5514,7 @@
               "null"
             ]
           },
-          "page": {
+          "url": {
             "type": "string"
           },
           "versions": {
@@ -5518,7 +5550,7 @@
                       "message": {
                         "type": "string"
                       },
-                      "path": {
+                      "file": {
                         "type": "string"
                       }
                     },
@@ -5548,7 +5580,7 @@
                     "additionalProperties": false
                   }
                 },
-                "page": {
+                "url": {
                   "type": "string"
                 }
               },
@@ -5559,7 +5591,7 @@
                 "note",
                 "warnings",
                 "triedOn",
-                "page"
+                "url"
               ],
               "additionalProperties": false
             }
@@ -5573,13 +5605,13 @@
                   "type": "string"
                 }
               },
-              "page": {
+              "url": {
                 "type": "string"
               }
             },
             "required": [
               "missing",
-              "page"
+              "url"
             ],
             "additionalProperties": false
           },
@@ -5594,7 +5626,7 @@
                 "command": {
                   "type": "string"
                 },
-                "approveAt": {
+                "url": {
                   "type": "string"
                 },
                 "until": {
@@ -5606,7 +5638,7 @@
               "required": [
                 "id",
                 "command",
-                "approveAt",
+                "url",
                 "until"
               ],
               "additionalProperties": false
@@ -5620,7 +5652,7 @@
           "state",
           "stopped",
           "live",
-          "page",
+          "url",
           "versions",
           "listing",
           "waiting"
@@ -5666,7 +5698,7 @@
                 "message": {
                   "type": "string"
                 },
-                "path": {
+                "file": {
                   "type": "string"
                 }
               },
@@ -5688,7 +5720,7 @@
                 "message": {
                   "type": "string"
                 },
-                "path": {
+                "file": {
                   "type": "string"
                 }
               },
@@ -5699,7 +5731,7 @@
               "additionalProperties": false
             }
           },
-          "page": {
+          "url": {
             "type": "string"
           }
         },
@@ -5708,7 +5740,7 @@
           "state",
           "warnings",
           "notes",
-          "page"
+          "url"
         ],
         "additionalProperties": false
       }
@@ -5725,14 +5757,14 @@
           "state": {
             "type": "string"
           },
-          "page": {
+          "url": {
             "type": "string"
           }
         },
         "required": [
           "version",
           "state",
-          "page"
+          "url"
         ],
         "additionalProperties": false
       }
@@ -5749,14 +5781,14 @@
           "state": {
             "type": "string"
           },
-          "page": {
+          "url": {
             "type": "string"
           }
         },
         "required": [
           "version",
           "state",
-          "page"
+          "url"
         ],
         "additionalProperties": false
       }
@@ -5778,7 +5810,7 @@
                   "what": {
                     "type": "string"
                   },
-                  "approveAt": {
+                  "url": {
                     "type": "string"
                   },
                   "until": {
@@ -5790,7 +5822,7 @@
                 "required": [
                   "id",
                   "what",
-                  "approveAt",
+                  "url",
                   "until"
                 ],
                 "additionalProperties": false
@@ -5880,7 +5912,7 @@
           "on": {
             "type": "boolean"
           },
-          "page": {
+          "url": {
             "type": "string"
           }
         },
@@ -5888,7 +5920,7 @@
           "version",
           "site",
           "on",
-          "page"
+          "url"
         ],
         "additionalProperties": false
       }
@@ -5975,7 +6007,7 @@
               "additionalProperties": false
             }
           },
-          "approveAt": {
+          "url": {
             "type": [
               "string",
               "null"
@@ -5994,7 +6026,7 @@
           "state",
           "why",
           "left",
-          "approveAt",
+          "url",
           "until"
         ],
         "additionalProperties": false

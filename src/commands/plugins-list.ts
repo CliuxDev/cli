@@ -4,7 +4,7 @@ import { command } from '../registry.ts'
 import { named, plugin } from './shapes.ts'
 
 export const input = z.object({ agency: plugin.agency })
-export const output = z.object({ agencies: z.array(z.object({ agency: named, terms: z.object({ accepted: z.boolean(), page: z.string() }), plugins: z.array(z.object({ slug: z.string(), name: z.string(), state: z.string(), live: z.string().nullable(), latest: z.object({ version: z.string(), state: z.string() }).nullable(), page: z.string() })) })) })
+export const output = z.object({ agencies: z.array(z.object({ agency: named, terms: z.object({ accepted: z.boolean(), url: z.string() }), plugins: z.array(z.object({ slug: z.string(), name: z.string(), state: z.string(), live: z.string().nullable(), latest: z.object({ version: z.string(), state: z.string() }).nullable(), url: z.string() })) })) })
 
 export const pluginsList = command({
   name: 'plugins list',
