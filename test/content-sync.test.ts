@@ -191,12 +191,15 @@ test('a commit that takes a change back is written down though nothing is sent, 
   const it = await start(site)
   await it.run('content', 'pull')
   const text = it.read(RYE)!
-  it.commit()
+  const first = it.commit()
   edit(it, RYE, 'About rye.', 'A slip.')
   const slip = it.commit()
   it.write(RYE, text)
   const back = it.commit()
   assert.equal((await it.clone(back).ask('content', 'push', '--yes')).data.entries.length, 0)
+  assert.equal(site.sent.get('posts:rye')!.commit, back)
+  // Nor does an even earlier one that says the same count as the last word.
+  assert.equal((await it.clone(first).ask('content', 'push', '--yes')).status, 'ok')
   assert.equal(site.sent.get('posts:rye')!.commit, back)
   assert.equal((await it.clone(slip).ask('content', 'push', '--yes')).reason, 'older_commit')
   assert.equal(site.says('posts', 'rye').text, 'About rye.')
@@ -217,6 +220,19 @@ test('a build sends what was made from what stands on Cliux, and stops where som
   edit(it, RYE, 'By Can.', 'By Can and me.')
   const ok = await it.clone(it.commit()).ask('content', 'push', '--yes')
   assert.deepEqual([ok.status, site.says('posts', 'rye').text], ['ok', 'By Can and me.'])
+})
+
+test('what was sent before it was in a commit is said to be of none, until it is in one', async () => {
+  const site = full()
+  const it = await start(site)
+  await it.run('content', 'pull')
+  it.commit()
+  edit(it, RYE, 'About rye.', 'Mine.')
+  await it.ask('content', 'push', '--yes')
+  assert.equal(site.sent.get('posts:rye')!.commit, null)
+  const commit = it.commit()
+  await it.ask('content', 'push', '--yes')
+  assert.equal(site.sent.get('posts:rye')!.commit, commit)
 })
 
 test('a new entry is made once, also when the answer was lost or a build sends it each time', async () => {
