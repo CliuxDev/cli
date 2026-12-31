@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { assetUrl } from '../assets.ts'
 import { Refusal } from '../cli/refusal.ts'
 import type { Checked, Finding } from '../commands/plugins-check.ts'
+import { PROJECT_FILE } from '../project/file.ts'
 
 export interface PluginFile {
   path: string
@@ -40,6 +41,8 @@ export async function lookAt(folder: string, against: { slug?: string; after?: s
   let read: ReturnType<Checker['readFolder']>
   try {
     read = readFolder(folder)
+    // Which site it is tried on is this folder's business and no part of the plugin.
+    if (read.files.some(({ path }) => path === PROJECT_FILE)) read = { files: read.files.filter(({ path }) => path !== PROJECT_FILE), left: [...read.left, PROJECT_FILE] }
   } catch (error) {
     throw new Refusal('check_unavailable', { why: (error as Error).message })
   }

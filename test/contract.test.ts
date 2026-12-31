@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import api from '../contract/api.json' with { type: 'json' }
 import { REASONS } from '../src/cli/refusal.ts'
 import { COMMANDS } from '../src/commands/index.ts'
+import { refusalsOf } from '../src/registry.ts'
 
 /*
   contract/api.json is written from the server: every request it takes, and the
@@ -33,4 +34,10 @@ test('the headers are the ones the server reads', () => {
 
 test('a command names only refusals there are', () => {
   for (const { name, refusals } of COMMANDS) assert.deepEqual(refusals.filter((one) => !(one in REASONS)), [], name)
+})
+
+test('a command that changes something says it may be refused to a computer that only looks', () => {
+  const writes = COMMANDS.filter((one) => one.needs !== 'nothing' && one.name !== 'logout' && asked.some(({ file, line }) => file === `work/${one.name.replaceAll(' ', '-')}.ts` && line.startsWith('POST ')))
+  assert.ok(writes.length > 8)
+  assert.deepEqual(writes.filter((one) => !refusalsOf(one).includes('read_only')).map(({ name }) => name), [])
 })

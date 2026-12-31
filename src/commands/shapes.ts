@@ -9,6 +9,13 @@ export const Changes = z.object({
   pages: z.array(z.object({ id: z.string(), name: z.string(), what: z.enum(['new', 'changed', 'removed']) })),
   parts: z.array(z.string()),
 })
+/** The two flags that name a plugin in place of the folder a command is run in. */
+export const plugin = { slug: z.string().min(1).max(100).optional(), agency: z.string().min(1).max(200).optional() }
+export const pluginVersion = z.string().regex(/^\d+\.\d+\.\d+$/)
+/** One thing the upload's checks say. */
+export const finding = z.object({ code: z.string(), path: z.string().optional(), what: z.string() })
+/** What came of moving a version: where it stands now, and its page on Cliux. */
+export const moved = z.object({ agency: named, slug: z.string(), version: z.string(), state: z.string(), page: z.string() })
 /** For a command that a person has to let happen. */
 export const waiting = {
   wait: z.boolean().default(false),

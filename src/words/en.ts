@@ -6,12 +6,15 @@ const many = (count: number, one: string, more = `${one}s`) => `${count} ${count
 const SITE = 'The site, by its name or id, in place of the one this folder is for'
 const WEBSITE = 'The website, by its name or id'
 const YES = 'Go on without asking'
+const SLUG = 'The id the plugin has on Cliux, in place of the one in manifest.json here'
+const AGENCY = 'The agency that makes it, by its name or id'
 const WAITING = { wait: 'Wait until it is approved and live', timeout: 'How many minutes to wait', open: 'Open the page to approve it on in your browser' }
 const NOT_FOUND = {
   website: 'That website is no longer there.',
   page: 'There is no such page, or more than one is called that.',
   version: 'There is no such version.',
   approval: 'This computer asked for nothing by that name.',
+  plugin: 'The agency has no plugin by that id.',
   page_file: 'A file belongs to no page of the website. `cliux code pull` lists the file each page has.',
 }
 
@@ -90,6 +93,32 @@ export const en = {
       summary: 'Check a plugin and pack it for the upload',
       input: { folder: 'The folder of the plugin', out: 'The zip to write; <id>-<version>.zip if left out', slug: 'The id the plugin has on Cliux', after: 'The last version you uploaded' },
     },
+    'plugins create': {
+      summary: 'Make the plugin of this folder one of your agency, on Cliux',
+      input: { folder: 'The folder of the plugin', slug: 'Its id on Cliux; the one in manifest.json if left out', name: 'What it is called; the name in manifest.json if left out', agency: AGENCY },
+    },
+    'plugins upload': {
+      summary: 'Check a plugin and upload it as a new version',
+      input: { source: 'The folder of the plugin, or a zip of it', slug: SLUG, agency: AGENCY },
+    },
+    'plugins test': {
+      summary: 'Put a version on a site of your agency, for the people who sign in there',
+      input: { version: 'Its number; the newest one if left out', site: 'The site, by its name or id', remove: 'Take it off the site again', yes: YES, slug: SLUG, agency: AGENCY },
+    },
+    'plugins submit': {
+      summary: 'Send a version to the Cliux review team',
+      input: { version: 'Its number; the newest draft if left out', yes: YES, slug: SLUG, agency: AGENCY },
+    },
+    'plugins withdraw': {
+      summary: 'Take a version back from the review team',
+      input: { version: 'Its number; the one in review if left out', yes: YES, slug: SLUG, agency: AGENCY },
+    },
+    'plugins publish': {
+      summary: 'Ask for an approved version to go live; you confirm it on Cliux',
+      input: { version: 'Its number; the newest approved one if left out', ...WAITING, slug: SLUG, agency: AGENCY },
+    },
+    'plugins status': { summary: 'Show where each version stands and what the reviewers wrote', input: { slug: SLUG, agency: AGENCY } },
+    'plugins list': { summary: 'List the plugins your agency makes', input: { agency: 'Only this agency, by its name or id' } },
     'code pull': {
       summary: "Bring the website's code into this folder",
       input: { overwrite: 'Take what is on Cliux, also where the file was changed here' },
@@ -141,7 +170,7 @@ export const en = {
 
   refusals: {
     usage: ({ what }: Facts) => String(what),
-    cancelled: ({ waits }: Facts): string => (waits ? 'You stopped the waiting. What was asked for goes on: cliux status shows where it is.' : 'You stopped it. Nothing was changed.'),
+    cancelled: ({ waits }: Facts): string => (waits ? `You stopped the waiting. What was asked for goes on. To see where it is: ${waits}` : 'You stopped it. Nothing was changed.'),
     unexpected: ({ report }: Facts) => `Something went wrong in the program itself. A report is in ${report}. It was sent to nobody; attach it if you write to us.`,
     check_failed: ({ count }: Facts) => `${many(Number(count), 'thing')} to put right.`,
     check_unavailable: ({ why }: Facts) => `It could not be checked: ${why}`,
@@ -171,7 +200,7 @@ export const en = {
     not_signed_in: () => 'You are not signed in here, or this sign-in has ended.',
     login_cancelled: () => 'Nobody said yes in the browser, so you are not signed in.',
     code_expired: () => 'The yes from the browser was too old or used before. Sign in again.',
-    access_denied: ({ why }: Facts) => (why ? String(why) : 'Your account may not do this there.'),
+    access_denied: ({ message }: Facts) => String(message ?? 'Your account may not do this there.'),
     read_only: () => 'You let this computer only look. Sign in again and allow changes.',
     place_closed: () => 'The command line is switched off there. Whoever the place belongs to can switch it on, on the command line page of its settings.',
     place_not_allowed: () => 'This sign-in may not reach that place. Sign in again and choose it, or use another account.',
@@ -179,6 +208,12 @@ export const en = {
     not_published: ({ website }: Facts) => `${website} is not live yet, so there is nothing to open.`,
     nothing_changed: () => 'Everything saved is live already. There is nothing to publish.',
     draft_changed: () => 'Something was saved while you were looking. Run it again to see it.',
+    terms_needed: ({ page }: Facts) => `The owner of the agency has to accept the developer agreement first: ${page}`,
+    slug_taken: () => 'Another plugin has this id. Choose another one, and write it into manifest.json as well.',
+    upload_refused: ({ message }: Facts) => String(message),
+    not_your_site: () => 'A version can be tried only on a site of the agency that makes the plugin.',
+    listing_incomplete: ({ page, missing }: Facts) => `What the market shows about the plugin is not finished:\n  ${missing}\nIt is filled in here: ${page}`,
+    not_approved_yet: () => 'Only a version the Cliux review team approved can go live.',
     plan_required: () => 'The plan of this site does not include being online.',
     version_gone: () => 'That earlier version is no longer kept.',
     cannot: ({ message }: Facts) => String(message),
@@ -373,6 +408,44 @@ export const en = {
     offered: 'The plugin offers a link:',
     close: 'Close',
     siteName: 'Example site',
+  },
+
+  plugins: {
+    noAgency: 'This sign-in may not work with the plugins of an agency. Sign in again and choose them.',
+    whichAgency: 'Which agency makes it?',
+    noManifest: 'There is no manifest.json here. Go to the folder of the plugin, or name the plugin with --slug.',
+    noSlug: 'it has no slug',
+    notAZip: 'This is not a zip with a manifest.json in it.',
+    zipTooLarge: (most: number) => `The zip is over ${most} MB.`,
+    states: {
+      plugin: { draft: 'draft', published: 'listed', unlisted: 'unlisted', suspended: 'suspended by Cliux', archived: 'archived' },
+      version: { draft: 'draft', in_review: 'in review', changes_requested: 'changes requested', rejected: 'rejected', approved: 'approved', published: 'live', superseded: 'replaced', withdrawn: 'withdrawn by Cliux' },
+    },
+    none: 'No plugin yet.',
+    liveIs: (version: string) => `${version} live`,
+    termsWait: (page: string) => `The owner has not accepted the developer agreement yet: ${page}`,
+    created: (name: string, slug: string, agency: string) => `${name} (${slug}) is now a plugin of ${agency}.`,
+    listingThere: 'Its description, pictures and price are filled in there. Send the code with: cliux plugins upload',
+    uploaded: (slug: string, version: string, agency: string) => `${slug} ${version} is uploaded to ${agency}, as a draft.`,
+    thenSubmit: 'Try it on a site with: cliux plugins test. Send it for review with: cliux plugins submit',
+    notes: 'Also worth knowing',
+    noVersions: 'No version yet. Send one with: cliux plugins upload',
+    older: (count: number) => `and ${many(count, 'older version')}`,
+    triedOn: (sites: string) => `tried on ${sites}`,
+    missing: 'Missing before a version can be sent for review',
+    nothingToSend: (name: string) => `${name} has no draft that could be sent for review.`,
+    submitQuestion: (name: string, version: string) => `Send ${name} ${version} for review? Its description and price go with it as they are now.`,
+    submitted: (slug: string, version: string) => `${slug} ${version} is with the review team. You get a notice on Cliux when they have decided.`,
+    noneInReview: (name: string) => `No version of ${name} is in review.`,
+    withdrawQuestion: (name: string, version: string) => `Take ${name} ${version} back from the review team?`,
+    withdrawn: (slug: string, version: string) => `${slug} ${version} is a draft again.`,
+    live: (slug: string, version: string) => `${slug} ${version} is live.`,
+    nothingToTry: (name: string) => `${name} has no version that could be tried.`,
+    tryQuestion: (name: string, version: string, site: string) => `Put ${name} ${version} on "${site}" to try it?`,
+    takeOffQuestion: (name: string, site: string) => `Take the trial of ${name} off "${site}", with what it stored there?`,
+    tried: (slug: string, version: string, site: string) => `${slug} ${version} is on "${site}".`,
+    takenOff: (slug: string, site: string) => `${slug} is not tried on "${site}" any more.`,
+    whoSees: 'Only people who sign in to the site see it, in its editor and console. Visitors do not.',
   },
 
   code: {

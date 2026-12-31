@@ -12,9 +12,17 @@ import { login } from './login.ts'
 import { logout } from './logout.ts'
 import { open } from './open.ts'
 import { pluginsCheck } from './plugins-check.ts'
+import { pluginsCreate } from './plugins-create.ts'
 import { pluginsDev } from './plugins-dev.ts'
 import { pluginsInit } from './plugins-init.ts'
+import { pluginsList } from './plugins-list.ts'
 import { pluginsPack } from './plugins-pack.ts'
+import { pluginsPublish } from './plugins-publish.ts'
+import { pluginsStatus } from './plugins-status.ts'
+import { pluginsSubmit } from './plugins-submit.ts'
+import { pluginsTest } from './plugins-test.ts'
+import { pluginsUpload } from './plugins-upload.ts'
+import { pluginsWithdraw } from './plugins-withdraw.ts'
 import { preview } from './preview.ts'
 import { profilesList, profilesUse } from './profiles.ts'
 import { publish } from './publish.ts'
@@ -45,6 +53,14 @@ export const COMMANDS = [
   pluginsDev,
   pluginsCheck,
   pluginsPack,
+  pluginsCreate,
+  pluginsUpload,
+  pluginsTest,
+  pluginsSubmit,
+  pluginsWithdraw,
+  pluginsPublish,
+  pluginsStatus,
+  pluginsList,
   codePull,
   codeDiff,
   codePush,

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod'
 import { command } from '../registry.ts'
+import { finding } from './shapes.ts'
 
-const finding = z.object({ code: z.string(), path: z.string().optional(), what: z.string() })
 export const checked = z.object({
   taken: z.boolean(),
   slug: z.string().nullable(),

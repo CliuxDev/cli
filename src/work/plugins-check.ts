@@ -12,7 +12,7 @@ export async function run(input: { folder: string; slug?: string | undefined; af
 }
 
 /** Left out of every zip, and nobody wonders why. */
-const EXPECTED = new Set(['.git', '.gitignore', '.cliux', '.DS_Store', 'node_modules'])
+const EXPECTED = new Set(['.git', '.gitignore', '.cliux', 'cliux.json', '.DS_Store', 'node_modules'])
 
 export function show(checked: Checked, { terminal, words }: Context): void {
   const say = words.check

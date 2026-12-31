@@ -19,6 +19,14 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 - [`cliux plugins dev`](#cliux-plugins-dev)
 - [`cliux plugins check`](#cliux-plugins-check)
 - [`cliux plugins pack`](#cliux-plugins-pack)
+- [`cliux plugins create`](#cliux-plugins-create)
+- [`cliux plugins upload`](#cliux-plugins-upload)
+- [`cliux plugins test`](#cliux-plugins-test)
+- [`cliux plugins submit`](#cliux-plugins-submit)
+- [`cliux plugins withdraw`](#cliux-plugins-withdraw)
+- [`cliux plugins publish`](#cliux-plugins-publish)
+- [`cliux plugins status`](#cliux-plugins-status)
+- [`cliux plugins list`](#cliux-plugins-list)
 - [`cliux code pull`](#cliux-code-pull)
 - [`cliux code diff`](#cliux-code-diff)
 - [`cliux code push`](#cliux-code-push)
@@ -77,6 +85,12 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 | `not_published` | No, change something first |
 | `nothing_changed` | No, change something first |
 | `draft_changed` | Yes, later |
+| `terms_needed` | No, change something first |
+| `slug_taken` | No, change something first |
+| `upload_refused` | No, change something first |
+| `not_your_site` | No, change something first |
+| `listing_incomplete` | No, change something first |
+| `not_approved_yet` | No, change something first |
 | `plan_required` | No, change something first |
 | `version_gone` | No, change something first |
 | `cannot` | No, change something first |
@@ -486,6 +500,211 @@ With every command
 Examples
   cliux plugins pack
   cliux plugins pack price-list --out price-list.zip
+```
+
+## cliux plugins create
+
+```
+Make the plugin of this folder one of your agency, on Cliux
+
+Usage: cliux plugins create [folder] [flags]
+
+  [folder]  The folder of the plugin (if left out: .)
+
+Flags
+  --slug <value>    Its id on Cliux; the one in manifest.json if left out
+  --name <value>    What it is called; the name in manifest.json if left out
+  --agency <value>  The agency that makes it, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux plugins create
+  cliux plugins create --slug price-list --name "Price list"
+```
+
+## cliux plugins upload
+
+```
+Check a plugin and upload it as a new version
+
+Usage: cliux plugins upload [source] [flags]
+
+  [source]  The folder of the plugin, or a zip of it (if left out: .)
+
+Flags
+  --slug <value>    The id the plugin has on Cliux, in place of the one in manifest.json here
+  --agency <value>  The agency that makes it, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux plugins upload
+  cliux plugins upload price-list-1.2.0.zip
+```
+
+## cliux plugins test
+
+```
+Put a version on a site of your agency, for the people who sign in there
+
+Usage: cliux plugins test [version] [flags]
+
+  [version]  Its number; the newest one if left out
+
+Flags
+  --site <value>    The site, by its name or id
+  --remove          Take it off the site again
+  --yes             Go on without asking
+  --slug <value>    The id the plugin has on Cliux, in place of the one in manifest.json here
+  --agency <value>  The agency that makes it, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux plugins test --site "Our demo"
+  cliux plugins test 1.2.0 --site "Our demo" --yes
+  cliux plugins test --site "Our demo" --remove
+```
+
+## cliux plugins submit
+
+```
+Send a version to the Cliux review team
+
+Usage: cliux plugins submit [version] [flags]
+
+  [version]  Its number; the newest draft if left out
+
+Flags
+  --yes             Go on without asking
+  --slug <value>    The id the plugin has on Cliux, in place of the one in manifest.json here
+  --agency <value>  The agency that makes it, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux plugins submit
+  cliux plugins submit 1.2.0 --yes
+```
+
+## cliux plugins withdraw
+
+```
+Take a version back from the review team
+
+Usage: cliux plugins withdraw [version] [flags]
+
+  [version]  Its number; the one in review if left out
+
+Flags
+  --yes             Go on without asking
+  --slug <value>    The id the plugin has on Cliux, in place of the one in manifest.json here
+  --agency <value>  The agency that makes it, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux plugins withdraw
+  cliux plugins withdraw 1.2.0 --yes
+```
+
+## cliux plugins publish
+
+```
+Ask for an approved version to go live; you confirm it on Cliux
+
+Usage: cliux plugins publish [version] [flags]
+
+  [version]  Its number; the newest approved one if left out
+
+Flags
+  --wait             Wait until it is approved and live
+  --timeout <value>  How many minutes to wait (if left out: 10)
+  --open             Open the page to approve it on in your browser
+  --slug <value>     The id the plugin has on Cliux, in place of the one in manifest.json here
+  --agency <value>   The agency that makes it, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux plugins publish
+  cliux plugins publish 1.2.0 --wait
+```
+
+## cliux plugins status
+
+```
+Show where each version stands and what the reviewers wrote
+
+Usage: cliux plugins status [flags]
+
+Flags
+  --slug <value>    The id the plugin has on Cliux, in place of the one in manifest.json here
+  --agency <value>  The agency that makes it, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux plugins status
+  cliux plugins status --slug price-list --json
+```
+
+## cliux plugins list
+
+```
+List the plugins your agency makes
+
+Usage: cliux plugins list [flags]
+
+Flags
+  --agency <value>  Only this agency, by its name or id
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux plugins list
+  cliux plugins list --json
 ```
 
 ## cliux code pull

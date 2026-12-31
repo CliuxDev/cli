@@ -2,7 +2,7 @@
 import { Refusal } from './refusal.ts'
 
 /** Work that waits for somebody, and Ctrl+C in the meantime. `facts` tells the sentence what is left behind. */
-export async function orStopped<T>(facts: Record<string, number>, work: (stopped: Promise<never>) => Promise<T>): Promise<T> {
+export async function orStopped<T>(facts: Record<string, string | number>, work: (stopped: Promise<never>) => Promise<T>): Promise<T> {
   let stop = () => {}
   const stopped = new Promise<never>((_, failed) => {
     stop = () => failed(new Refusal('cancelled', facts))

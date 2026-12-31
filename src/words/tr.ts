@@ -5,12 +5,15 @@ import { findingInTurkish } from './tr-findings.ts'
 const SITE = 'Bu klasörün sitesi yerine kullanılacak site; adı ya da kimliği'
 const WEBSITE = 'Web sitesi; adı ya da kimliği'
 const YES = 'Sormadan devam eder'
+const SLUG = "Eklentinin Cliux'taki kimliği; buradaki manifest.json dosyasındakinin yerine geçer"
+const AGENCY = 'Eklentiyi yapan ajans; adı ya da kimliği'
 const WAITING = { wait: 'Onaylanıp yayına çıkana kadar bekler', timeout: 'En çok kaç dakika bekleneceği', open: 'Onay sayfasını tarayıcıda açar' }
 const NOT_FOUND = {
   website: 'Bu web sitesi artık yok.',
   page: 'Böyle bir sayfa yok ya da aynı adı taşıyan birden çok sayfa var.',
   version: 'Böyle bir sürüm yok.',
   approval: 'Bu bilgisayar bu adla bir şey istemedi.',
+  plugin: 'Ajansın bu kimlikte bir eklentisi yok.',
   page_file: 'Web sitesinin hiçbir sayfasına ait olmayan bir dosya var. Her sayfanın dosyasını `cliux code pull` listeler.',
 }
 const HISTORY = {
@@ -83,6 +86,32 @@ export const tr: Words = {
       summary: 'Eklentiyi denetler ve yükleme için paketler',
       input: { folder: 'Eklentinin klasörü', out: 'Yazılacak zip; belirtilmezse <kimlik>-<sürüm>.zip', slug: "Eklentinin Cliux'taki kimliği", after: 'Yüklediğiniz son sürüm' },
     },
+    'plugins create': {
+      summary: "Bu klasördeki eklentiyi Cliux'ta ajansınızın eklentisi olarak oluşturur",
+      input: { folder: 'Eklentinin klasörü', slug: "Cliux'taki kimliği; yazılmazsa manifest.json dosyasındaki", name: 'Eklentinin adı; yazılmazsa manifest.json dosyasındaki', agency: AGENCY },
+    },
+    'plugins upload': {
+      summary: 'Eklentiyi denetler ve yeni bir sürüm olarak yükler',
+      input: { source: "Eklentinin klasörü ya da zip'i", slug: SLUG, agency: AGENCY },
+    },
+    'plugins test': {
+      summary: 'Bir sürümü, yalnız giriş yapanların görmesi için ajansınızın bir sitesine koyar',
+      input: { version: 'Sürüm numarası; yazılmazsa en yenisi', site: 'Site; adı ya da kimliği', remove: 'Denemeyi siteden kaldırır', yes: YES, slug: SLUG, agency: AGENCY },
+    },
+    'plugins submit': {
+      summary: 'Bir sürümü Cliux inceleme ekibine gönderir',
+      input: { version: 'Sürüm numarası; yazılmazsa en yeni taslak', yes: YES, slug: SLUG, agency: AGENCY },
+    },
+    'plugins withdraw': {
+      summary: 'Bir sürümü inceleme ekibinden geri alır',
+      input: { version: 'Sürüm numarası; yazılmazsa incelemede olan', yes: YES, slug: SLUG, agency: AGENCY },
+    },
+    'plugins publish': {
+      summary: "Onaylanmış bir sürümün yayına çıkmasını ister; son sözü Cliux'ta siz söylersiniz",
+      input: { version: 'Sürüm numarası; yazılmazsa onaylanmış en yeni sürüm', ...WAITING, slug: SLUG, agency: AGENCY },
+    },
+    'plugins status': { summary: 'Her sürümün durumunu ve inceleme ekibinin yazdıklarını gösterir', input: { slug: SLUG, agency: AGENCY } },
+    'plugins list': { summary: 'Ajansınızın yaptığı eklentileri listeler', input: { agency: 'Yalnız bu ajans; adı ya da kimliği' } },
     'code pull': {
       summary: 'Web sitesinin kodunu bu klasöre getirir',
       input: { overwrite: "Dosya burada da değişmiş olsa bile Cliux'takini alır" },
@@ -134,7 +163,7 @@ export const tr: Words = {
 
   refusals: {
     usage: ({ what }) => String(what),
-    cancelled: ({ waits }) => (waits ? 'Beklemeyi durdurdunuz. İstenen iş sürüyor; nerede olduğunu cliux status gösterir.' : 'Durdurdunuz. Hiçbir şey değişmedi.'),
+    cancelled: ({ waits }) => (waits ? `Beklemeyi durdurdunuz. İstenen iş sürüyor. Durumunu görmek için: ${waits}` : 'Durdurdunuz. Hiçbir şey değişmedi.'),
     unexpected: ({ report }) => `Programın kendisinde bir hata oldu. Raporu şurada: ${report}. Kimseye gönderilmedi; bize yazarsanız ekleyebilirsiniz.`,
     check_failed: ({ count }) => `Düzeltilecek ${count} şey var.`,
     check_unavailable: ({ why }) => `Denetlenemedi: ${why}`,
@@ -164,7 +193,7 @@ export const tr: Words = {
     not_signed_in: () => 'Burada giriş yapmadınız ya da bu giriş sona erdi.',
     login_cancelled: () => 'Tarayıcıda onay verilmedi, giriş yapılmadı.',
     code_expired: () => 'Tarayıcıdan gelen onay eskimiş ya da daha önce kullanılmış. Yeniden giriş yapın.',
-    access_denied: ({ why }) => (why ? String(why) : 'Hesabınızın orada bunu yapma yetkisi yok.'),
+    access_denied: ({ message }) => String(message ?? 'Hesabınızın orada bunu yapma yetkisi yok.'),
     read_only: () => 'Bu bilgisayara yalnız bakma izni verdiniz. Yeniden giriş yapıp değiştirmeye izin verin.',
     place_closed: () => 'Komut satırı orada kapalı. Yerin sahibi, ayarlarındaki komut satırı sayfasından açabilir.',
     place_not_allowed: () => 'Bu girişin oraya erişimi yok. Yeniden giriş yapıp orayı seçin ya da başka hesap kullanın.',
@@ -172,6 +201,12 @@ export const tr: Words = {
     not_published: ({ website }) => `${website} henüz yayında değil, açılacak bir şey yok.`,
     nothing_changed: () => 'Kaydedilen her şey zaten yayında. Yayınlanacak bir şey yok.',
     draft_changed: () => 'Siz bakarken bir şey kaydedildi. Görmek için komutu yeniden çalıştırın.',
+    terms_needed: ({ page }) => `Önce ajansın sahibinin geliştirici sözleşmesini kabul etmesi gerekiyor: ${page}`,
+    slug_taken: () => 'Bu kimlik başka bir eklentide kullanılıyor. Başka bir tane seçin ve manifest.json dosyasına da yazın.',
+    upload_refused: ({ message }) => String(message),
+    not_your_site: () => 'Bir sürüm yalnız eklentiyi yapan ajansın kendi sitesinde denenebilir.',
+    listing_incomplete: ({ page, missing }) => `Eklentinin pazarda görünecek bilgileri eksik:\n  ${missing}\nBuradan tamamlanır: ${page}`,
+    not_approved_yet: () => 'Yalnız Cliux inceleme ekibinin onayladığı bir sürüm yayına çıkabilir.',
     plan_required: () => 'Bu sitenin planında yayında olmak yok.',
     version_gone: () => 'O eski sürüm artık saklanmıyor.',
     cannot: ({ message }) => String(message),
@@ -366,6 +401,44 @@ export const tr: Words = {
     offered: 'Eklenti bir bağlantı öneriyor:',
     close: 'Kapat',
     siteName: 'Örnek site',
+  },
+
+  plugins: {
+    noAgency: 'Bu girişin bir ajansın eklentilerine erişimi yok. Yeniden giriş yapıp eklentileri seçin.',
+    whichAgency: 'Eklentiyi hangi ajans yapıyor?',
+    noManifest: 'Burada manifest.json yok. Eklentinin klasörüne gidin ya da eklentiyi --slug ile belirtin.',
+    noSlug: 'slug alanı yok',
+    notAZip: 'Bu, içinde manifest.json olan bir zip değil.',
+    zipTooLarge: (most) => `Zip ${most} MB sınırını aşıyor.`,
+    states: {
+      plugin: { draft: 'taslak', published: 'listede', unlisted: 'listede değil', suspended: 'Cliux askıya aldı', archived: 'arşivlendi' },
+      version: { draft: 'taslak', in_review: 'incelemede', changes_requested: 'değişiklik istendi', rejected: 'reddedildi', approved: 'onaylandı', published: 'yayında', superseded: 'yenisiyle değişti', withdrawn: 'Cliux geri çekti' },
+    },
+    none: 'Henüz eklenti yok.',
+    liveIs: (version) => `${version} yayında`,
+    termsWait: (page) => `Ajansın sahibi geliştirici sözleşmesini henüz kabul etmedi: ${page}`,
+    created: (name, slug, agency) => `${name} (${slug}) eklentisi oluşturuldu. Ajans: ${agency}`,
+    listingThere: 'Tanıtım metni, görseller ve fiyat orada doldurulur. Kodu göndermek için: cliux plugins upload',
+    uploaded: (slug, version, agency) => `${slug} ${version} taslak olarak yüklendi. Ajans: ${agency}`,
+    thenSubmit: 'Bir sitede denemek için: cliux plugins test. İncelemeye göndermek için: cliux plugins submit',
+    notes: 'Bilmenizde yarar var',
+    noVersions: 'Henüz sürüm yok. Göndermek için: cliux plugins upload',
+    older: (count) => `ve ${count} eski sürüm`,
+    triedOn: (sites) => `denendiği site: ${sites}`,
+    missing: 'İncelemeye gönderilmeden önce tamamlanacaklar',
+    nothingToSend: (name) => `${name} için incelemeye gönderilebilecek bir taslak yok.`,
+    submitQuestion: (name, version) => `${name} ${version} incelemeye gönderilsin mi? Tanıtım bilgileri ve fiyat, şu anki hâliyle birlikte gider.`,
+    submitted: (slug, version) => `${slug} ${version} inceleme ekibinde. Karar verildiğinde Cliux'ta bildirim alırsınız.`,
+    noneInReview: (name) => `${name} için incelemede olan bir sürüm yok.`,
+    withdrawQuestion: (name, version) => `${name} ${version} inceleme ekibinden geri alınsın mı?`,
+    withdrawn: (slug, version) => `${slug} ${version} yeniden taslak oldu.`,
+    live: (slug, version) => `${slug} ${version} yayında.`,
+    nothingToTry: (name) => `${name} için denenebilecek bir sürüm yok.`,
+    tryQuestion: (name, version, site) => `${name} ${version} denenmek üzere "${site}" sitesine konsun mu?`,
+    takeOffQuestion: (name, site) => `${name} denemesi, orada sakladığı verilerle birlikte "${site}" sitesinden kaldırılsın mı?`,
+    tried: (slug, version, site) => `${slug} ${version} artık "${site}" sitesinde.`,
+    takenOff: (slug, site) => `${slug} artık "${site}" sitesinde denenmiyor.`,
+    whoSees: 'Onu yalnız siteye giriş yapanlar, düzenleyicide ve yönetim panelinde görür. Ziyaretçiler görmez.',
   },
 
   code: {

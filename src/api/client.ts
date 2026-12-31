@@ -4,7 +4,9 @@ import { REASONS, Refusal, type Reason } from '../cli/refusal.ts'
 import type { Context } from '../registry.ts'
 import { VERSION } from '../version.ts'
 
+/** Milliseconds for an answer, and one more for every 20 bytes that are sent: a plugin over a slow line takes minutes. */
 const TIMEOUT = 60_000
+const BYTES_A_MILLISECOND = 20
 /** How long a pause the server may ask for that is still waited out here. */
 const MOST_PAUSE = 20
 const TRIES = 3
@@ -51,7 +53,7 @@ export async function ask<T>(context: Context, at: { server: string; key?: strin
     let said: Said | null
     try {
       // A key follows no redirect to anywhere.
-      answer = await fetch(url, { method, headers, ...(body === undefined ? {} : { body }), redirect: 'error', signal: AbortSignal.timeout(TIMEOUT) })
+      answer = await fetch(url, { method, headers, ...(body === undefined ? {} : { body }), redirect: 'error', signal: AbortSignal.timeout(TIMEOUT + Math.ceil((body?.length ?? 0) / BYTES_A_MILLISECOND)) })
       said = (await answer.json().catch(() => null)) as Said | null
     } catch (error) {
       const why = whyNot(error)
@@ -84,14 +86,15 @@ function whyNot(error: unknown): string {
   return name === 'TimeoutError' ? 'ETIMEDOUT' : (cause?.code ?? cause?.message ?? message)
 }
 
+/** These have more reasons behind them than this program knows by name, so the server's own sentence goes with them. */
+const SAYS_MORE = new Set(['cannot', 'access_denied', 'upload_refused'])
+
 /** The server names the reason; the sentence is ours, in the language of this run. A reason we do not know yet brings its own. */
 function refusalOf(answer: Response, said: Said | null): Refusal {
   const error = said?.error
   // What it did not take stands in its own sentence, which is in the language of this run as well.
   if (error?.code === 'usage' && error.message) return new Refusal('usage', { what: error.message })
-  // Why something cannot be done as things are has more reasons than this program knows by name.
-  if (error?.code === 'cannot' && error.message) return new Refusal('cannot', { ...error.facts, message: error.message })
-  if (error?.code && error.code in REASONS) return new Refusal(error.code as Reason, error.facts ?? {}, { ...(error.next ? { next: error.next } : {}), ...(error.data === undefined ? {} : { data: error.data }) })
+  if (error?.code && error.code in REASONS) return new Refusal(error.code as Reason, { ...error.facts, ...(error.message && SAYS_MORE.has(error.code) ? { message: error.message } : {}) }, { ...(error.next ? { next: error.next } : {}), ...(error.data === undefined ? {} : { data: error.data }) })
   if (error?.message) return new Refusal('refused', { code: error.code ?? String(answer.status), message: error.message })
   return new Refusal('server_away', { status: answer.status })
 }

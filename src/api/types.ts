@@ -91,3 +91,47 @@ export interface WebsiteCode {
 export interface CodeSent {
   files: Array<{ id: string; name: string; rev: string }>
 }
+
+type Named = { id: string; name: string }
+export type Said = { code: string; message: string; path?: string }
+export interface Plugins {
+  agency: Named
+  terms: { accepted: boolean; page: string }
+  plugins: Array<{ slug: string; name: string; state: string; live: string | null; latest: { version: string; state: string } | null; page: string }>
+}
+export interface PluginMade {
+  slug: string
+  name: string
+  page: string
+}
+export interface Plugin {
+  agency: Named
+  slug: string
+  name: string
+  state: string
+  stopped: string | null
+  live: string | null
+  page: string
+  /** The newest first. */
+  versions: Array<{ version: string; state: string; uploadedAt: string; note: string | null; warnings: Said[]; triedOn: Named[]; page: string }>
+  listing: { missing: string[]; page: string }
+  waiting: WebsiteStatus['waiting']
+}
+export interface Uploaded {
+  version: string
+  state: string
+  warnings: Said[]
+  notes: Said[]
+  page: string
+}
+export interface VersionMoved {
+  version: string
+  state: string
+  page: string
+}
+export interface Tried {
+  version: string
+  site: Named
+  on: boolean
+  page: string
+}

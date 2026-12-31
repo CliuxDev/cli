@@ -14,6 +14,7 @@ It needs Node.js 22.12 or newer, brings no other package along, runs nothing whe
 | `cliux plugins init` | A new plugin that works from the first minute |
 | `cliux plugins dev` | Your plugin on this computer, without an account and without the internet |
 | `cliux plugins check`, `pack` | What the upload would say, and the ZIP for it |
+| `cliux plugins upload`, `test`, `submit` | From your folder to a site of your agency, and to the review team |
 | `cliux code check` | Mistakes in page code, with file and line |
 | `cliux webhooks send`, `verify` | Signed form deliveries, to try your receiver |
 | `cliux doctor` | What is missing on this computer |

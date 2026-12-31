@@ -36,6 +36,8 @@ A page opens with your plugin in it, in the same kind of frame Cliux gives it, w
 cliux plugins pack
 ```
 
+With an account, the same folder goes to Cliux: `cliux plugins create` once, then `cliux plugins upload`, `test` on a site of your agency, and `submit` for review. `cliux plugins publish` hands you a link: it goes live when you confirm it on Cliux, and by nothing else.
+
 **The code of a page**, checked before it reaches a site:
 
 ```bash

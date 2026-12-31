@@ -57,16 +57,17 @@ export async function pick(context: Context, sites: readonly Site[], siteNamed: 
 }
 
 /** By its id, or by a name only one of them has. */
-export function called<T extends { id: string; name: string }>({ words }: Context, all: readonly T[], said: string, flag: string): T {
+export function called<T extends { id: string; name: string }>({ words }: Context, all: readonly T[], said: string, flag: string, list = 'cliux sites list'): T {
   const plain = (text: string) => text.trim().toLocaleLowerCase()
   const byId = all.find(({ id }) => id === said)
   const byName = all.filter(({ name }) => plain(name) === plain(said))
   if (byId) return byId
   if (byName.length === 1) return byName[0]!
-  throw new Refusal('usage', { what: byName.length ? words.where.several(flag, byName.map(({ id }) => id).join(', ')) : words.where.none(flag, said) }, { next: 'cliux sites list' })
+  throw new Refusal('usage', { what: byName.length ? words.where.several(flag, byName.map(({ id }) => id).join(', ')) : words.where.none(flag, said) }, { next: list })
 }
 
-async function one<T extends { id: string; name: string }>(context: Context, all: readonly T[], flag: string, question: string, label: (each: T) => string): Promise<T> {
+/** The only one there is, or the one that is chosen. */
+export async function one<T extends { id: string; name: string }>(context: Context, all: readonly T[], flag: string, question: string, label: (each: T) => string): Promise<T> {
   if (all.length === 1) return all[0]!
   const id = await choose(context, { flag, question, options: all.map((each) => ({ value: each.id, label: label(each) })) })
   return all.find((each) => each.id === id)!

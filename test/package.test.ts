@@ -86,7 +86,7 @@ for (const [shell, ask] of Object.entries(OFFERS)) {
       return stdout.trim().split('\n')
     }
     assert.ok(offered('cliux', '').includes('plugins'))
-    assert.deepEqual(offered('cliux', 'plugins', '').filter((one) => !one.startsWith('-')).sort(), ['check', 'dev', 'init', 'pack'])
+    assert.deepEqual(offered('cliux', 'plugins', '').filter((one) => !one.startsWith('-')).sort(), ['check', 'create', 'dev', 'init', 'list', 'pack', 'publish', 'status', 'submit', 'test', 'upload', 'withdraw'])
     assert.ok(offered('cliux', 'plugins', 'dev', '--').some((one) => one.replace(/^--/, '') === 'port'))
     assert.ok(offered('cliux', 'completion', '').includes('zsh'))
   })

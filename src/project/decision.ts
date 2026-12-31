@@ -12,52 +12,67 @@ import type { Where } from './where.ts'
 /** Between two looks at whether somebody has decided. */
 const EVERY = 3
 
+type Asked = NonNullable<Started['approval']>
+type How = { command: string; wait: boolean; timeout: number; open: boolean }
 export interface Settled {
   state: 'waiting' | 'running' | 'live'
-  approval: { id: string; approveAt: string; until: string } | null
+  approval: Omit<Asked, 'what'> | null
   version: number | null
 }
 
-/**
- * What came of a request only a person lets happen. With `wait` it ends when
- * visitors see the result, or says why they will not; without, it hands the
- * link on. The link is shown before the waiting starts, or nobody could say yes.
- */
-export async function settle(context: Context, session: Session, { siteId, websiteId }: Where, { approval, run }: Started, how: { command: string; wait: boolean; timeout: number; open: boolean }): Promise<Settled> {
+/** Hands the link on: opened when that was asked for, and shown before any waiting starts, or nobody could say yes. */
+export function toApprove(context: Context, { id, approveAt, until }: Asked, { wait, open }: Pick<How, 'wait' | 'open'>): Omit<Asked, 'what'> {
   const { terminal, words, json } = context
-  const waits = approval && { id: approval.id, approveAt: approval.approveAt, until: approval.until }
-  if (approval && how.open) openUrl(approval.approveAt)
-  if (!how.wait) return { state: approval ? 'waiting' : 'running', approval: waits, version: run?.version ?? null }
+  if (open) openUrl(approveAt)
+  if (wait) {
+    context.event('approval', { id, approveAt, until })
+    if (!json) terminal.say(`${words.publish.approve}\n\n  ${bold(approveAt)}\n\n${words.publish.waits}`)
+  }
+  return { id, approveAt, until }
+}
 
-  if (approval) {
-    context.event('approval', { id: approval.id, approveAt: approval.approveAt, until: approval.until })
-    if (!json) terminal.say(`${words.publish.approve}\n\n  ${bold(approval.approveAt)}\n\n${words.publish.waits}`)
-  } else {
+/** True once the person let it happen and it did. Null while they have not decided, or it is still at work. */
+export async function isDone(context: Context, session: Session, approvalId: string, command: string): Promise<true | null> {
+  const now = await ask<Approval>(context, session, 'GET /approvals/[approvalId]', { command, params: { approvalId } })
+  const why = now.why?.message ?? ''
+  if (now.state === 'declined') throw new Refusal('declined')
+  if (now.state === 'expired' || now.state === 'cancelled') throw new Refusal('not_approved', { why })
+  if (now.state === 'failed') throw new Refusal('publish_failed', { why })
+  return now.state === 'done' ? true : null
+}
+
+/** Looks again and again until there is an answer, for as many minutes as it was given. `status` is the command that tells the rest later. */
+export async function whenSettled<T>({ minutes, status }: { minutes: number; status: string }, look: () => Promise<T | null>): Promise<T> {
+  const until = Date.now() + minutes * 60 * PACE.second
+  return orStopped({ waits: status }, async (stopped) => {
+    for (;;) {
+      const settled = await look()
+      if (settled) return settled
+      if (Date.now() >= until) throw new Refusal('wait_timeout', { minutes }, { next: status })
+      await Promise.race([pause(EVERY), stopped])
+    }
+  })
+}
+
+/**
+ * What came of asking for a website to go live. With `wait` it ends when
+ * visitors see the result, or says why they will not; without, it hands the
+ * link on.
+ */
+export async function settle(context: Context, session: Session, { siteId, websiteId }: Where, { approval, run }: Started, how: How): Promise<Settled> {
+  const { terminal, words, json } = context
+  const waits = approval && toApprove(context, approval, how)
+  if (!how.wait) return { state: approval ? 'waiting' : 'running', approval: waits, version: run?.version ?? null }
+  if (!approval) {
     context.event('running', { version: run!.version })
     if (!json) terminal.say(words.publish.running)
   }
   const latest = async () => (await ask<Versions>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/versions', { command: how.command, params: { siteId, websiteId } })).versions
-  const decided = async (): Promise<Settled | null> => {
-    if (!approval) {
-      const now = (await latest()).find((one) => one.id === run!.id)
-      if (now?.result === 'failed') throw new Refusal('publish_failed', { why: now.why?.message ?? '' })
-      return now?.result === 'live' ? { state: 'live', approval: null, version: now.version } : null
-    }
-    const now = await ask<Approval>(context, session, 'GET /approvals/[approvalId]', { command: how.command, params: { approvalId: approval.id } })
-    const why = now.why?.message ?? ''
-    if (now.state === 'declined') throw new Refusal('declined')
-    if (now.state === 'expired' || now.state === 'cancelled') throw new Refusal('not_approved', { why })
-    if (now.state === 'failed') throw new Refusal('publish_failed', { why })
-    return now.state === 'done' ? { state: 'live', approval: waits, version: (await latest()).find((one) => one.current)?.version ?? null } : null
-  }
-  const until = Date.now() + how.timeout * 60 * PACE.second
-  return orStopped({ waits: 1 }, async (stopped) => {
-    for (;;) {
-      const settled = await decided()
-      if (settled) return settled
-      if (Date.now() >= until) throw new Refusal('wait_timeout', { minutes: how.timeout }, { next: 'cliux status' })
-      await Promise.race([pause(EVERY), stopped])
-    }
+  return whenSettled({ minutes: how.timeout, status: 'cliux status' }, async (): Promise<Settled | null> => {
+    if (approval) return (await isDone(context, session, approval.id, how.command)) && { state: 'live', approval: waits, version: (await latest()).find((one) => one.current)?.version ?? null }
+    const now = (await latest()).find((one) => one.id === run!.id)
+    if (now?.result === 'failed') throw new Refusal('publish_failed', { why: now.why?.message ?? '' })
+    return now?.result === 'live' ? { state: 'live', approval: null, version: now.version } : null
   })
 }
 
