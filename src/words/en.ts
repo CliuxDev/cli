@@ -22,10 +22,16 @@ export const en = {
     examples: 'Examples',
     unless: 'if left out:',
     more: 'More about one: cliux <command> --help',
-    shared: { help: 'Show the help of a command', json: 'Answer with one JSON document, for a program', lang: 'Speak this language', version: 'Show the version' },
+    shared: { help: 'Show the help of a command', json: 'Answer with one JSON document, for a program', lang: 'Speak this language', version: 'Show the version', profile: 'Use this account of yours, for this one command' },
   },
 
   commands: {
+    login: { summary: 'Sign in, in your browser', input: { port: 'The port your browser comes back to; any free one if left out' } },
+    logout: { summary: 'Sign this computer out', input: { all: 'Every account on this computer' } },
+    whoami: { summary: 'Show who you are signed in as, and what this may reach', input: {} },
+    'profiles list': { summary: 'List the accounts on this computer', input: {} },
+    'profiles use': { summary: 'Choose the account the next commands use', input: { name: 'The name of the account' } },
+    'sites list': { summary: 'List the sites you chose for this computer', input: { search: 'Only sites and websites with this in their name' } },
     'plugins init': {
       summary: 'Start a new plugin in a folder of its own',
       input: { folder: 'Where to put it; named after the plugin if left out', name: 'What the plugin is called', kind: 'What it shows: something on a page, a screen in the console, or both' },
@@ -86,7 +92,58 @@ export const en = {
     receiver_refused: ({ status }: Facts) => `Your program answered ${status}. Cliux counts only 200 to 299 as received.`,
     signature_mismatch: ({ why }: Facts) => String(why),
     not_healthy: ({ names }: Facts) => `To put right: ${names}.`,
+    not_signed_in: () => 'You are not signed in here, or this sign-in has ended.',
+    login_cancelled: () => 'Nobody said yes in the browser, so you are not signed in.',
+    code_expired: () => 'The yes from the browser was too old or used before. Sign in again.',
+    access_denied: ({ why }: Facts) => (why ? String(why) : 'Your account may not do this there.'),
+    place_not_allowed: () => 'This sign-in may not reach that site. Sign in again and choose it, or use another account.',
+    cli_closed: ({ why }: Facts) => (why ? String(why) : 'The command line is switched off at the moment.'),
+    upgrade_required: ({ minimum }: Facts) => `This version is too old for Cliux now. It takes ${minimum} or newer.`,
+    rate_limited: ({ seconds }: Facts) => `Too many requests.${seconds ? ` Try again in ${many(Number(seconds), 'second')}.` : ' Try again in a minute.'}`,
+    busy: () => 'Another command of yours is still at work there. Try again in a moment.',
+    offline: ({ why }: Facts) => `Cliux could not be reached: ${why}`,
+    server_away: ({ status }: Facts) => `Cliux did not answer as it should (${status}). Try again in a few minutes.`,
+    outcome_unknown: () => 'The connection broke before the answer came, so it may have happened. Look before you do it again.',
+    refused: ({ message }: Facts) => String(message),
   },
+
+  login: {
+    open: 'Your browser opens this page. Choose there what this computer may reach:',
+    waits: 'Waiting for your yes. Ctrl+C stops it.',
+    done: (email: string, device: string) => `Signed in as ${email}. On Cliux this computer is called "${device}".`,
+    inFile: 'This system has no place of its own for keys, so yours lies in a file that only you can read.',
+  },
+
+  logout: {
+    done: (profile: string) => `${profile} is signed out here.`,
+    stillOpen: 'Cliux could not be told. Close this computer there as well: https://cliux.com/connect/apps',
+  },
+
+  whoami: {
+    account: 'Account',
+    computer: 'This computer',
+    key: 'Key',
+    profile: 'Name here',
+    may: 'May',
+    reads: 'look',
+    writes: 'change things',
+    plugins: 'manage plugins',
+    publishes: 'publish without asking',
+    until: 'Until',
+    sites: 'Sites',
+    agencies: 'Agencies',
+    withSites: (agency: string) => `${agency} with all its sites`,
+    none: 'none',
+    day: (iso: string) => iso.slice(0, 10),
+  },
+
+  profiles: {
+    none: 'No account on this computer. Sign in with: cliux login',
+    unknown: (name: string) => `There is no account "${name}" on this computer.`,
+    used: (name: string) => `The next commands use ${name}.`,
+  },
+
+  sites: { none: 'No site fits.', readOnly: 'only to look at', notPublished: 'not published' },
 
   init: {
     name: 'What is the plugin called?',

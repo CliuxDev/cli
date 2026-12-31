@@ -5,7 +5,7 @@ import { meaningOf, overview, summaryOf } from '../cli/help.ts'
 import { REASONS } from '../cli/refusal.ts'
 import type { output as Output } from '../commands/commands.ts'
 import { COMMANDS } from '../commands/index.ts'
-import type { Context } from '../registry.ts'
+import { refusalsOf, takesProfile, type Context } from '../registry.ts'
 import { VERSION } from '../version.ts'
 import { wordsOf } from '../words/index.ts'
 
@@ -32,7 +32,8 @@ export async function run(): Promise<Listed> {
         places: [...(one.places ?? [])],
         input: typed,
         output,
-        refusals: one.refusals.map((reason) => ({ reason, ...REASONS[reason] })),
+        takesProfile: takesProfile(one),
+        refusals: refusalsOf(one).map((reason) => ({ reason, ...REASONS[reason] })),
         examples: [...one.examples],
       }
     }),

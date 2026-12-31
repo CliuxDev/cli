@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: Apache-2.0
+import type * as z from 'zod'
+import { sessionOf } from '../account/session.ts'
+import { ask } from '../api/client.ts'
+import type { Me } from '../api/types.ts'
+import { columns } from '../cli/text.ts'
+import type { output as Output } from '../commands/whoami.ts'
+import type { Context } from '../registry.ts'
+
+type Who = z.infer<typeof Output>
+
+export async function run(_input: object, context: Context): Promise<Who> {
+  const session = await sessionOf(context)
+  return { ...(await ask<Me>(context, session, 'GET /me', { command: 'whoami' })), profile: session.profile }
+}
+
+export function show(who: Who, { terminal, words }: Context): void {
+  const { whoami: say } = words
+  const may = [say.reads, who.canWrite && say.writes, who.mayPlugins && say.plugins, who.mayPublish && say.publishes].filter(Boolean).join(', ')
+  terminal.result(
+    columns([
+      [say.account, who.email],
+      [who.signedInWith === 'key' ? say.key : say.computer, who.name],
+      ...(who.profile && who.profile !== who.email ? [[say.profile, who.profile] as const] : []),
+      [say.may, may],
+      [say.until, say.day(who.endsAt)],
+      [say.sites, who.sites.map((one) => one.name).join(', ') || say.none],
+      [say.agencies, who.agencies.map((one) => (one.allSites ? say.withSites(one.name) : one.name)).join(', ') || say.none],
+    ], 0)
+  )
+}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AnyCommand } from '../registry.ts'
+import { takesProfile, type AnyCommand } from '../registry.ts'
 import type { Words } from '../words/index.ts'
 import { flagsOf, type Flag } from './input.ts'
 import { bold, columns, faint } from './text.ts'
@@ -15,7 +15,8 @@ const placeAs = (flag: Flag) => {
 }
 
 const list = (commands: readonly AnyCommand[], words: Words) => columns(commands.map((one) => [bold(one.name), summaryOf(one, words)] as const))
-const shared = (words: Words) => columns([
+const shared = (words: Words, profile = false) => columns([
+  ...(profile ? [['--profile <name>', words.help.shared.profile] as const] : []),
   ['-h, --help', words.help.shared.help],
   ['--json', words.help.shared.json],
   ['--lang <en|tr>', words.help.shared.lang],
@@ -54,7 +55,7 @@ export function commandHelp(command: AnyCommand, words: Words): string {
     ...(named.length ? ['', words.help.flagsTitle, columns(named.map((flag) => [typedAs(flag), meaning(flag)] as const))] : []),
     '',
     words.help.everywhere,
-    shared(words),
+    shared(words, takesProfile(command)),
     '',
     words.help.examples,
     ...command.examples.map((one) => `  ${one}`),

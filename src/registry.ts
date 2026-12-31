@@ -23,6 +23,8 @@ export interface Context {
   /** `cliux`, or how it is reached by somebody who has not installed it. */
   typedAs: string
   json: boolean
+  /** The account named with `--profile`, for a command that takes one. */
+  profile: string | null
   /** With `--json`, one line for each thing that happens in a command that keeps running. */
   event(name: string, data?: Record<string, unknown>): void
 }
@@ -38,6 +40,9 @@ export interface CommandSpec<Input extends z.ZodObject = z.ZodObject, Output ext
   output: Output
   approval: Approval
   needs: Needs
+  /** It takes `--profile` though it asks nothing of an account. */
+  takesProfile?: boolean
+  /** Its own. Those of every command that asks Cliux are added in `refusalsOf`. */
   refusals: readonly Reason[]
   examples: readonly string[]
   /** Loaded when the command runs, so the others cost nothing. */
@@ -46,3 +51,7 @@ export interface CommandSpec<Input extends z.ZodObject = z.ZodObject, Output ext
 
 export const command = <I extends z.ZodObject, O extends z.ZodType>(spec: CommandSpec<I, O>): CommandSpec<I, O> => spec
 export type AnyCommand = CommandSpec<z.ZodObject, z.ZodType>
+
+export const takesProfile = (one: AnyCommand): boolean => one.takesProfile === true || one.needs !== 'nothing'
+const OF_CLIUX: readonly Reason[] = ['usage', 'not_signed_in', 'access_denied', 'place_not_allowed', 'cli_closed', 'upgrade_required', 'rate_limited', 'busy', 'offline', 'server_away', 'outcome_unknown', 'refused']
+export const refusalsOf = (one: AnyCommand): readonly Reason[] => (one.needs === 'nothing' ? one.refusals : [...new Set([...one.refusals, ...OF_CLIUX])])

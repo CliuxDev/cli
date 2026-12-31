@@ -4,7 +4,7 @@ import { flagsOf } from '../cli/input.ts'
 import { meaningOf, summaryOf } from '../cli/help.ts'
 import type { output as Output } from '../commands/completion.ts'
 import { COMMANDS } from '../commands/index.ts'
-import type { Context } from '../registry.ts'
+import { takesProfile, type Context } from '../registry.ts'
 import type { Words } from '../words/index.ts'
 
 type Written = z.infer<typeof Output>
@@ -24,7 +24,7 @@ function choices(words: Words): Map<string, Choice[]> {
       if (!flag.place) add(one.name, { word: `--${flag.name}`, about: meaningOf(one, flag, words) })
       else for (const word of flag.choices ?? []) add(one.name, { word, about: '' })
     }
-    for (const word of ['help', 'json', 'lang'] as const) add(one.name, { word: `--${word}`, about: words.help.shared[word] })
+    for (const word of [...(takesProfile(one) ? (['profile'] as const) : []), 'help', 'json', 'lang'] as const) add(one.name, { word: `--${word}`, about: words.help.shared[word] })
   }
   return after
 }

@@ -5,12 +5,14 @@ import type { Words } from '../words/index.ts'
 import { Refusal } from './refusal.ts'
 
 /** The flags every command takes. They may stand anywhere, before the command too. */
-export const SHARED = ['help', 'json', 'lang', 'version'] as const
+export const SHARED = ['help', 'json', 'lang', 'version', 'profile'] as const
 export interface Shared {
   help: boolean
   json: boolean
   version: boolean
   lang: string | null
+  /** Only for a command that asks Cliux something. */
+  profile: string | null
 }
 
 export interface Flag {
@@ -56,7 +58,7 @@ export function flagsOf(command: AnyCommand): Flag[] {
 
 /** Takes the shared flags out, wherever they stand, and parts the words from the flags of the command. */
 export function splitWords(typed: readonly string[]): { words: string[]; shared: Shared; rest: string[] } {
-  const shared: Shared = { help: false, json: false, version: false, lang: null }
+  const shared: Shared = { help: false, json: false, version: false, lang: null, profile: null }
   const words: string[] = []
   const rest: string[] = []
   for (let i = 0; i < typed.length; i += 1) {
@@ -70,6 +72,8 @@ export function splitWords(typed: readonly string[]): { words: string[]; shared:
     else if ((one === '--version' || one === '-v') && !words.length) shared.version = true
     else if (one === '--lang') shared.lang = typed[(i += 1)] ?? ''
     else if (one.startsWith('--lang=')) shared.lang = one.slice('--lang='.length)
+    else if (one === '--profile') shared.profile = typed[(i += 1)] ?? ''
+    else if (one.startsWith('--profile=')) shared.profile = one.slice('--profile='.length)
     else if (one.startsWith('-') && one !== '-') rest.push(one)
     else if (rest.length) rest.push(one)
     else words.push(one)

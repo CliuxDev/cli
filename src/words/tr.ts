@@ -17,10 +17,16 @@ export const tr: Words = {
     examples: 'Örnekler',
     unless: 'yazılmazsa:',
     more: 'Biri hakkında daha fazlası: cliux <komut> --help',
-    shared: { help: 'Komutun yardımını göster', json: 'Programlar için tek bir JSON belgesiyle cevap ver', lang: 'Bu dilde konuş', version: 'Sürümü göster' },
+    shared: { help: 'Komutun yardımını göster', json: 'Programlar için tek bir JSON belgesiyle cevap ver', lang: 'Bu dilde konuş', version: 'Sürümü göster', profile: 'Yalnız bu komutta şu hesabını kullan' },
   },
 
   commands: {
+    login: { summary: 'Tarayıcında giriş yap', input: { port: 'Tarayıcının geri döneceği port; yazılmazsa boş olan biri' } },
+    logout: { summary: 'Bu bilgisayarın girişini kapat', input: { all: 'Bu bilgisayardaki bütün hesaplar' } },
+    whoami: { summary: 'Hangi hesapla girdiğini ve nereye erişebildiğini göster', input: {} },
+    'profiles list': { summary: 'Bu bilgisayardaki hesapları listele', input: {} },
+    'profiles use': { summary: 'Sonraki komutların kullanacağı hesabı seç', input: { name: 'Hesabın adı' } },
+    'sites list': { summary: 'Bu bilgisayar için seçtiğin siteleri listele', input: { search: 'Yalnız adında bu geçen siteler ve web siteleri' } },
     'plugins init': {
       summary: 'Kendi klasöründe yeni bir eklenti başlat',
       input: { folder: 'Nereye konacağı; yazılmazsa eklentinin adını alır', name: 'Eklentinin adı', kind: 'Ne göstereceği: sayfada bir bileşen, konsolda bir ekran ya da ikisi' },
@@ -81,7 +87,58 @@ export const tr: Words = {
     receiver_refused: ({ status }) => `Programın ${status} cevabını verdi. Cliux yalnız 200 ile 299 arasını teslim edilmiş sayar.`,
     signature_mismatch: ({ why }) => String(why),
     not_healthy: ({ names }) => `Düzeltilecekler: ${names}.`,
+    not_signed_in: () => 'Burada giriş yapmamışsın ya da bu giriş sona ermiş.',
+    login_cancelled: () => 'Tarayıcıda onay verilmedi, giriş yapılmadı.',
+    code_expired: () => 'Tarayıcıdan gelen onay eskimiş ya da daha önce kullanılmış. Yeniden giriş yap.',
+    access_denied: ({ why }) => (why ? String(why) : 'Hesabının orada bunu yapma yetkisi yok.'),
+    place_not_allowed: () => 'Bu girişin o siteye erişimi yok. Yeniden giriş yapıp siteyi seç ya da başka hesap kullan.',
+    cli_closed: ({ why }) => (why ? String(why) : 'Komut satırı şu anda kapalı.'),
+    upgrade_required: ({ minimum }) => `Bu sürüm artık Cliux için eski. En az gereken sürüm: ${minimum}`,
+    rate_limited: ({ seconds }) => `Çok fazla istek.${seconds ? ` ${seconds} saniye sonra yeniden dene.` : ' Bir dakika sonra yeniden dene.'}`,
+    busy: () => 'Orada başka bir komutun hâlâ çalışıyor. Biraz sonra yeniden dene.',
+    offline: ({ why }) => `Cliux'a ulaşılamadı: ${why}`,
+    server_away: ({ status }) => `Cliux beklendiği gibi cevap vermedi (${status}). Birkaç dakika sonra yeniden dene.`,
+    outcome_unknown: () => 'Cevap gelmeden bağlantı koptu; iş yapılmış olabilir. Yeniden yapmadan önce bak.',
+    refused: ({ message }) => String(message),
   },
+
+  login: {
+    open: 'Tarayıcında bu sayfa açılıyor. Bu bilgisayarın nerelere erişebileceğini orada seç:',
+    waits: 'Onayın bekleniyor. Ctrl+C durdurur.',
+    done: (email: string, device: string) => `Giriş yapıldı: ${email}. Bu bilgisayarın Cliux'taki adı: "${device}".`,
+    inFile: 'Bu sistemde anahtarlar için ayrı bir yer yok; anahtarın yalnız senin okuyabildiğin bir dosyada duruyor.',
+  },
+
+  logout: {
+    done: (profile: string) => `Bu bilgisayardaki giriş kapandı: ${profile}`,
+    stillOpen: "Cliux'a haber verilemedi. Bu bilgisayarı oradan da kapat: https://cliux.com/connect/apps",
+  },
+
+  whoami: {
+    account: 'Hesap',
+    computer: 'Bu bilgisayar',
+    key: 'Anahtar',
+    profile: 'Buradaki adı',
+    may: 'Yapabildiği',
+    reads: 'bakmak',
+    writes: 'değiştirmek',
+    plugins: 'eklentileri yönetmek',
+    publishes: 'sormadan yayınlamak',
+    until: 'Bitiş',
+    sites: 'Siteler',
+    agencies: 'Ajanslar',
+    withSites: (agency: string) => `${agency} (bütün siteleriyle)`,
+    none: 'yok',
+    day: (iso: string) => iso.slice(0, 10).split('-').reverse().join('.'),
+  },
+
+  profiles: {
+    none: 'Bu bilgisayarda hesap yok. Giriş yap: cliux login',
+    unknown: (name: string) => `Bu bilgisayarda böyle bir hesap yok: ${name}`,
+    used: (name: string) => `Sonraki komutlar bu hesabı kullanır: ${name}`,
+  },
+
+  sites: { none: 'Uyan site yok.', readOnly: 'yalnız bakılabilir', notPublished: 'yayında değil' },
 
   init: {
     name: 'Eklentinin adı ne?',

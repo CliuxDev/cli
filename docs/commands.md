@@ -2,6 +2,12 @@
 
 Written from the program by `node tools/docs.ts`. The same is in `cliux <command> --help`, and for a program in `cliux commands --json`.
 
+- [`cliux login`](#cliux-login)
+- [`cliux logout`](#cliux-logout)
+- [`cliux whoami`](#cliux-whoami)
+- [`cliux profiles list`](#cliux-profiles-list)
+- [`cliux profiles use`](#cliux-profiles-use)
+- [`cliux sites list`](#cliux-sites-list)
 - [`cliux plugins init`](#cliux-plugins-init)
 - [`cliux plugins dev`](#cliux-plugins-dev)
 - [`cliux plugins check`](#cliux-plugins-check)
@@ -37,6 +43,139 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 | `receiver_refused` | Yes, later |
 | `signature_mismatch` | No, change something first |
 | `not_healthy` | No, change something first |
+| `not_signed_in` | No, change something first |
+| `login_cancelled` | No, change something first |
+| `code_expired` | No, change something first |
+| `access_denied` | No, change something first |
+| `place_not_allowed` | No, change something first |
+| `cli_closed` | No, change something first |
+| `upgrade_required` | No, change something first |
+| `rate_limited` | Yes, later |
+| `busy` | Yes, later |
+| `offline` | Yes, later |
+| `server_away` | Yes, later |
+| `outcome_unknown` | No, change something first |
+| `refused` | No, change something first |
+
+## cliux login
+
+```
+Sign in, in your browser
+
+Usage: cliux login [flags]
+
+Flags
+  --port <value>  The port your browser comes back to; any free one if left out
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux login
+  cliux login --profile work
+```
+
+## cliux logout
+
+```
+Sign this computer out
+
+Usage: cliux logout [flags]
+
+Flags
+  --all  Every account on this computer
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux logout
+  cliux logout --all
+```
+
+## cliux whoami
+
+```
+Show who you are signed in as, and what this may reach
+
+Usage: cliux whoami
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux whoami
+  cliux whoami --json
+```
+
+## cliux profiles list
+
+```
+List the accounts on this computer
+
+Usage: cliux profiles list
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux profiles list
+```
+
+## cliux profiles use
+
+```
+Choose the account the next commands use
+
+Usage: cliux profiles use <name>
+
+  <name>  The name of the account
+
+With every command
+  -h, --help      Show the help of a command
+  --json          Answer with one JSON document, for a program
+  --lang <en|tr>  Speak this language
+  -v, --version   Show the version
+
+Examples
+  cliux profiles use work
+```
+
+## cliux sites list
+
+```
+List the sites you chose for this computer
+
+Usage: cliux sites list [search]
+
+  [search]  Only sites and websites with this in their name
+
+With every command
+  --profile <name>  Use this account of yours, for this one command
+  -h, --help        Show the help of a command
+  --json            Answer with one JSON document, for a program
+  --lang <en|tr>    Speak this language
+  -v, --version     Show the version
+
+Examples
+  cliux sites list
+  cliux sites list bakery --json
+```
 
 ## cliux plugins init
 

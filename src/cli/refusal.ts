@@ -21,6 +21,19 @@ export const REASONS = {
   receiver_refused: { exit: 1, retryable: true },
   signature_mismatch: { exit: 1, retryable: false },
   not_healthy: { exit: 1, retryable: false },
+  not_signed_in: { exit: 1, retryable: false },
+  login_cancelled: { exit: 1, retryable: false },
+  code_expired: { exit: 1, retryable: false },
+  access_denied: { exit: 1, retryable: false },
+  place_not_allowed: { exit: 1, retryable: false },
+  cli_closed: { exit: 1, retryable: false },
+  upgrade_required: { exit: 1, retryable: false },
+  rate_limited: { exit: 1, retryable: true },
+  busy: { exit: 1, retryable: true },
+  offline: { exit: 1, retryable: true },
+  server_away: { exit: 1, retryable: true },
+  outcome_unknown: { exit: 1, retryable: false },
+  refused: { exit: 1, retryable: false },
 } as const satisfies Record<string, { exit: number; retryable: boolean }>
 
 export type Reason = keyof typeof REASONS

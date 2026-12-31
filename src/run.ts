@@ -6,7 +6,7 @@ import { REASONS, Refusal } from './cli/refusal.ts'
 import type { Terminal } from './cli/terminal.ts'
 import { bad, bold } from './cli/text.ts'
 import { VERSION } from './version.ts'
-import type { AnyCommand, Context } from './registry.ts'
+import { takesProfile, type AnyCommand, type Context } from './registry.ts'
 import { isLanguage, LANGUAGES, languageOf, wordsOf } from './words/index.ts'
 
 /** One line of JSON when others follow it, a readable document when it stands alone. */
@@ -31,6 +31,7 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     language,
     typedAs: program.typedAs,
     json: shared.json,
+    profile: shared.profile,
     event(name, data = {}) {
       told += 1
       if (shared.json) terminal.result(json({ event: name, ...data }, true))
@@ -67,6 +68,8 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
       terminal.result(commandHelp(chosen, words))
       return 0
     }
+    if (shared.profile !== null && !takesProfile(chosen)) throw new Refusal('usage', { what: words.usage.unknownFlag('--profile', null) })
+    if (shared.profile === '') throw new Refusal('usage', { what: words.usage.flagValue('--profile') })
     const input = readInput(chosen, found.left, rest, words)
     const work = await chosen.work()
     const data = chosen.output.parse(await work.run(input, context))
