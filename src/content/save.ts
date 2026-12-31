@@ -71,7 +71,9 @@ export function noteDown(folder: string, website: string, now: ReadonlyArray<{ k
       delete saw[seenKey({ kind, id })]
     } else {
       own[id] = rev
-      saw[seenKey({ kind, id })] = { rev, commit: git?.head ?? null }
+      const { asked, rev: before } = saw[seenKey({ kind, id })] ?? {}
+      // Somebody may still say yes to what was asked for.
+      saw[seenKey({ kind, id })] = { rev, commit: git?.head ?? null, ...(asked && before === rev ? { asked } : {}) }
     }
   }
   keepVersions(folder, next)

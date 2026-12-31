@@ -75,9 +75,10 @@ test('each change says when visitors see it, and nothing they see at once goes w
 
   // The new post knows its id and what Cliux made of its title; the other files stayed as they were typed.
   assert.match(it.read('content/posts/bran.md')!, /^---\nid: posts-1\ntitle: Bran\naddress: bran\n/)
+  // A pull in between forgets nothing of that.
+  assert.equal((await it.ask('content', 'pull')).status, 'ok')
   site.yes()
-  assert.deepEqual(states(await it.ask('content', 'diff')), [])
-  // And what is changed after that yes goes on from there.
+  // And what is changed after the yes goes on from there.
   edit(it, 'content/collections/team/items.json', '31', '32')
   assert.deepEqual(states(await it.ask('content', 'diff')), [['Ada', 'here', null]])
 })
