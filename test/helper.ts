@@ -63,7 +63,7 @@ export async function cliux(typed: string[], given: { cwd?: string; env?: Record
   }
 }
 
-/** The same command, whose result or refusal is drawn in every other language as well and has to look right there. */
+/** The same command, whose result or refusal is drawn in every other language as well and has to look right there. Asked with --json nobody sees it drawn, so then it is drawn in all of them. */
 function inEveryLanguage(command: AnyCommand, faults: string[]): AnyCommand {
   const drawn = async (language: Language, context: Context, say: (paper: Paper, words: Words) => void) => {
     const words = wordsOf(language)
@@ -82,10 +82,10 @@ function inEveryLanguage(command: AnyCommand, faults: string[]): AnyCommand {
       return {
         ...work,
         async run(input, context) {
-          const others = context.json ? [] : LANGUAGES.filter((language) => language !== context.language)
+          const others = LANGUAGES.filter((language) => context.json || language !== context.language)
           try {
             const data = await work.run(input, context)
-            for (const language of others) await drawn(language, context, (paper, words) => paper.tell(work.show?.(command.output.parse(data) as never, { ...context, language, words }) ?? []))
+            for (const language of others) await drawn(language, context, (paper, words) => paper.tell(work.show?.(command.output.parse(data) as never, { ...context, json: false, language, words }) ?? []))
             return data
           } catch (error) {
             if (error instanceof Refusal) for (const language of others) await drawn(language, context, (paper, words) => paper.fail({ message: sentenceOf(error, words), next: nextOf(error), stopped: error.reason === 'cancelled' }))

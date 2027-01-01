@@ -20,7 +20,8 @@ export const held = (text: string): string => text.replaceAll(' ', HELD)
   The colours are the terminal's own, so they fit whatever background somebody
   chose. Only the brand has one of its own, as near as the terminal can come.
 */
-const CODES: Record<string, string> = { [MARKS.bold]: '1', [MARKS.faint]: '2', [MARKS.bad]: '31', [MARKS.good]: '32', [MARKS.changed]: '33', [MARKS.brand]: '95', [MARKS.picked]: '7', [MARKS.end]: '0' }
+/** A command in a faint sentence is not faint: bold ends that first. */
+const CODES: Record<string, string> = { [MARKS.bold]: '22;1', [MARKS.faint]: '2', [MARKS.bad]: '31', [MARKS.good]: '32', [MARKS.changed]: '33', [MARKS.brand]: '95', [MARKS.picked]: '7', [MARKS.end]: '0' }
 const BRAND: Record<number, string> = { 8: '38;5;201', 24: '38;2;255;0;243' }
 /** How many bits of colour are shown; `true` for the sixteen every terminal has. */
 export type Colour = boolean | 4 | 8 | 24

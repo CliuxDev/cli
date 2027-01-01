@@ -128,7 +128,7 @@ test('nothing from outside steers the terminal, and no key is printed', () => {
   // With a mark of ours in it, it colours itself and nothing that comes after it.
   assert.equal(shown('Sh\ufdd2op', true), 'Sh\u001b[31mop\u001b[0m')
   assert.equal(shown('Sh\ufdd2op', false), 'Shop')
-  assert.equal(shown(bold('yes'), true), '\u001b[1myes\u001b[0m')
+  assert.equal(shown(bold('yes'), true), '\u001b[22;1myes\u001b[0m')
   assert.equal(shown(bold('yes'), false), 'yes')
   for (const key of ['cxwh_abcdefghijkl', `sk_${'live'}_abcdefghijklmnop`, 'ghp_abcdefghijklmnopqrstuv', `AKIA${'ABCDEFGHIJKLMNOP'}`, 'eyJhbGciOiJF.eyJzdWIiOiJ1.c2lnbmF0dXJl']) assert.equal(shown(`key ${key}.`, false), 'key [hidden].', key)
 })

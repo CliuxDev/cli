@@ -74,6 +74,7 @@ An item is one more { "values": { … } } in content/collections/<name>/items.js
  */
 export const en = {
   failed: 'Not done.',
+  stopped: 'Stopped.',
   next: 'Next:',
 
   yes: 'Yes',

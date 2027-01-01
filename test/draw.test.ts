@@ -194,7 +194,7 @@ test('without colour there is not one colour', async () => {
 
 test('lines end between words, keep their colour and their indent', () => {
   assert.deepEqual(wrapped('one two three', 7).map(unmarked), ['one two', 'three'])
-  assert.deepEqual(wrapped(`  ${bold('one two three')} four`, 9).map((line) => shown(line, true)), ['  \u001b[1mone two\u001b[0m', '  \u001b[1mthree\u001b[0m', '  four'])
+  assert.deepEqual(wrapped(`  ${bold('one two three')} four`, 9).map((line) => shown(line, true)), ['  \u001b[22;1mone two\u001b[0m', '  \u001b[22;1mthree\u001b[0m', '  four'])
   assert.deepEqual(wrapped(`Then: ${typed('cliux publish')}`, 16).map(unmarked), ['Then:', 'cliux publish'])
   assert.deepEqual(wrapped(held('a b c d e f'), 5).map(unmarked), ['a b c', 'd e f'])
   assert.deepEqual(wrapped('漢字漢字 👩\u200d👩\u200d👧👩\u200d👩\u200d👧', 5).map(unmarked), ['漢字', '漢字', '👩\u200d👩\u200d👧👩\u200d👩\u200d👧'])
@@ -203,7 +203,7 @@ test('lines end between words, keep their colour and their indent', () => {
   for (const width of [1, 2, 3, 7, 20]) for (const line of wrapped(`  ${faint('İstanbul’da')}   bir fırın, ${bold('ekmek')} 🍞🍞🍞`, width)) assert.ok(widthOf(line) <= Math.max(width, 3), `${width}: ${unmarked(line)}`)
   assert.equal(unmarked(cut('a long name of a site', 10, '…')), 'a long na…')
   assert.equal(unmarked(cut('https://cliux.com/connect', 10, '…')), 'https://c…')
-  assert.equal(shown(bold(`a ${faint('b')} c`), true), '\u001b[1ma \u001b[2mb\u001b[0m\u001b[1m c\u001b[0m')
+  assert.equal(shown(bold(`a ${faint('b')} c`), true), '\u001b[22;1ma \u001b[2mb\u001b[0m\u001b[22;1m c\u001b[0m')
 })
 
 test('no command writes for itself: what it says is a list, and somebody else decides how it looks', () => {

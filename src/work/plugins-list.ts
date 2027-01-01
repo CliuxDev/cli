@@ -4,7 +4,6 @@ import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Plugins } from '../api/types.ts'
 import { rows, type Row, type Said } from '../cli/blocks.ts'
-import { bad } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/plugins-list.ts'
 import { agencies } from '../plugin/here.ts'
 import { stateSaid } from '../plugin/states.ts'
@@ -29,5 +28,5 @@ export const show = ({ agencies: all }: Listed, { words }: Context): Said =>
     const some = plugins.map(
       ({ slug, name, state, live, latest }): Row => [slug, [name, stateSaid(words, 'plugin', state), live && say.liveIs(live), latest && latest.version !== live && `${latest.version} ${stateSaid(words, 'version', latest.state)}`].filter(Boolean).join(', '), live ? 'on' : 'off']
     )
-    return rows([...(terms.accepted ? [] : [[bad(say.termsWait(terms.url)), '', 'warn'] as const]), ...(some.length ? some : [[say.none, ''] as const])], { head: agency.name })
+    return rows([...(terms.accepted ? [] : [[say.termsWait(terms.url), '', 'warn'] as const]), ...(some.length ? some : [[say.none, ''] as const])], { head: agency.name })
   })

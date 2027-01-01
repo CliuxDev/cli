@@ -25,7 +25,7 @@ export function show({ agency, slug, name, state, stopped, url, versions, listin
   const lines = versions.slice(0, LATEST).flatMap(({ version, state: stands, uploadedAt, note, triedOn }): Row[] => [
     [version, [stateSaid(words, 'version', stands), faint(when(uploadedAt, language)), triedOn.length > 0 && say.triedOn(triedOn.map((site) => site.name).join(', '))].filter(Boolean).join('  '), SIGNS[stands] ?? 'off'],
     // What a reviewer wrote may be several paragraphs, and is read as it was written.
-    ...(note ? note.trim().split('\n').map((line, i): Row => ['', i ? line : bad(line)]) : []),
+    ...(note ? note.trim().split('\n').map((line): Row => ['', line]) : []),
   ])
   const older = versions.length - LATEST
   return [

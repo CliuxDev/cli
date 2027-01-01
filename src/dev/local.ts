@@ -2,10 +2,11 @@
 import { watch } from 'node:fs'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { beside, done } from '../cli/blocks.ts'
+import { beside, done, last } from '../cli/blocks.ts'
 import { openUrl } from '../cli/open-url.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { bold } from '../cli/text.ts'
+import { MOVE } from '../cli/window.ts'
 import type { Context } from '../registry.ts'
 
 /*
@@ -109,5 +110,8 @@ export async function keepOpen(context: Context, { command, port, open, ready, m
     for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => stopped())
   })
   await server.close()
+  // What the terminal writes itself for the two keys would stand in front of the last line.
+  context.terminal.window?.write(MOVE.clearLine)
+  paper.tell([last(context.words.stopped)])
   return server.url
 }

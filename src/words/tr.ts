@@ -63,6 +63,7 @@ Yeni bir öğe, content/collections/<ad>/items.json içine eklenen bir { "values
 const placed = (website: string, site: string) => (website === site ? `"${site}"` : `"${website}" (${site})`)
 export const tr: Words = {
   failed: 'Yapılmadı.',
+  stopped: 'Durdu.',
   next: 'Sıradaki:',
 
   yes: 'Evet',
