@@ -29,6 +29,8 @@ export type Block =
   | { is: 'address'; url: string; to: To }
   /** What comes next, as the last thing that is said. */
   | { is: 'last'; text: string; to: To }
+  /** A text in parts, with room between them wherever it is read. */
+  | { is: 'page'; said: Said; to: To }
   /** Meant for something else than reading: a script, a request. It stays as it is. */
   | { is: 'raw'; text: string }
 
@@ -47,6 +49,7 @@ export const address = (url: string, to: To = 'result'): Block => ({ is: 'addres
 export const nextIs = (words: { next: string }, command: string): Block => last(`${words.next} ${typed(command)}`)
 /** What is said on the way, before the result is there: none of it is the result. */
 export const onTheWay = (said: Said): Said => said.map((one) => (one && 'to' in one ? { ...one, to: 'say' } : one))
+export const page = (said: Said): Block => ({ is: 'page', said, to: 'result' })
 export const raw = (said: string): Block => ({ is: 'raw', text: said })
 interface Listing {
   head?: string

@@ -4,15 +4,19 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import * as z from 'zod'
-import { flagsOf } from '../src/cli/input.ts'
-import { Refusal } from '../src/cli/refusal.ts'
+import { flagsOf, placeName } from '../src/cli/input.ts'
+import { drawnOn } from '../src/cli/draw.ts'
+import { GROUPS, overview } from '../src/cli/help.ts'
+import { nextOf, REASONS, Refusal, type Reason } from '../src/cli/refusal.ts'
 import { plainOn } from '../src/cli/plain.ts'
 import { bold, hide, shown } from '../src/cli/text.ts'
 import type { Terminal } from '../src/cli/terminal.ts'
 import { COMMANDS } from '../src/commands/index.ts'
 import { command, type AnyCommand } from '../src/registry.ts'
 import { run } from '../src/run.ts'
+import { wordsOf } from '../src/words/index.ts'
 import { cliux, emptyFolder } from './helper.ts'
+import { faultsOf, screen } from './screen.ts'
 
 test('what is typed wrong ends with 2, names the word and offers the nearest one', async () => {
   for (const [typed, says, next] of [
@@ -55,12 +59,12 @@ test('where nobody can answer, a question is a missing flag', async () => {
 })
 
 test('every command has its help, every flag its meaning, in both languages', async () => {
-  for (const language of ['en', 'tr']) {
+  for (const language of ['en', 'tr'] as const) {
     for (const one of COMMANDS) {
       const { exit, out } = await cliux([...one.name.split(' '), '--help', '--lang', language])
       assert.equal(exit, 0)
       for (const flag of flagsOf(one)) {
-        const line = out.split('\n').find((text) => text.startsWith('  ') && (flag.place ? new RegExp(`^  [[<]${flag.name}\\b`).test(text) : text.includes(`--${flag.name}`)))
+        const line = out.split('\n').find((text) => text.startsWith('  ') && (flag.place ? text.startsWith(`  ${flag.required ? '<' : '['}${placeName(flag.name, wordsOf(language))}`) : text.includes(`--${flag.name}`)))
         assert.ok(line && /\S {2,}\S/.test(line.trim()), `${one.name} --${flag.name} (${language}): ${line}`)
       }
     }
@@ -130,4 +134,32 @@ test('no command writes to the disk outside the folder it was given', async () =
   const folder = emptyFolder()
   await cliux(['commands'], { cwd: folder, env: { CLIUX_CONFIG_DIR: join(folder, 'config') } })
   assert.deepEqual((await import('node:fs')).readdirSync(folder), [])
+})
+
+test('the first page stays on a small window, names every command, and each belongs to one group', async () => {
+  const first = COMMANDS.map(({ name }) => name.split(' ')[0]!)
+  const known = Object.values(GROUPS).flat() as string[]
+  assert.deepEqual([...new Set(known)].sort(), [...new Set(first)].sort())
+  assert.equal(known.length, new Set(known).size)
+  for (const language of ['en', 'tr'] as const) {
+    const on = screen({ columns: 80, rows: 24 })
+    const words = wordsOf(language)
+    const paper = drawnOn(on.window, words)
+    paper.tell(overview(COMMANDS, words))
+    paper.close()
+    const lines = await on.lines()
+    // The line it was typed on, and the one to type the next on.
+    assert.ok(lines.length <= 22, `${language}: ${lines.length} lines`)
+    const said = lines.map(({ text }) => text.replace(/^│/, '')).join(' ').replace(/\s+/g, ' ')
+    for (const { name } of COMMANDS) for (const word of name.split(' ')) assert.ok(said.includes(word), `${language}: ${name}`)
+    assert.deepEqual(await faultsOf(on, 80, null), [])
+  }
+})
+
+test('what is offered after a refusal can be run', () => {
+  for (const reason of Object.keys(REASONS) as Reason[])
+    for (const what of reason === 'not_found' ? ['website', 'page', 'item', 'version', 'approval', 'form', 'change', 'plugin', 'page_file'] : ['']) {
+      const next = nextOf({ reason, facts: { what }, next: null })
+      if (next) assert.ok(COMMANDS.some(({ name }) => `${next} `.startsWith(`cliux ${name} `)), `${reason}: ${next}`)
+    }
 })

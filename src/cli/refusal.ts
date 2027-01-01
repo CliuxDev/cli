@@ -95,5 +95,29 @@ export class Refusal extends Error {
   }
 }
 
+/** What usually helps, where the one who refused knew of nothing better. Read by people alone. */
+const USUALLY: Partial<Record<Reason, string>> = {
+  check_unavailable: 'cliux doctor',
+  manifest_invalid: 'cliux plugins check',
+  project_invalid: 'cliux link',
+  login_cancelled: 'cliux login',
+  code_expired: 'cliux login',
+  not_signed_in: 'cliux login',
+  read_only: 'cliux login',
+  place_not_allowed: 'cliux login',
+  access_denied: 'cliux whoami',
+  changed_online: 'cliux code diff',
+  older_commit: 'cliux code diff',
+  not_published: 'cliux publish',
+  not_your_site: 'cliux sites list',
+  plan_required: 'cliux open console',
+  publish_failed: 'cliux status',
+  outcome_unknown: 'cliux status',
+  offline: 'cliux doctor',
+}
+const LISTED: Record<string, string> = { website: 'cliux sites list', version: 'cliux versions list', form: 'cliux deliveries list', change: 'cliux changes list', plugin: 'cliux plugins list', page_file: 'cliux code pull', page: 'cliux open editor', item: 'cliux open editor' }
+/** A command worth running after this, or null where the sentence says all there is to do. */
+export const nextOf = ({ reason, facts, next }: Pick<Refusal, 'reason' | 'facts' | 'next'>): string | null => next ?? (reason === 'not_found' ? LISTED[facts.what ?? ''] : USUALLY[reason]) ?? null
+
 /** The sentence of a reason, in the language of this run. */
 export const sentenceOf = ({ reason, facts }: Refusal, words: Words): string => (words.refusals[reason] as (facts: Refusal['facts']) => string)(facts)

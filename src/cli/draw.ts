@@ -30,6 +30,7 @@ export function drawnOn(window: Window, words: Words): Paper {
   let before: 'nothing' | 'gap' | Block['is'] | 'fail' = 'nothing'
   let named = false
   let end: string | null = null
+  const listed = new Set<string>()
   /** Milliseconds somebody has waited since the last thing that was done. */
   let waited = 0
   let busy: { what: string; now: string | null } | null = null
@@ -92,6 +93,20 @@ export function drawnOn(window: Window, words: Words): Paper {
       return
     }
     if (one.is === 'last') return void (end = one.text)
+    if (one.is === 'page') {
+      for (const part of one.said) {
+        if (!part) continue
+        if (named) gap()
+        write(part)
+      }
+      return
+    }
+    // What was listed to be asked about is not listed again when it is done.
+    if (one.is === 'rows' && !one.head) {
+      const list = JSON.stringify(one.rows)
+      if (listed.has(list)) return
+      listed.add(list)
+    }
     if (one.is === 'raw') {
       window.write(...gone(), one.text.endsWith('\n') ? one.text : `${one.text}\n`)
       moving = 0
@@ -109,7 +124,7 @@ export function drawnOn(window: Window, words: Words): Paper {
     else if (one.is === 'rows') beside([...(one.head ? wrapped(headed(one.head), width()) : []), ...rowLines(one, width() - (one.head ? 2 : 0), signs).map((line) => (one.head ? `  ${line}` : line))])
     else if (one.is === 'patch') beside(patchLines(one, width(), EDGE, signs))
     // Too long for its line it stands at the edge, where a terminal still takes it for one address.
-    else if (one.is === 'address') put(widthOf(one.url) <= width() ? `${rail}  ${bold(one.url)}` : bold(one.url))
+    else if (one.is === 'address') put(widthOf(one.url) <= width() ? `${rail}  ${bold(one.url)}` : faint(one.url))
     before = one.is
   }
 
@@ -147,7 +162,7 @@ export function drawnOn(window: Window, words: Words): Paper {
   return {
     tell,
     warn: (text) => tell([{ is: 'text', text, to: 'say' }]),
-    async during(what, work) {
+    async during(what, work, aloud) {
       if (busy) return work()
       busy = { what, now: null }
       const from = window.now()
@@ -156,7 +171,8 @@ export function drawnOn(window: Window, words: Words): Paper {
         return await work()
       } finally {
         rest()
-        waited += Math.max(window.now() - from, 1)
+        // How long a person took says nothing about the work.
+        waited = aloud ? 0 : waited + Math.max(window.now() - from, 1)
         busy = null
       }
     },

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { typed } from '../cli/text.ts'
 import { KINDS } from '../content/kinds.ts'
+import { whyOf } from './why.ts'
 
 type Facts = Record<string, string | number>
+/** A website that is called what its site is called is named once. */
+const placed = (website: string, site: string) => (website === site ? `"${site}"` : `"${website}" of ${site}`)
 const many = (count: number, one: string, more = `${one}s`) => `${count} ${count === 1 ? one : more}`
 
 // What the same flag means in every command that takes it.
@@ -26,6 +29,13 @@ const NOT_FOUND = {
   plugin: 'The agency has no plugin by that id.',
   page_file: 'A file belongs to no page of the website. `cliux code pull` lists the file each page has.',
 }
+
+/** Why a file could not be written, and why Cliux could not be reached: what the codes of a computer mean. */
+const NO_ACCESS = 'you may not write there. Change who may, or use another folder'
+const NOT_WRITTEN = { EACCES: NO_ACCESS, EPERM: NO_ACCESS, EROFS: 'nothing can be written on that disk. Use another folder', ENOSPC: 'the disk is full. Make room and run it again', ENOTDIR: 'a file has the name of one of its folders. Move it away', EISDIR: 'a folder has this name. Move it away', link: 'a link there leads somewhere else. Put a folder in its place', moved: 'it was changed a moment ago' }
+const NO_NAME = 'its address could not be looked up'
+const BETWEEN = 'something on this network stands in between. Put its certificate into a file and name it in NODE_EXTRA_CA_CERTS'
+const NOT_REACHED = { ENOTFOUND: NO_NAME, EAI_AGAIN: NO_NAME, ENETUNREACH: 'there is no network', EHOSTUNREACH: 'there is no network', ETIMEDOUT: 'it took too long', UND_ERR_CONNECT_TIMEOUT: 'it took too long', ECONNREFUSED: 'the connection was refused', ECONNRESET: 'the connection broke', UND_ERR_SOCKET: 'the connection broke', SELF_SIGNED_CERT_IN_CHAIN: BETWEEN, DEPTH_ZERO_SELF_SIGNED_CERT: BETWEEN, UNABLE_TO_GET_ISSUER_CERT_LOCALLY: BETWEEN, UNABLE_TO_VERIFY_LEAF_SIGNATURE: BETWEEN }
 
 const HISTORY = {
   no_git: () => 'this folder is in no Git repository, or in one without a commit.',
@@ -113,7 +123,12 @@ export const en = {
     everywhere: 'With every command',
     examples: 'Examples',
     unless: 'if left out:',
+    value: 'value',
+    /** What stands on the line without a flag, by its name in the program. */
+    places: { change: 'change', deliveries: 'deliveries', files: 'files', folder: 'folder', form: 'form', name: 'name', page: 'page', search: 'search', shell: 'shell', source: 'source', url: 'url', version: 'version', what: 'what' } as Record<string, string>,
     more: `More about one: ${typed('cliux <command> --help')}`,
+    list: `A line about each: ${typed('cliux commands')}`,
+    groups: { start: 'Start', code: 'Code', content: 'Content', live: 'Going live', plugins: 'Plugins', records: 'Records', tools: 'Tools' },
     /** What the number under `approval` means, for whoever reads the list of commands as a program. */
     approval: {
       1: 'Reads, or changes only a draft or this computer. It asks nothing.',
@@ -301,17 +316,17 @@ export const en = {
     check_unavailable: ({ why }: Facts) => `It could not be checked: ${why}`,
     folder_not_empty: ({ folder }: Facts) => `There is something in ${folder} already. Name another folder.`,
     folder_missing: ({ folder }: Facts) => `There is no folder ${folder}.`,
-    cannot_write: ({ file, why }: Facts) => `${file} could not be written: ${why}`,
+    cannot_write: ({ file, why }: Facts) => `${file} could not be written: ${whyOf(NOT_WRITTEN, why)}.`,
     manifest_invalid: ({ why }: Facts) => `manifest.json cannot be used yet: ${why}`,
-    port_in_use: ({ port }: Facts) => `Another program uses port ${port}.`,
+    port_in_use: ({ port }: Facts) => `Another program uses port ${port}. Close it, or name another port with --port.`,
     not_local: ({ url }: Facts) => `${url} is not on this computer. A test delivery goes to localhost only.`,
-    no_answer: ({ url, why }: Facts) => `Nothing answered at ${url}: ${why}`,
+    no_answer: ({ url, why }: Facts) => `Nothing answered at ${url}: ${whyOf(NOT_REACHED, why)}. Start your program first.`,
     receiver_refused: ({ status }: Facts) => `Your program answered ${status}. Cliux counts only 200 to 299 as received.`,
     signature_mismatch: ({ why }: Facts) => String(why),
     not_healthy: ({ names }: Facts) => `To put right: ${names}.`,
     not_linked: () => 'This folder is not linked to a website yet. Link it, or name one with --site.',
     linked_elsewhere: ({ file }: Facts) => `This folder holds the code of another website. Use another folder, or delete ${file} first.`,
-    project_invalid: ({ file, why }: Facts) => `${file} cannot be used: ${why}`,
+    project_invalid: ({ file, why }: Facts) => `${file} cannot be used: ${why}. Put it back as it was, or delete it and begin anew.`,
     local_changes: ({ count, what }: Facts) => `${what === 'entry' ? many(Number(count), 'entry was', 'entries were') : many(Number(count), 'file was', 'files were')} changed here and on Cliux. Nothing was written. Look at the difference, then take what is on Cliux with --overwrite, or send yours.`,
     unsafe_name: ({ name }: Facts) => `A module on Cliux is called "${name}", and this computer cannot keep a file by that name beside the others. Rename it in the code panel. Nothing was written.`,
     changed_online: ({ count, what }: Facts) => `${what === 'entry' ? `${many(Number(count), 'entry was', 'entries were')} changed` : count ? `${many(Number(count), 'file was', 'files were')} changed` : 'It was changed'} on Cliux, and what is here does not have that yet. Nothing was sent.`,
@@ -319,15 +334,15 @@ export const en = {
     history_needed: ({ how, commit }: Facts) => `It cannot be told whether yours is newer than what is on Cliux: ${HISTORY[how as keyof typeof HISTORY](String(commit))} Nothing was sent.`,
     live_change: ({ count }: Facts) => `${many(Number(count), 'of these takes', 'of these take')} effect at once, without a publish. Nothing was changed. If that is what you want, add --allow-live.`,
     partly_sent: ({ why, done, left }: Facts) => `It stopped part of the way: ${why} Done: ${done}. Not done: ${left}. Run it again to send the rest.`,
-    module_in_use: ({ module, files }: Facts) => `${module} is still imported by: ${files}. Nothing was sent.`,
+    module_in_use: ({ module, files }: Facts) => `${module} is still imported by: ${files}. Take the import out there first. Nothing was sent.`,
     too_large: ({ what, file, kb, most }: Facts) => (what === 'file' ? `${file} is ${kb} KB. One file holds ${most} KB at most. Nothing was sent.` : `That is more than ${most} KB at once. Name some of the files, and send the others after them.`),
-    unsupported_page: () => 'The pages of this website are made in a way the command line cannot work with yet.',
+    unsupported_page: () => 'The pages of this website are made in a way the command line cannot work with yet. Change them in the editor.',
     stopped_at: ({ website, why, done, left }: Facts) => `It stopped at "${website}": ${why} Done before it: ${done}. Not done: ${left}.`,
     site_unconfirmed: ({ site }: Facts) => `Nothing on "${site}" was ever changed from this computer. Link its folder first, so that it is certain which site is meant.`,
     not_signed_in: () => 'You are not signed in here, or this sign-in has ended.',
     login_cancelled: () => 'Nobody said yes in the browser, so you are not signed in.',
     code_expired: () => 'The yes from the browser was too old or used before. Sign in again.',
-    access_denied: ({ message }: Facts) => String(message ?? 'Your account may not do this there.'),
+    access_denied: ({ message }: Facts) => String(message ?? 'Your account may not do this there. Whoever the place belongs to can allow it.'),
     read_only: () => 'You let this computer only look. Sign in again and allow changes.',
     place_closed: () => 'The command line is switched off there. Whoever the place belongs to can switch it on, on the command line page of its settings.',
     place_not_allowed: () => 'This sign-in may not reach that place. Sign in again and choose it, or use another account.',
@@ -341,20 +356,20 @@ export const en = {
     not_your_site: () => 'A version can be tried only on a site of the agency that makes the plugin.',
     listing_incomplete: ({ url, missing }: Facts) => `What the market shows about the plugin is not finished:\n  ${missing}\nIt is filled in here: ${url}`,
     not_approved_yet: () => 'Only a version the Cliux review team approved can go live.',
-    plan_required: () => 'The plan of this site does not include being online.',
+    plan_required: () => 'The plan of this site does not include being online. Another plan is chosen on Cliux.',
     version_gone: () => 'That earlier version is no longer kept.',
     changed_since: () => 'Somebody has changed this since, so it stays as they left it.',
     already_undone: () => 'That change was taken back before.',
-    cannot: ({ message }: Facts) => String(message),
+    cannot: ({ message }: Facts) => String(message ?? 'That cannot be done there as things are now.'),
     declined: () => 'You said no on Cliux, so nothing was done.',
-    not_approved: ({ why }: Facts) => `It no longer waits for you, and nothing was done.${why ? ` ${why}` : ''}`,
+    not_approved: ({ why }: Facts) => `It no longer waits for you, and nothing was done.${why ? ` ${why}` : ''} Run it again if you still want it.`,
     publish_failed: ({ why }: Facts) => `It did not go live. ${why || 'Visitors still see the website as it was.'}`,
     wait_timeout: ({ minutes }: Facts) => `Nobody decided within ${many(Number(minutes), 'minute')}. It still waits for you on Cliux.`,
-    cli_closed: () => 'The command line is switched off at the moment.',
+    cli_closed: () => 'The command line is switched off at the moment. Try again later.',
     upgrade_required: ({ minimum }: Facts) => `This version is too old for Cliux now. It takes ${minimum} or newer.`,
     rate_limited: ({ seconds }: Facts) => `Too many requests.${seconds ? ` Try again in ${many(Number(seconds), 'second')}.` : ' Try again in a minute.'}`,
     busy: () => 'Another command of yours is still at work there. Try again in a moment.',
-    offline: ({ why }: Facts) => `Cliux could not be reached: ${why}`,
+    offline: ({ why }: Facts) => `Cliux could not be reached: ${whyOf(NOT_REACHED, why)}. Look at your connection and try again.`,
     server_away: ({ status }: Facts) => `Cliux did not answer as it should${status ? ` (${status})` : ''}. Try again in a few minutes.`,
     outcome_unknown: () => 'The connection broke before the answer came, so it may have happened. Look before you do it again.',
     refused: ({ message }: Facts) => String(message),
@@ -412,7 +427,7 @@ export const en = {
   },
 
   link: {
-    done: (website: string, site: string, file: string) => `This folder is for "${website}" of ${site}. It is written in ${file}; keep it with your files.`,
+    done: (website: string, site: string, file: string) => `This folder is for ${placed(website, site)}. It is written in ${file}; keep it with your files.`,
     readOnly: 'This computer may only look at it.',
     above: 'That file is in a folder above this one, and every folder below it is for the same website.',
   },
@@ -463,7 +478,7 @@ export const en = {
   },
 
   publish: {
-    title: (website: string, site: string) => `Goes live on "${website}" of ${site}`,
+    title: (website: string, site: string) => `Goes live on ${placed(website, site)}`,
     approve: 'Read it and approve it on Cliux. Nothing goes live before that:',
     waits: 'Waiting for your decision. Ctrl+C stops the waiting, not the request.',
     openUntil: (until: string) => `Open until ${until}`,
@@ -531,7 +546,7 @@ export const en = {
   },
 
   local: {
-    ready: (website: string, site: string) => `"${website}" of ${site}, with the code of this folder, is at`,
+    ready: (website: string, site: string) => `${placed(website, site)}, with the code of this folder, is at`,
     stop: 'It follows every change you save here, and saves nothing on Cliux. Ctrl+C stops it.',
     still: 'The design is what is saved on Cliux. Apps such as the shop, bookings and forms, and the phone menu, do not work in this view.',
     changed: (errors: number) => (errors ? `Changed. ${many(errors, 'thing')} to put right:` : 'Changed.'),
@@ -630,7 +645,7 @@ export const en = {
 
   content: {
     kinds: { posts: 'Posts', collections: 'Items', products: 'Products', translations: 'Translations', redirects: 'Moved addresses', menu: 'Menu', seo: 'Search results', theme: 'Look' },
-    pullTitle: (website: string, site: string) => `The content of "${website}" of ${site}`,
+    pullTitle: (website: string, site: string) => `The content of ${placed(website, site)}`,
     did: { written: (count: number) => `${count} brought here`, whole: 'brought here', removed: (count: number) => `${count} deleted here`, kept: (count: number) => `${count} only changed here`, same: (count: number) => `${count} the same` },
     kept: 'changed here, left as it is',
     removed: 'no longer on Cliux, deleted here',
@@ -641,7 +656,7 @@ export const en = {
     will: { now: 'Takes effect at once, without a publish:', approval: 'Waits for your approval on Cliux, then visitors see it:', publish: 'Visitors see after the next publish:', draft: 'Saved as a draft, which you publish on Cliux:' },
     done: { now: 'In effect already:', approval: 'Waits for your approval:', publish: `Visitors see it after: ${typed('cliux publish')}`, draft: 'Saved as a draft. You publish it on Cliux:' },
     approved: 'Approved, and visitors see it:',
-    sentTitle: (website: string, site: string) => `Sent to "${website}" of ${site}`,
+    sentTitle: (website: string, site: string) => `Sent to ${placed(website, site)}`,
     question: (count: number) => `Send ${many(count, 'entry', 'entries')}?`,
     questionLive: (count: number) => `${many(count, 'of these takes', 'of these take')} effect at once, without a publish. Send them too?`,
     refused: 'Cliux did not take:',
@@ -671,8 +686,8 @@ export const en = {
   },
 
   sync: {
-    pullTitle: (website: string, site: string) => `The code of "${website}" of ${site}`,
-    pushTitle: (website: string, site: string) => `To "${website}" of ${site}`,
+    pullTitle: (website: string, site: string) => `The code of ${placed(website, site)}`,
+    pushTitle: (website: string, site: string) => `To ${placed(website, site)}`,
     did: { written: 'brought here', removed: 'deleted here, it is no longer on Cliux', kept: 'only changed here, left as it is', same: '', conflict: 'changed here and on Cliux' },
     moved: (was: string) => `was ${was}, it has another name on Cliux now`,
     same: (count: number) => `${many(count, 'file')} already the same.`,
@@ -687,8 +702,8 @@ export const en = {
     what: { changed: 'changed', new: 'new', deleted: 'deleted' },
     question: (count: number, websites: string) => `Send ${many(count, 'file')} to ${websites}?`,
     nothingToSend: 'Nothing would be sent.',
-    sent: (count: number, website: string, site: string) => `Sent to "${website}" of ${site}: ${many(count, 'file')}.`,
-    nothingNew: (website: string, site: string) => `"${website}" of ${site} has all of it already.`,
+    sent: (count: number, website: string, site: string) => `Sent to ${placed(website, site)}: ${many(count, 'file')}.`,
+    nothingNew: (website: string, site: string) => `${placed(website, site)} has all of it already.`,
     behind: (website: string, files: string, command = 'code pull') => `Newer on "${website}" than here, and left alone: ${files}. Bring them with: ${typed(`cliux ${command}`)}`,
     notLive: `It is saved. Visitors see it after: ${typed('cliux publish')}`,
     notLiveThere: 'It is saved. Visitors see it after:',
@@ -707,7 +722,7 @@ export const en = {
 
   archive: {
     first: 'An archive is for keeping and reading. Cliux has no way to put one back, so do not delete a site because you have it.',
-    done: (website: string, site: string, folder: string) => `"${website}" of ${site} is in ${folder}`,
+    done: (website: string, site: string, folder: string) => `${placed(website, site)} is in ${folder}`,
     pages: 'Pages',
     code: 'Code',
     undrawn: (names: string) => `Named, but with no design to keep, because nobody has made them yet or they are made in another way: ${names}`,
@@ -781,5 +796,10 @@ This is a copy to keep and to read. It cannot be put back, and pictures are in i
     },
   },
 
-  doctor: { cliux: 'cliux', node: 'Node', system: 'System', files: 'Files of the program', settings: 'Folder for settings', language: 'Language', terminal: 'Terminal', proxy: 'Proxy', certificates: 'Extra certificates' },
+  doctor: {
+    whole: (count: string) => `${count} files, all as they were packed`,
+    found: { none: 'none', interactive: 'somebody can answer', 'not interactive': 'nobody can answer' } as Record<string, string>,
+    mend: { node: 'Install Node 22.12 or newer.', files: 'They are not as they were packed: install the program again.', settings: 'Nothing can be written there: change who may.', certificates: 'There is no such file: see what NODE_EXTRA_CA_CERTS says.' } as Record<string, string>,
+    checks: { cliux: 'cliux', node: 'Node', system: 'System', files: 'Files of the program', settings: 'Folder for settings', language: 'Language', terminal: 'Terminal', proxy: 'Proxy', certificates: 'Extra certificates' } as Record<string, string>,
+  },
 }

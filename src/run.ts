@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { silentOn } from './cli/blocks.ts'
 import { reportCrash } from './cli/crash.ts'
-import { commandHelp, groupHelp, overview } from './cli/help.ts'
+import { onTheWay, silentOn, type Said } from './cli/blocks.ts'
+import { commandHelp, everything, groupHelp, overview } from './cli/help.ts'
 import { nearest, readInput, splitWords } from './cli/input.ts'
-import { REASONS, Refusal, sentenceOf } from './cli/refusal.ts'
+import { nextOf, REASONS, Refusal, sentenceOf } from './cli/refusal.ts'
 import type { Terminal } from './cli/terminal.ts'
 import { unmarked } from './cli/text.ts'
 import { VERSION } from './version.ts'
@@ -26,6 +26,13 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
   const language = languageOf(shared.lang, terminal.env)
   const words = wordsOf(language)
   const paper = shared.json ? silentOn(terminal) : terminal.paper(words)
+  /** What is asked about the program itself is for a person, whatever else is on the line. */
+  const beside = shared.json ? terminal.paper(words) : paper
+  const help = (said: Said): number => {
+    beside.tell(said)
+    beside.close()
+    return 0
+  }
   let told = 0
   const context: Context = {
     terminal,
@@ -52,25 +59,18 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     const found = commandIn(typedWords, commands)
     if (!found) {
       if (!typedWords.length && !rest.length) {
-        terminal.result(overview(commands, words))
-        return 0
+        return help(terminal.window ? overview(commands, words) : everything(commands, words))
       }
       const group = commands.filter((one) => one.name.startsWith(`${typedWords[0]} `))
       if (group.length && typedWords.length === 1) {
-        if (shared.help) {
-          terminal.result(groupHelp(typedWords[0]!, group, words))
-          return 0
-        }
-        terminal.say(groupHelp(typedWords[0]!, group, words))
+        if (shared.help) return help(groupHelp(typedWords[0]!, group, words))
+        beside.tell(onTheWay(groupHelp(typedWords[0]!, group, words)))
         throw new Refusal('usage', { what: words.usage.groupAlone(typedWords[0]!) })
       }
       throw unknownCommand(typedWords, commands, words)
     }
     chosen = found.command
-    if (shared.help) {
-      terminal.result(commandHelp(chosen, words))
-      return 0
-    }
+    if (shared.help) return help(commandHelp(chosen, words))
     if (shared.profile !== null && !takesProfile(chosen)) throw new Refusal('usage', { what: words.usage.unknownFlag('--profile', null) })
     if (shared.profile === '') throw new Refusal('usage', { what: words.usage.flagValue('--profile') })
     const input = readInput(chosen, found.left, rest, words)
@@ -91,7 +91,8 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
       terminal.result(json({ status: 'failed', reason: refusal.reason, message, next, retryable, requestId: null, ...(refusal.data === undefined ? {} : { data: refusal.data }) }, told > 0))
     } else {
       if (refusal.data !== undefined && chosen) paper.tell((await chosen.work()).show?.(refusal.data as never, context) ?? [])
-      paper.fail({ message, next, stopped: refusal.reason === 'cancelled' })
+      // A program is told only what was worked out for this very case.
+      paper.fail({ message, next: next ?? nextOf(refusal), stopped: refusal.reason === 'cancelled' })
       paper.close()
     }
     return exit

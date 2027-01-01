@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import about from '../packages/cli/package.json' with { type: 'json' }
 import { commandHelp, moreOf, summaryOf, takesOf, usageOf } from '../src/cli/help.ts'
+import { textOf } from '../src/cli/plain.ts'
 import { REASONS } from '../src/cli/refusal.ts'
 import { shown } from '../src/cli/text.ts'
 import { COMMANDS } from '../src/commands/index.ts'
@@ -41,7 +42,7 @@ ${Object.entries(words.help.approval).map(([level, means]) => `${level}. ${means
 |---|---|
 ${Object.entries(REASONS).map(([reason, { retryable }]) => `| \`${reason}\` | ${retryable ? 'Yes, later' : 'No, change something first'} |`).join('\n')}
 
-${COMMANDS.map((one) => `## cliux ${one.name}\n\n\`\`\`\n${shown(commandHelp(one, words), false)}\n\`\`\`\n`).join('\n')}`
+${COMMANDS.map((one) => `## cliux ${one.name}\n\n\`\`\`\n${shown(textOf(commandHelp(one, words)), false)}\n\`\`\`\n`).join('\n')}`
 }
 
 /** The files docs/github.md shows, by the name each has in a repository. */

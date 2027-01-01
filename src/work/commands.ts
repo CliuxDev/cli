@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import * as z from 'zod'
-import { raw, type Said } from '../cli/blocks.ts'
+import type { Said } from '../cli/blocks.ts'
 import { flagsOf } from '../cli/input.ts'
-import { commandHelp, groupHelp, meaningOf, moreOf, overview, summaryOf, usageOf } from '../cli/help.ts'
+import { commandHelp, everything, groupHelp, meaningOf, moreOf, summaryOf, usageOf } from '../cli/help.ts'
 import { Refusal, REASONS } from '../cli/refusal.ts'
 import type { input as Input, output as Output } from '../commands/commands.ts'
 import { COMMANDS } from '../commands/index.ts'
@@ -53,7 +53,7 @@ function wholeOf(one: AnyCommand): Partial<Listed['commands'][number]> {
 }
 
 export function show({ commands }: Listed, { words }: Context): Said {
-  if (commands.length === COMMANDS.length) return [raw(overview(COMMANDS, words))]
+  if (commands.length === COMMANDS.length) return everything(COMMANDS, words)
   const shown = COMMANDS.filter(({ name }) => commands.some((one) => one.name === name))
-  return [raw(shown.length === 1 ? commandHelp(shown[0]!, words) : groupHelp(shown[0]!.name.split(' ')[0]!, shown, words))]
+  return shown.length === 1 ? commandHelp(shown[0]!, words) : groupHelp(shown[0]!.name.split(' ')[0]!, shown, words)
 }

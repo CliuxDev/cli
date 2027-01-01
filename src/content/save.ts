@@ -34,7 +34,7 @@ export function putFiles(folder: string, puts: readonly Put[], read: Map<string,
   for (const [file, entries] of byFile) {
     if (!entries.some(({ fresh }) => fresh)) continue
     // Somebody saved it since it was read, and their hands come first.
-    if (read.has(file) && existsSync(join(folder, file)) && revOf(readFileSync(join(folder, file), 'utf8')) !== read.get(file)) throw new Refusal('cannot_write', { file, why: 'it was changed a moment ago' })
+    if (read.has(file) && existsSync(join(folder, file)) && revOf(readFileSync(join(folder, file), 'utf8')) !== read.get(file)) throw new Refusal('cannot_write', { file, why: 'moved' })
     const stay = entries.filter(({ data }) => data !== null)
     if (!stay.length) {
       removeInside(folder, file)

@@ -58,4 +58,7 @@ function canWrite(folder: string): boolean {
   }
 }
 
-export const show = ({ checks }: Examined, { words }: Context): Said => [rows(checks.map(({ name, ok, found }) => [(words.doctor as unknown as Record<string, string>)[name]!, found, ok ? 'good' : 'bad'] as const), { signs: 'always' })]
+export function show({ checks }: Examined, { words: { doctor: say } }: Context): Said {
+  const said = ({ name, ok, found }: Check) => (!ok ? [found, say.mend[name]].join('. ') : name === 'files' ? say.whole(found) : found.split(', ').map((one) => say.found[one] ?? one).join(', '))
+  return [rows(checks.map((one) => [say.checks[one.name]!, said(one), one.ok ? 'good' : 'bad'] as const), { signs: 'always' })]
+}

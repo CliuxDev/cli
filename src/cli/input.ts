@@ -56,6 +56,9 @@ export function flagsOf(command: AnyCommand): Flag[] {
   })
 }
 
+/** What a place on the line is called where a person reads it. */
+export const placeName = (name: string, words: Words): string => words.help.places[name]!
+
 /** Takes the shared flags out, wherever they stand, and parts the words from the flags of the command. */
 export function splitWords(typed: readonly string[]): { words: string[]; shared: Shared; rest: string[] } {
   const shared: Shared = { help: false, json: false, version: false, lang: null, profile: null }
@@ -116,7 +119,7 @@ export function readInput(command: AnyCommand, left: string[], rest: string[], w
   if (read.success) return read.data
   const issue = read.error.issues[0]!
   const flag = flags.find((one) => one.key === issue.path[0])
-  const name = flag ? (flag.place ? `<${flag.name}>` : `--${flag.name}`) : String(issue.path[0] ?? '')
+  const name = flag ? (flag.place ? `<${placeName(flag.name, words)}>` : `--${flag.name}`) : String(issue.path[0] ?? '')
   if (flag && raw[flag.key] === undefined) throw usage(words.usage.missing(name))
   throw usage(flag?.choices ? words.usage.oneOf(name, flag.choices.join(', ')) : words.usage.badValue(name, String(raw[flag?.key ?? ''] ?? '')))
 }

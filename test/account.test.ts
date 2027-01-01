@@ -54,7 +54,7 @@ test('a no, an old code and a closed door are three different answers', async ()
   assert.deepEqual(to, [`${it.server.url}/connect/cli/done?declined`, `${it.server.url}/connect/cli/done`])
   const closed = await computer({ 'GET /about': () => ({ status: 503, error: { code: 'cli_closed', message: 'Closed.' } }) })
   const said = await closed.run('login')
-  assert.deepEqual([said.exit, said.err.trim()], [1, 'Not done. The command line is switched off at the moment.'])
+  assert.deepEqual([said.exit, said.err.trim()], [1, 'Not done. The command line is switched off at the moment. Try again later.'])
 })
 
 test('the browser of this computer alone can answer', async () => {

@@ -3,6 +3,7 @@ import { typed } from '../cli/text.ts'
 import { KINDS } from '../content/kinds.ts'
 import type { Words } from './index.ts'
 import { findingInTurkish } from './tr-findings.ts'
+import { whyOf } from './why.ts'
 
 const SITE = 'Bu klasörün sitesi yerine kullanılacak site; adı ya da kimliği'
 const WEBSITE = 'Web sitesi; adı ya da kimliği'
@@ -24,6 +25,11 @@ const NOT_FOUND = {
   plugin: 'Ajansın bu kimlikte bir eklentisi yok.',
   page_file: 'Web sitesinin hiçbir sayfasına ait olmayan bir dosya var. Her sayfanın dosyasını `cliux code pull` listeler.',
 }
+const NO_ACCESS = 'oraya yazma izniniz yok. İzni değiştirin ya da başka bir klasör kullanın'
+const NOT_WRITTEN = { EACCES: NO_ACCESS, EPERM: NO_ACCESS, EROFS: 'o diske hiçbir şey yazılamıyor. Başka bir klasör kullanın', ENOSPC: 'disk dolu. Yer açıp komutu yeniden çalıştırın', ENOTDIR: 'klasörlerinden birinin adını bir dosya taşıyor. Onu başka yere alın', EISDIR: 'bu adda bir klasör var. Onu başka yere alın', link: 'oradaki bir bağlantı başka yere gidiyor. Yerine gerçek bir klasör koyun', moved: 'az önce değiştirildi' }
+const NO_NAME = 'adresi bulunamadı'
+const BETWEEN = 'bu ağda araya giren bir şey var. Onun sertifikasını bir dosyaya koyun ve dosyanın adını NODE_EXTRA_CA_CERTS değerine yazın'
+const NOT_REACHED = { ENOTFOUND: NO_NAME, EAI_AGAIN: NO_NAME, ENETUNREACH: 'ağ bağlantısı yok', EHOSTUNREACH: 'ağ bağlantısı yok', ETIMEDOUT: 'çok uzun sürdü', UND_ERR_CONNECT_TIMEOUT: 'çok uzun sürdü', ECONNREFUSED: 'bağlantı geri çevrildi', ECONNRESET: 'bağlantı koptu', UND_ERR_SOCKET: 'bağlantı koptu', SELF_SIGNED_CERT_IN_CHAIN: BETWEEN, DEPTH_ZERO_SELF_SIGNED_CERT: BETWEEN, UNABLE_TO_GET_ISSUER_CERT_LOCALLY: BETWEEN, UNABLE_TO_VERIFY_LEAF_SIGNATURE: BETWEEN }
 const HISTORY = {
   no_git: () => 'bu klasör bir Git deposunda değil ya da depoda henüz commit yok.',
   uncommitted: () => "Cliux'taki kod, o hâliyle hiç commit edilmemiş bir değişiklikten gönderilmiş.",
@@ -53,6 +59,8 @@ code/public/ içindeki yeni bir dosya yeni bir modüldür. Sayfa ise editörde a
 Yeni bir öğe, content/collections/<ad>/items.json içine eklenen bir { "values": { … } } satırıdır; neleri tutabileceğini yanındaki fields.json söyler. Bir ürün content/products/<ad>.json dosyasıdır ve oradaki ötekiler gibi yazılır. Bir yazıdaki [[keep …]] satırı, düz metnin tutamadığı bir şeyin yeridir; olduğu yerde bırakın.`,
 }
 
+/** A website that is called what its site is called is named once. */
+const placed = (website: string, site: string) => (website === site ? `"${site}"` : `"${website}" (${site})`)
 export const tr: Words = {
   failed: 'Yapılmadı.',
   next: 'Sıradaki:',
@@ -100,7 +108,11 @@ export const tr: Words = {
     everywhere: 'Her komutla',
     examples: 'Örnekler',
     unless: 'yazılmazsa:',
+    value: 'değer',
+    places: { change: 'değişiklik', deliveries: 'gönderimler', files: 'dosyalar', folder: 'klasör', form: 'form', name: 'ad', page: 'sayfa', search: 'arama', shell: 'kabuk', source: 'kaynak', url: 'adres', version: 'sürüm', what: 'hangisi' },
     more: `Biri hakkında daha fazlası: ${typed('cliux <komut> --help')}`,
+    list: `Hepsi, birer cümleyle: ${typed('cliux commands')}`,
+    groups: { start: 'Başlangıç', code: 'Kod', content: 'İçerik', live: 'Yayın', plugins: 'Eklenti', records: 'Kayıtlar', tools: 'Araçlar' },
     approval: {
       1: 'Okur ya da yalnız bir taslağı veya bu bilgisayarı değiştirir. Hiçbir şey sormaz.',
       2: 'Neyi değiştireceğini gösterir ve sorar; --yes cevap yerine geçer. Bu bilgisayardan bir site ilk kez değiştirilirken site ayrıca sorulur; bunu --yes değil, adıyla verilen `cliux link` cevaplar.',
@@ -287,17 +299,17 @@ export const tr: Words = {
     check_unavailable: ({ why }) => `Denetlenemedi: ${why}`,
     folder_not_empty: ({ folder }) => `${folder} klasörü boş değil. Başka bir klasör adı verin.`,
     folder_missing: ({ folder }) => `${folder} diye bir klasör yok.`,
-    cannot_write: ({ file, why }) => `${file} yazılamadı: ${why}`,
+    cannot_write: ({ file, why }) => `${file} yazılamadı: ${whyOf(NOT_WRITTEN, why)}.`,
     manifest_invalid: ({ why }) => `manifest.json henüz kullanılamıyor: ${why}`,
-    port_in_use: ({ port }) => `${port} portunu başka bir program kullanıyor.`,
+    port_in_use: ({ port }) => `${port} portunu başka bir program kullanıyor. Onu kapatın ya da --port ile başka bir port yazın.`,
     not_local: ({ url }) => `${url} bu bilgisayarda değil. Deneme gönderimi yalnız localhost adresine gider.`,
-    no_answer: ({ url, why }) => `${url} cevap vermedi: ${why}`,
+    no_answer: ({ url, why }) => `${url} cevap vermedi: ${whyOf(NOT_REACHED, why)}. Önce programınızı başlatın.`,
     receiver_refused: ({ status }) => `Programınız ${status} cevabını verdi. Cliux yalnız 200 ile 299 arasını teslim edilmiş sayar.`,
     signature_mismatch: ({ why }) => String(why),
     not_healthy: ({ names }) => `Düzeltilecekler: ${names}.`,
     not_linked: () => 'Bu klasör henüz bir web sitesine bağlı değil. Bağlayın ya da --site ile adını yazın.',
     linked_elsewhere: ({ file }) => `Bu klasörde başka bir web sitesinin kodu var. Başka bir klasör kullanın ya da önce ${file} dosyasını silin.`,
-    project_invalid: ({ file, why }) => `${file} kullanılamıyor: ${why}`,
+    project_invalid: ({ file, why }) => `${file} kullanılamıyor: ${why}. Eski hâline getirin ya da silip yeniden başlayın.`,
     local_changes: ({ count, what }) => `${count} ${what === 'entry' ? 'kayıt' : 'dosya'} hem burada hem Cliux'ta değişmiş. Hiçbir şey yazılmadı. Farka bakın; sonra --overwrite ile Cliux'takini alın ya da kendinizinkini gönderin.`,
     unsafe_name: ({ name }) => `Cliux'taki bir modülün adı "${name}" ve bu bilgisayar o adda bir dosyayı ötekilerin yanında tutamaz. Kod panelinde adını değiştirin. Hiçbir şey yazılmadı.`,
     changed_online: ({ count, what }) => `${what === 'entry' ? `${count} kayıt ` : count ? `${count} dosya ` : ''}Cliux'ta değişmiş ve bu değişiklik burada henüz yok. Hiçbir şey gönderilmedi.`,
@@ -305,15 +317,15 @@ export const tr: Words = {
     history_needed: ({ how, commit }) => `Sizinkinin Cliux'takinden yeni olup olmadığı anlaşılamıyor: ${HISTORY[how as keyof typeof HISTORY](String(commit))} Hiçbir şey gönderilmedi.`,
     live_change: ({ count }) => `Bunlardan ${count} tanesi yayın beklemeden hemen geçerli olur. Hiçbir şey değişmedi. İstediğiniz buysa --allow-live ekleyin.`,
     partly_sent: ({ why, done, left }) => `Yarıda kaldı: ${why} Biten: ${done}. Kalan: ${left}. Kalanı göndermek için komutu yeniden çalıştırın.`,
-    module_in_use: ({ module, files }) => `${module} dosyasını hâlâ içe aktaranlar var: ${files}. Hiçbir şey gönderilmedi.`,
+    module_in_use: ({ module, files }) => `${module} dosyasını hâlâ içe aktaranlar var: ${files}. Önce oralardaki import satırını kaldırın. Hiçbir şey gönderilmedi.`,
     too_large: ({ what, file, kb, most }) => (what === 'file' ? `${file}: ${kb} KB. Bir dosya en çok ${most} KB olabilir. Hiçbir şey gönderilmedi.` : `Tek seferde en çok ${most} KB gönderilebilir. Dosyaların bir kısmının adını yazın, kalanını ardından gönderin.`),
-    unsupported_page: () => 'Bu web sitesinin sayfaları, komut satırının henüz çalışamadığı bir biçimde yapılmış.',
+    unsupported_page: () => 'Bu web sitesinin sayfaları, komut satırının henüz çalışamadığı bir biçimde yapılmış. Onları düzenleyicide değiştirin.',
     stopped_at: ({ website, why, done, left }) => `Şurada durdu: "${website}". ${why} Ondan önce biten: ${done}. Kalan: ${left}.`,
     site_unconfirmed: ({ site }) => `Bu bilgisayardan "${site}" sitesinde daha önce hiçbir şey değiştirilmedi. Hangi sitenin kastedildiği kesin olsun diye önce klasörünü bağlayın.`,
     not_signed_in: () => 'Burada giriş yapmadınız ya da bu giriş sona erdi.',
     login_cancelled: () => 'Tarayıcıda onay verilmedi, giriş yapılmadı.',
     code_expired: () => 'Tarayıcıdan gelen onay eskimiş ya da daha önce kullanılmış. Yeniden giriş yapın.',
-    access_denied: ({ message }) => String(message ?? 'Hesabınızın orada bunu yapma yetkisi yok.'),
+    access_denied: ({ message }) => String(message ?? 'Hesabınızın orada bunu yapma yetkisi yok. Yerin sahibi izin verebilir.'),
     read_only: () => 'Bu bilgisayara yalnız bakma izni verdiniz. Yeniden giriş yapıp değiştirmeye izin verin.',
     place_closed: () => 'Komut satırı orada kapalı. Yerin sahibi, ayarlarındaki komut satırı sayfasından açabilir.',
     place_not_allowed: () => 'Bu girişin oraya erişimi yok. Yeniden giriş yapıp orayı seçin ya da başka hesap kullanın.',
@@ -327,20 +339,20 @@ export const tr: Words = {
     not_your_site: () => 'Bir sürüm yalnız eklentiyi yapan ajansın kendi sitesinde denenebilir.',
     listing_incomplete: ({ url, missing }) => `Eklentinin pazarda görünecek bilgileri eksik:\n  ${missing}\nBuradan tamamlanır: ${url}`,
     not_approved_yet: () => 'Yalnız Cliux inceleme ekibinin onayladığı bir sürüm yayına çıkabilir.',
-    plan_required: () => 'Bu sitenin planında yayında olmak yok.',
+    plan_required: () => "Bu sitenin planında yayında olmak yok. Başka bir plan Cliux'ta seçilir.",
     version_gone: () => 'O eski sürüm artık saklanmıyor.',
     changed_since: () => 'Bunu o günden sonra biri değiştirdi; onun bıraktığı gibi kalıyor.',
     already_undone: () => 'Bu değişiklik daha önce geri alınmış.',
-    cannot: ({ message }) => String(message),
+    cannot: ({ message }) => String(message ?? 'Şu anki durumda orada bu yapılamaz.'),
     declined: () => "Cliux'ta hayır dediniz, hiçbir şey yapılmadı.",
-    not_approved: ({ why }) => `Bu artık onayınızı beklemiyor, hiçbir şey yapılmadı.${why ? ` ${why}` : ''}`,
+    not_approved: ({ why }) => `Bu artık onayınızı beklemiyor, hiçbir şey yapılmadı.${why ? ` ${why}` : ''} Hâlâ istiyorsanız komutu yeniden çalıştırın.`,
     publish_failed: ({ why }) => `Yayına çıkmadı. ${why || 'Ziyaretçiler web sitesini eski hâliyle görüyor.'}`,
     wait_timeout: ({ minutes }) => `${minutes} dakika içinde karar verilmedi. Cliux'ta sizi beklemeye devam ediyor.`,
-    cli_closed: () => 'Komut satırı şu anda kapalı.',
+    cli_closed: () => 'Komut satırı şu anda kapalı. Daha sonra yeniden deneyin.',
     upgrade_required: ({ minimum }) => `Bu sürüm artık Cliux için eski. En az gereken sürüm: ${minimum}`,
     rate_limited: ({ seconds }) => `Çok fazla istek.${seconds ? ` ${seconds} saniye sonra yeniden deneyin.` : ' Bir dakika sonra yeniden deneyin.'}`,
     busy: () => 'Orada başka bir komutunuz hâlâ çalışıyor. Biraz sonra yeniden deneyin.',
-    offline: ({ why }) => `Cliux'a ulaşılamadı: ${why}`,
+    offline: ({ why }) => `Cliux'a ulaşılamadı: ${whyOf(NOT_REACHED, why)}. Bağlantınıza bakıp yeniden deneyin.`,
     server_away: ({ status }) => `Cliux beklendiği gibi cevap vermedi${status ? ` (${status})` : ''}. Birkaç dakika sonra yeniden deneyin.`,
     outcome_unknown: () => 'Cevap gelmeden bağlantı koptu; iş yapılmış olabilir. Yeniden yapmadan önce bakın.',
     refused: ({ message }) => String(message),
@@ -398,7 +410,7 @@ export const tr: Words = {
   },
 
   link: {
-    done: (website, site, file) => `Bu klasör artık şu web sitesi için: "${website}" (${site}). ${file} dosyasına yazıldı; dosyalarınızla birlikte saklayın.`,
+    done: (website, site, file) => `Bu klasör artık şu web sitesi için: ${placed(website, site)}. ${file} dosyasına yazıldı; dosyalarınızla birlikte saklayın.`,
     readOnly: 'Bu bilgisayar ona yalnız bakabilir.',
     above: 'Bu dosya daha üstteki bir klasörde duruyor; onun altındaki her klasör aynı web sitesi içindir.',
   },
@@ -449,7 +461,7 @@ export const tr: Words = {
   },
 
   publish: {
-    title: (website, site) => `Yayına çıkacaklar: "${website}" (${site})`,
+    title: (website, site) => `Yayına çıkacaklar: ${placed(website, site)}`,
     approve: "Cliux'ta okuyup onaylayın. Onaydan önce hiçbir şey yayına çıkmaz:",
     waits: 'Kararınız bekleniyor. Ctrl+C beklemeyi durdurur, isteği değil.',
     openUntil: (until) => `Şu ana kadar açık: ${until}`,
@@ -516,7 +528,7 @@ export const tr: Words = {
   },
 
   local: {
-    ready: (website, site) => `Bu klasördeki kodla "${website}" (${site}) şu adreste:`,
+    ready: (website, site) => `Bu klasördeki kodla ${placed(website, site)} şu adreste:`,
     stop: "Burada kaydettiğiniz her değişikliği izler, Cliux'a hiçbir şey kaydetmez. Ctrl+C ile durur.",
     still: "Tasarım, Cliux'ta kayıtlı olandır. Mağaza, randevu ve form gibi uygulamalar ile telefon menüsü bu görünümde çalışmaz.",
     changed: (errors) => (errors ? `Değişti. Düzeltilecek ${errors} şey var:` : 'Değişti.'),
@@ -615,7 +627,7 @@ export const tr: Words = {
 
   content: {
     kinds: { posts: 'Yazılar', collections: 'Öğeler', products: 'Ürünler', translations: 'Çeviriler', redirects: 'Taşınan adresler', menu: 'Menü', seo: 'Arama sonuçları', theme: 'Görünüm' },
-    pullTitle: (website, site) => `İçerik: "${website}" (${site})`,
+    pullTitle: (website, site) => `İçerik: ${placed(website, site)}`,
     did: { written: (count) => `${count} getirildi`, whole: 'getirildi', removed: (count) => `${count} burada silindi`, kept: (count) => `${count} yalnız burada değişmiş`, same: (count) => `${count} aynı` },
     kept: 'burada değişmiş, olduğu gibi kaldı',
     removed: "Cliux'ta artık yok, burada da silindi",
@@ -626,7 +638,7 @@ export const tr: Words = {
     will: { now: 'Yayın beklemeden hemen geçerli olur:', approval: "Cliux'ta onayınızı bekler, sonra ziyaretçiler görür:", publish: 'Ziyaretçiler bir sonraki yayından sonra görür:', draft: "Taslak olarak kaydedilir, Cliux'ta siz yayınlarsınız:" },
     done: { now: 'Şu anda geçerli:', approval: 'Onayınızı bekliyor:', publish: `Ziyaretçiler şundan sonra görür: ${typed('cliux publish')}`, draft: "Taslak olarak kaydedildi. Cliux'ta siz yayınlarsınız:" },
     approved: 'Onaylandı, ziyaretçiler görüyor:',
-    sentTitle: (website, site) => `Gönderildi: "${website}" (${site})`,
+    sentTitle: (website, site) => `Gönderildi: ${placed(website, site)}`,
     question: (count) => `${count} kayıt gönderilsin mi?`,
     questionLive: (count) => `Bunlardan ${count} tanesi yayın beklemeden hemen geçerli olur. Onlar da gönderilsin mi?`,
     refused: "Cliux'un kabul etmedikleri:",
@@ -656,8 +668,8 @@ export const tr: Words = {
   },
 
   sync: {
-    pullTitle: (website, site) => `Kod: "${website}" (${site})`,
-    pushTitle: (website, site) => `Gönderilecek yer: "${website}" (${site})`,
+    pullTitle: (website, site) => `Kod: ${placed(website, site)}`,
+    pushTitle: (website, site) => `Gönderilecek yer: ${placed(website, site)}`,
     did: { written: 'buraya getirildi', removed: "burada da silindi, Cliux'ta artık yok", kept: 'yalnız burada değişmiş, olduğu gibi kaldı', same: '', conflict: "hem burada hem Cliux'ta değişmiş" },
     moved: (was) => `eskiden ${was} idi, Cliux'taki adı değişmiş`,
     same: (count) => `${count} dosya zaten aynı.`,
@@ -672,8 +684,8 @@ export const tr: Words = {
     what: { changed: 'değişti', new: 'yeni', deleted: 'silinecek' },
     question: (count, websites) => `${count} dosya gönderilsin mi? Yer: ${websites}`,
     nothingToSend: 'Gönderilecek bir şey yok.',
-    sent: (count, website, site) => `Gönderildi: "${website}" (${site}), ${count} dosya.`,
-    nothingNew: (website, site) => `"${website}" (${site}) hepsine zaten sahip.`,
+    sent: (count, website, site) => `Gönderildi: ${placed(website, site)}, ${count} dosya.`,
+    nothingNew: (website, site) => `${placed(website, site)} hepsine zaten sahip.`,
     behind: (website, files, command = 'code pull') => `"${website}" web sitesinde buradakinden yeni olanlar var, onlara dokunulmadı: ${files}. Getirmek için: ${typed(`cliux ${command}`)}`,
     notLive: `Kaydedildi. Ziyaretçiler şundan sonra görür: ${typed('cliux publish')}`,
     notLiveThere: 'Kaydedildi. Ziyaretçiler şundan sonra görür:',
@@ -692,7 +704,7 @@ export const tr: Words = {
 
   archive: {
     first: "Arşiv saklamak ve okumak içindir. Cliux'ta onu geri yüklemenin bir yolu yok; elinizde arşiv var diye siteyi silmeyin.",
-    done: (website, site, folder) => `"${website}" (${site}) şu klasörde: ${folder}`,
+    done: (website, site, folder) => `${placed(website, site)} şu klasörde: ${folder}`,
     pages: 'Sayfalar',
     code: 'Kod',
     undrawn: (names) => `Adı var, saklanacak tasarımı yok; ya henüz hazırlanmamış ya da başka bir biçimde yapılmış: ${names}`,
@@ -766,5 +778,10 @@ Bu, saklamak ve okumak için bir kopyadır. Geri yüklenemez; görseller yalnız
     },
   },
 
-  doctor: { cliux: 'cliux', node: 'Node', system: 'Sistem', files: 'Programın dosyaları', settings: 'Ayar klasörü', language: 'Dil', terminal: 'Terminal', proxy: 'Vekil sunucu', certificates: 'Ek sertifikalar' },
+  doctor: {
+    whole: (count) => `${count} dosya, hepsi paketlendiği gibi`,
+    found: { none: 'yok', interactive: 'soruya cevap verilebilir', 'not interactive': 'soruya cevap verecek kimse yok' },
+    mend: { node: "Node'un 22.12 ya da daha yeni bir sürümünü kurun.", files: 'Paketlendiği gibi değiller: programı yeniden kurun.', settings: 'Oraya yazılamıyor: klasörün izinlerini değiştirin.', certificates: 'Böyle bir dosya yok: NODE_EXTRA_CA_CERTS değerine bakın.' },
+    checks: { cliux: 'cliux', node: 'Node', system: 'Sistem', files: 'Programın dosyaları', settings: 'Ayar klasörü', language: 'Dil', terminal: 'Terminal', proxy: 'Vekil sunucu', certificates: 'Ek sertifikalar' },
+  },
 }

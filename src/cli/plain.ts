@@ -26,25 +26,34 @@ export function plainOn(terminal: Pick<Terminal, 'result' | 'say'>, words: Words
 }
 
 function write(one: Block, terminal: Pick<Terminal, 'result' | 'say'>): void {
+  const said = asText(one)
+  if (said !== null) terminal['to' in one ? one.to : 'result'](said)
+}
+
+/** What is written for it, or null for what only somebody who watches is told. */
+function asText(one: Block): string | null {
   switch (one.is) {
     case 'title':
-      if (!one.quiet) terminal[one.to](`${bold(one.name)}${one.more && `  ${one.more}`}`)
-      return
+      return one.quiet ? null : `${bold(one.name)}${one.more && `  ${one.more}`}`
     case 'step':
-      return
+      return null
     case 'done':
     case 'raw':
-      return terminal.result(one.text)
     case 'text':
     case 'last':
-      return terminal[one.to](one.text)
+      return one.text
     case 'address':
-      return terminal[one.to](one.url)
+      return one.url
     case 'rows': {
       const lines = one.rows.map(([left, right, sign]) => [one.signs === 'always' && sign && SIGNS[sign] ? `${SIGNS[sign]} ${left}` : left, right] as const)
-      return terminal[one.to]([...(one.head ? [headed(one.head)] : []), ...(lines.length ? [columns(lines, one.indent)] : [])].join('\n'))
+      return [...(one.head ? [headed(one.head)] : []), ...(lines.length ? [columns(lines, one.indent)] : [])].join('\n')
     }
     case 'patch':
-      return terminal.result([`${bold(one.head)}  ${one.state}`, ...(one.file ? [one.file] : []), one.patch].join('\n'))
+      return [`${bold(one.head)}  ${one.state}`, ...(one.file ? [one.file] : []), one.patch].join('\n')
+    case 'page':
+      return textOf(one.said)
   }
 }
+
+/** The whole of it as one text, for a page of a document. */
+export const textOf = (said: Said): string => said.flatMap((one) => (one ? (asText(one) ?? []) : [])).join('\n\n')

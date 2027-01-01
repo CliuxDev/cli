@@ -44,6 +44,6 @@ export function refuseLinks(folder: string, path: string): void {
   const parts = path.split('/')
   for (let count = 1; count <= parts.length; count += 1) {
     const part = parts.slice(0, count).join('/')
-    if (lstatSync(join(folder, part), { throwIfNoEntry: false })?.isSymbolicLink()) throw new Refusal('cannot_write', { file: path, why: `${part} -> ?` })
+    if (lstatSync(join(folder, part), { throwIfNoEntry: false })?.isSymbolicLink()) throw new Refusal('cannot_write', { file: path, why: 'link' })
   }
 }
