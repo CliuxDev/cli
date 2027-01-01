@@ -35,7 +35,7 @@ test('everything the checker can say has a Turkish sentence', () => {
   const source = readFileSync(new URL('../assets/check-plugin/check-plugin.mjs', import.meta.url), 'utf8')
   const texts = new Set<string>()
   for (const line of source.split('\n')) {
-    if (!/\b(?:error|warn|advise|say|return)\(?|^\s+\['/.test(line)) continue
+    if (!/\b(?:error|warn|advise|say|return|push)\(?|^\s+\['/.test(line)) continue
     for (const [, , text] of line.matchAll(/(['`])((?:(?!\1)[^\\]|\\.)*)\1/g)) if (/^(?!--)(?:"?\$\{|"?[a-z<\d])[^=]* /.test(text!) && !/^(?:https?|sha|utf)/.test(text!)) texts.add(text!)
   }
   const said = [...texts].map((text) => text.replaceAll('${where} ${what}', 'slug is missing').replace(/\$\{(?:[^{}]|\{[^}]*\})*(?:length|limits|MIB|minLength|maxLength|minimum|maximum|minItems|maxItems|Minimum)[^}]*\}/g, '7').replace(/\$\{(?:[^{}]|\{[^}]*\})*\}/g, 'word').replace(/\\'/g, "'"))

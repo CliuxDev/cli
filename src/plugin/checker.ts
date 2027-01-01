@@ -23,8 +23,8 @@ interface Checker {
 }
 
 /**
- * The checker of the Cliux skills, byte for byte (assets/check-plugin,
- * test/one-checker.test.ts): a rule of the upload is written down once.
+ * Written in another repository of ours and copied here byte for byte
+ * (assets/check-plugin/source.json): a rule of the upload is written down once.
  */
 export const checker = async (): Promise<Checker> => {
   try {

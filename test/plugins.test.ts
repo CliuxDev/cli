@@ -113,7 +113,7 @@ test('the zip goes over no other file and not into the plugin', async () => {
   assert.equal((await cliux(['plugins', 'pack', '--out', '../a.txt', '--json'], { cwd: folder })).json.reason, 'usage')
 })
 
-test('the checker is the one of the Cliux skills, to the byte', () => {
+test('the checker is the one we wrote, to the byte', () => {
   const at = (name: string) => new URL(`../assets/check-plugin/${name}`, import.meta.url)
   const said = JSON.parse(readFileSync(at('source.json'), 'utf8')) as { files: Record<string, string> }
   for (const [name, digest] of Object.entries(said.files)) assert.equal(createHash('sha256').update(readFileSync(at(name))).digest('hex'), digest, name)
