@@ -26,7 +26,13 @@ interface Settings {
 }
 
 const fileOf = (env: Terminal['env']) => join(configFolder(env), 'accounts.json')
-export const settingsOf = (env: Terminal['env']): Settings => readSettings<Settings>(fileOf(env)) ?? { version: 1, current: null, profiles: {}, known: {} }
+/** A profile is named by a person, and `constructor` is a name: only what was written down is there. */
+const named = <T>(written: Record<string, T> = {}): Record<string, T> => Object.assign(Object.create(null), written)
+
+export function settingsOf(env: Terminal['env']): Settings {
+  const settings = readSettings<Settings>(fileOf(env)) ?? { version: 1, current: null, profiles: {}, known: {} }
+  return { ...settings, profiles: named(settings.profiles), known: named(settings.known) }
+}
 
 export function change(env: Terminal['env'], work: (settings: Settings) => void): void {
   const settings = settingsOf(env)

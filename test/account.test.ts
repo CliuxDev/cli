@@ -69,6 +69,8 @@ test('several accounts, one of them in use', async () => {
   await it.signIn(yes, ['--profile', 'work'])
   assert.deepEqual((await it.run('profiles', 'list', '--json')).json.data.profiles.map((one: { name: string; current: boolean }) => [one.name, one.current]), [['ada@example.com', false], ['work', true]])
   assert.equal((await it.run('profiles', 'use', 'wrk', '--json')).json.next, 'cliux profiles use work')
+  // A name of the language itself is no profile either.
+  for (const name of ['constructor', '__proto__', 'toString']) assert.equal((await it.run('profiles', 'use', name, '--json')).json.reason, 'usage', name)
   assert.equal((await it.run('profiles', 'use', 'ada@example.com')).exit, 0)
   assert.equal((await it.run('whoami', '--json')).json.data.profile, 'ada@example.com')
   assert.equal((await it.run('whoami', '--profile', 'work', '--json')).json.data.profile, 'work')
