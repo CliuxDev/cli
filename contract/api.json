@@ -1381,11 +1381,15 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "published": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "published"
                 ],
                 "additionalProperties": false
               },
@@ -1645,11 +1649,15 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "published": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "published"
                 ],
                 "additionalProperties": false
               },
@@ -1907,11 +1915,15 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "published": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "published"
                 ],
                 "additionalProperties": false
               },
@@ -2257,11 +2269,15 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "published": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "published"
                 ],
                 "additionalProperties": false
               },
@@ -2454,11 +2470,15 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "published": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "published"
                 ],
                 "additionalProperties": false
               },
@@ -2646,11 +2666,15 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "published": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "published"
                 ],
                 "additionalProperties": false
               },
@@ -2898,11 +2922,15 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "published": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "published"
                 ],
                 "additionalProperties": false
               },
@@ -3077,11 +3105,15 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "published": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "published"
                 ],
                 "additionalProperties": false
               },

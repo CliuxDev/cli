@@ -308,6 +308,6 @@ export function show({ state, websites, problems, replace }: Pushed, context: Co
     ...(state !== 'dry_run' ? websites.map(({ site, website, files }) => done(files.length ? say.sent(files.length, website.name, site.name) : say.nothingNew(website.name, site.name))) : going.length ? listed(websites, context) : [text(say.nothingToSend)]),
     ...websites.map(({ behind, website }) => behind.length > 0 && beside(say.behind(website.name, behind.join(', ')))),
     state === 'dry_run' && going.length > 0 && last(faint(words.would.nothing)),
-    elsewhere ? rows(waits.map(({ site, website }) => [marked(`cliux publish --site ${site.id} --website ${website.id}`), website.name] as const), { head: say.notLiveThere, to: 'say' }) : waits.length > 0 && last(say.notLive),
+    elsewhere ? rows(waits.map(({ site, website }) => [website.name, marked(`cliux publish --site ${site.id} --website ${website.id}`)] as const), { head: say.notLiveThere, to: 'say' }) : waits.length > 0 && last(say.notLive),
   ]
 }

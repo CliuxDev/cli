@@ -37,12 +37,15 @@ export function contentSite(rows: Partial<Record<string, Row[]>> = {}, website =
   const asked: any[] = []
   const site = { id: 's1', name: 'Bakery' }
   const at = (kind: string, id: string) => kinds[kind]!.find((one) => one.id === id)
+  /** Whether visitors can open the website at all. */
+  const open = { website: true }
   const it = {
     kinds,
     sent,
     pushes: [] as any[],
     asked,
     unsupported: false,
+    open,
     /** Runs once, right before the next request that is meant. */
     before: null as (() => void) | null,
     /** What Cliux does not take: by the words of a title. */
@@ -72,7 +75,7 @@ export function contentSite(rows: Partial<Record<string, Row[]>> = {}, website =
           const last = sent.get(`${kind}:${row.id}`)
           return { ...row, stamp: stampOf(row.data), sent: last ? { commit: last.commit, key: last.key, now: last.stamp === stampOf(row.data), at: last.at } : null }
         })
-        return { data: { kind, site, website, entries, next: from + 2 < kinds[kind]!.length ? String(from + 2) : null, ...(kind === 'items' ? { collections: [{ id: 'c1', address: 'team', name: 'Our team', fields: [{ field: 'name', name: 'Name', type: 'text', required: true, choices: [] }] }] } : {}) } }
+        return { data: { kind, site, website: { ...website, published: open.website }, entries, next: from + 2 < kinds[kind]!.length ? String(from + 2) : null, ...(kind === 'items' ? { collections: [{ id: 'c1', address: 'team', name: 'Our team', fields: [{ field: 'name', name: 'Name', type: 'text', required: true, choices: [] }] }] } : {}) } }
       },
       [`POST /sites/s1/websites/${website.id}/content`]: ({ body }) => {
         if (!body.dry) {

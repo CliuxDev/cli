@@ -34,7 +34,9 @@ test('one module goes to the sites that are named, each on its own', async () =>
   // The next text for it is known to come after this one.
   it.write('public/prices.js', 'export const p = 2\n')
   it.commit()
-  assert.equal((await push('--yes')).status, 'ok')
+  // What is to be typed next ends its line, so that the line from there on can be copied.
+  const lines = (await it.run('code', 'push', 'public/prices.js', '--sites', 'Bakery,Clinic,w3', '--yes')).err.split('\n').filter((line) => line.includes('cliux publish'))
+  assert.deepEqual(lines.map((line) => /cliux publish --site s\d --website w\d$/.test(line)), [true, true, true])
   assert.deepEqual(it.at.map((site) => site.says('prices.js')), Array(3).fill('export const p = 2\n'))
   assert.equal((await push('--yes')).data.websites.every((one: any) => one.files.length === 0), true)
 })

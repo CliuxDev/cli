@@ -192,6 +192,7 @@ export function show({ state, site, website, entries, refused, behind, blocked, 
       : sent.length
         ? [done(say.sentTitle(website.name, site.name)), ...listed(sent, context, state === 'live' ? { ...say.done, approval: say.approved } : say.done)]
         : [state === 'sent' && done(sync.nothingNew(website.name, site.name))]),
+    !website.published && (state === 'dry_run' ? entries : sent).length > 0 && beside(say.unseen(website.name)),
     refused.length > 0 && rows(refused.map(({ file, name: called, message }) => [file, `${called}: ${message}`, 'bad'] as const), { head: say.refused }),
     behind.length > 0 && beside(sync.behind(website.name, [...new Set(behind)].join(', '), 'content pull')),
     without.length > 0 && beside(say.without(without.map((kind) => say.kinds[kind]).join(', '))),

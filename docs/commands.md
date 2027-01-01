@@ -59,10 +59,10 @@ Written from the program by `node tools/docs.ts`. The same is in `cliux <command
 
 `cliux commands --json` gives each command one of these numbers under `approval`. The server holds to the same, whatever is typed.
 
-1. Reads, or changes only a draft or this computer. It asks nothing.
-2. Shows what it is about to change and asks; --yes answers. The first time a site is changed from this computer it asks for that site as well, which `cliux link` with its name answers and --yes does not.
+1. Reads, or changes only this computer or a draft on Cliux. It asks nothing.
+2. Shows what it is about to change and asks; --yes answers. The first time a site is changed from this computer it asks for that site as well, which its name in `cliux link` or in --sites answers and --yes does not.
 3. Takes effect at once, without a publish: --allow-live says that this is wanted, beside --yes.
-4. A person approves it on a page of Cliux. No flag does.
+4. What visitors will see waits for a person, who approves it on a page of Cliux. No flag does. Drafts are only asked about, as under 2, and what needs no publish is sent as under 3.
 
 ## Why it did not
 

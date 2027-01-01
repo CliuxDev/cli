@@ -20,12 +20,13 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
   const sites = await allSites(context, session, 'link')
   // In a folder that says it already, nothing has to be chosen: the person sees its name and lets it be so.
   const { site, website } = await pick(context, sites, input.site ?? (input.website ? undefined : before?.file.site), input.website ?? (input.site ? undefined : before?.file.website))
-  if (before && before.file.website !== website.id && before.file.code) throw new Refusal('linked_elsewhere', { file: PROJECT_FILE })
   const folder = before?.folder ?? terminal.cwd
+  const file = relative(terminal.cwd, join(folder, PROJECT_FILE))
+  if (before && before.file.website !== website.id && before.file.code) throw new Refusal('linked_elsewhere', { file })
   if (before?.file.website !== website.id || before.file.site !== site.id) writeProject({ folder, file: { version: 1, site: site.id, website: website.id } })
   if (session.profile !== null) remember(context, session.profile, site.id)
   const { id, name } = site
-  return { site: { id, name }, website: { id: website.id, name: website.name }, canWrite: site.canWrite, file: relative(terminal.cwd, join(folder, PROJECT_FILE)) }
+  return { site: { id, name }, website: { id: website.id, name: website.name }, canWrite: site.canWrite, file }
 }
 
 export const show = ({ site, website, canWrite, file }: Linked, { words }: Context): Said => [

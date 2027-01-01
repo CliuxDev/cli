@@ -163,7 +163,7 @@ export interface Collection {
 }
 export interface ContentPage {
   site: Named
-  website: Named
+  website: Named & { published: boolean }
   entries: ContentEntry[]
   next: string | null
   collections?: Collection[]

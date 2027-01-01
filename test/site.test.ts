@@ -83,6 +83,9 @@ test('a folder that holds the code of one website is not turned into another one
   const file = { version: 1, site: 's1', website: 'w1', code: { 'pages/home.js': 'p1' } }
   writeFileSync(join(it.cwd, 'cliux.json'), JSON.stringify(file))
   assert.equal((await it.run('link', '--site', 'Clinic', '--website', 'Landing', '--json')).json.reason, 'linked_elsewhere')
+  // From a folder inside it the sentence names the file where it is: there is none here to delete.
+  mkdirSync(join(it.cwd, 'other'))
+  assert.match((await it.at(join(it.cwd, 'other'))('link', '--site', 'Clinic', '--website', 'Landing')).err, /as \.\.[/\\]cliux\.json says/)
   assert.equal((await it.run('link', '--json')).json.status, 'ok')
   assert.deepEqual(project(it.cwd), file)
 })

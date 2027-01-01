@@ -23,7 +23,7 @@ export interface Online {
 
 /** What is on Cliux of these kinds, every page of it. One that was named has to be there; of all of them, one may be missing. */
 export async function onlineContent(context: Context, session: Session, params: { siteId: string; websiteId: string }, kinds: readonly Kind[], { command, named }: { command: string; named: boolean }): Promise<Online> {
-  const online: Online = { site: { id: '', name: '' }, website: { id: '', name: '' }, entries: new Map(), collections: [], without: [] }
+  const online: Online = { site: { id: '', name: '' }, website: { id: '', name: '', published: false }, entries: new Map(), collections: [], without: [] }
   for (const kind of kinds) {
     const entries: ContentEntry[] = []
     let after: string | undefined

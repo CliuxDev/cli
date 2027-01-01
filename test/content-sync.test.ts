@@ -393,8 +393,24 @@ test('to a person every list has its heading, in both languages', async () => {
   edit(it, 'content/products/loaf.json', '4.50', '4.80')
   const diff = await it.run('content', 'diff')
   assert.match(diff.out, /-About rye\.\n\+Mine\./)
-  assert.match((await it.run('content', 'push', '--dry-run')).out, /Takes effect at once, without a publish:\n +content\/products\/loaf\.json +Loaf +changed\nSaved as a draft/)
+  assert.match((await it.run('content', 'push', '--dry-run')).out, /Takes effect at once, without a publish:\n +content\/products\/loaf\.json +Loaf +changed\nBecomes a draft/)
   assert.match((await it.run('content', 'push', '--dry-run', '--lang', 'tr')).out, /Yayın beklemeden hemen geçerli olur:/)
   assert.match((await it.run('content', 'push', '--yes')).err, /1 of these takes effect at once/)
   assert.match((await it.run('content', 'push', '--yes', '--allow-live')).out, /Sent to "Main" of Bakery\nIn effect already:/)
+})
+
+test('while the website is not live, what takes effect at once is said to be seen by nobody', async () => {
+  const site = full()
+  const it = await start(site)
+  await it.run('content', 'pull')
+  edit(it, 'content/products/loaf.json', '4.50', '4.80')
+  const push = (...more: string[]) => it.run('content', 'push', '--yes', '--allow-live', ...more)
+  assert.doesNotMatch((await push('--dry-run')).err, /not live yet/)
+  site.open.website = false
+  const tried = await push('--dry-run', '--json')
+  assert.equal(tried.json.data.website.published, false)
+  assert.match((await push('--dry-run')).err, /"Main" is not live yet, so visitors see none of this until you publish it\./)
+  assert.match((await push('--lang', 'tr')).err, /"Main" henüz yayında değil/)
+  // Nothing went, so there is nothing to say about it.
+  assert.doesNotMatch((await push()).err, /not live yet/)
 })

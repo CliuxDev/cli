@@ -17,7 +17,8 @@ export const output = z.object({
   /** `waiting`: a person has to approve some of it. `live`: they did. */
   state: z.enum(['dry_run', 'stopped', 'sent', 'waiting', 'live']),
   site: named,
-  website: named,
+  /** Not published: nobody sees any of it yet, whatever `when` says. */
+  website: named.extend({ published: z.boolean() }),
   entries: z.array(
     z.object({
       ...entry,
