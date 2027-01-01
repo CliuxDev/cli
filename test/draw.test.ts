@@ -134,7 +134,7 @@ test('a few words are written, put right and taken', async () => {
 })
 
 test('what somebody named cannot move the cursor, in a question either', async () => {
-  const evil = 'Ba\u001b[2Jke\u001b]0;x\u0007ry\u009b1A\u202e'
+  const evil = 'B\ufdd7a\u001b[2Jke\u001b]0;x\u0007ry\u009b1A\u202e'
   const { context, person, on, text: seen } = drawing()
   context.paper.tell([about(evil), rows([[evil, evil]], { head: evil }), address(`https://x.test/${evil}`), patch({ head: evil, state: evil, patch: patchOf([evil, evil], compareLines(evil, `${evil}1`)), sign: 'new' })])
   const chosen = choose(context, { flag: '--site', question: evil, options: [{ value: 'a', label: evil }, { value: 'b', label: 'B' }] })

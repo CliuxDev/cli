@@ -4,11 +4,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after } from 'node:test'
 import assert from 'node:assert/strict'
+import type { Paper } from '../src/cli/blocks.ts'
+import { nextOf, Refusal, sentenceOf } from '../src/cli/refusal.ts'
 import type { Terminal } from '../src/cli/terminal.ts'
 import { shown } from '../src/cli/text.ts'
 import { COMMANDS } from '../src/commands/index.ts'
 import { plainOn } from '../src/cli/plain.ts'
+import type { AnyCommand, Context } from '../src/registry.ts'
 import { run } from '../src/run.ts'
+import { LANGUAGES, wordsOf, type Language, type Words } from '../src/words/index.ts'
 import { together, watched } from './screen.ts'
 
 const made: string[] = []
@@ -45,8 +49,9 @@ export async function cliux(typed: string[], given: { cwd?: string; env?: Record
     window: null,
     paper: (words) => together([plainOn(terminal, words), (eyes = watched(words)).paper]),
   }
-  const exit = await run(typed, terminal, { commands: COMMANDS, typedAs: 'cliux' })
-  const faults = (await eyes?.faults(written.out + written.err)) ?? []
+  const otherwise: string[] = []
+  const exit = await run(typed, terminal, { commands: COMMANDS.map((one) => inEveryLanguage(one, otherwise)), typedAs: 'cliux' })
+  const faults = [...((await eyes?.faults(written.out + written.err)) ?? []), ...otherwise]
   if (process.env.CLIUX_TEST_SCREENS) await keepScreens(typed, faults, eyes)
   else assert.deepEqual(faults, [], `cliux ${typed.join(' ')}`)
   return {
@@ -54,6 +59,40 @@ export async function cliux(typed: string[], given: { cwd?: string; env?: Record
     ...written,
     get json() {
       return JSON.parse(written.out)
+    },
+  }
+}
+
+/** The same command, whose result or refusal is drawn in every other language as well and has to look right there. */
+function inEveryLanguage(command: AnyCommand, faults: string[]): AnyCommand {
+  const drawn = async (language: Language, context: Context, say: (paper: Paper, words: Words) => void) => {
+    const words = wordsOf(language)
+    let plain = ''
+    const add = (text: string) => void (plain += `${shown(text, false)}\n`)
+    const eyes = watched(words)
+    const paper = together([plainOn({ ...context.terminal, result: add, say: add }, words), eyes.paper])
+    say(paper, words)
+    paper.close()
+    faults.push(...(await eyes.faults(plain)).map((fault) => `${language} ${fault}`))
+  }
+  return {
+    ...command,
+    async work() {
+      const work = await command.work()
+      return {
+        ...work,
+        async run(input, context) {
+          const others = context.json ? [] : LANGUAGES.filter((language) => language !== context.language)
+          try {
+            const data = await work.run(input, context)
+            for (const language of others) await drawn(language, context, (paper, words) => paper.tell(work.show?.(command.output.parse(data) as never, { ...context, language, words }) ?? []))
+            return data
+          } catch (error) {
+            if (error instanceof Refusal) for (const language of others) await drawn(language, context, (paper, words) => paper.fail({ message: sentenceOf(error, words), next: nextOf(error), stopped: error.reason === 'cancelled' }))
+            throw error
+          }
+        },
+      }
     },
   }
 }

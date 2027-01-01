@@ -9,6 +9,8 @@ export interface Heard {
   query: Record<string, string>
   headers: IncomingHttpHeaders
   body: any
+  /** When whoever asked has gone, or has their answer. */
+  over: Promise<void>
 }
 type Answer = { data: unknown } | { file: string; type: string; cache?: string } | { status: number; error: object; retryAfter?: number } | 'drop'
 export type Answers = Record<string, (heard: Heard) => Answer | Promise<Answer>>
@@ -21,7 +23,7 @@ export async function fakeCliux(answers: Answers) {
     let text = ''
     for await (const part of request) text += part
     const url = new URL(request.url!, 'http://localhost')
-    const one: Heard = { line: `${request.method} ${url.pathname.replace('/api/cli/v1', '')}`, query: Object.fromEntries(url.searchParams), headers: request.headers, body: text ? JSON.parse(text) : null }
+    const one: Heard = { line: `${request.method} ${url.pathname.replace('/api/cli/v1', '')}`, query: Object.fromEntries(url.searchParams), headers: request.headers, body: text ? JSON.parse(text) : null, over: new Promise((done) => response.once('close', done)) }
     heard.push(one)
     const answer = (await answers[one.line]?.(one)) ?? { status: 404, error: { code: 'refused', message: 'no such line' } }
     if (answer === 'drop') return void request.socket.destroy()

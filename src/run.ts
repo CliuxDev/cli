@@ -11,8 +11,8 @@ import { VERSION } from './version.ts'
 import { takesProfile, type AnyCommand, type Context } from './registry.ts'
 import { isLanguage, LANGUAGES, languageOf, wordsOf } from './words/index.ts'
 
-/** One line of JSON when others follow it, a readable document when it stands alone. */
-const json = (value: unknown, line: boolean) => unmarked(JSON.stringify(value, null, line ? undefined : 2))
+/** One line of JSON when others follow it, a readable document when it stands alone. What we mark bold with is data like any other here, and is written so that nothing takes it for a mark. */
+const json = (value: unknown, line: boolean) => JSON.stringify(value, null, line ? undefined : 2).replace(/[\ufdd0-\ufdef]/g, (one) => `\\u${one.charCodeAt(0).toString(16)}`)
 
 export interface Program {
   commands: readonly AnyCommand[]
@@ -40,7 +40,7 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
   let newest: string | null = null
   /** For a person who looks at the window, after everything else: it is never in the way of a program or of an answer. */
   const speakOfNewest = () => {
-    if (newest === null || shared.json || !terminal.window || !isNewer(newest, VERSION) || toldToday(terminal.env)) return
+    if (newest === null || !terminal.window || !isNewer(newest, VERSION) || toldToday(terminal.env)) return
     terminal.window.write(`\n${wrapped(faint(words.newer(newest, held(context.update))), Math.min(terminal.window.columns, 100) - 1).join('\n')}\n`)
   }
   const context: Context = {
@@ -110,7 +110,7 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     const message = sentenceOf(refusal, words)
     const next = refusal.next ?? (refusal.reason === 'usage' && chosen ? `cliux ${chosen.name} --help` : null)
     if (shared.json) {
-      terminal.result(json({ status: 'failed', reason: refusal.reason, message, next, retryable, requestId: null, ...(refusal.data === undefined ? {} : { data: refusal.data }) }, told > 0))
+      terminal.result(json({ status: 'failed', reason: refusal.reason, message: unmarked(message), next, retryable, requestId: null, ...(refusal.data === undefined ? {} : { data: refusal.data }) }, told > 0))
     } else {
       if (refusal.data !== undefined && chosen) paper.tell((await chosen.work()).show?.(refusal.data as never, context) ?? [])
       // A program is told only what was worked out for this very case.

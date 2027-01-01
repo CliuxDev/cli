@@ -125,6 +125,9 @@ test('a refusal says how it ends: 130 when a person stopped it', async () => {
 test('nothing from outside steers the terminal, and no key is printed', () => {
   const evil = 'Shop\u001b[2J\u001b]0;owned\u0007\r\u202egnp.exe\u009b31m'
   assert.equal(shown(evil, true), 'Shop[2J]0;ownedgnp.exe31m')
+  // With a mark of ours in it, it colours itself and nothing that comes after it.
+  assert.equal(shown('Sh\ufdd2op', true), 'Sh\u001b[31mop\u001b[0m')
+  assert.equal(shown('Sh\ufdd2op', false), 'Shop')
   assert.equal(shown(bold('yes'), true), '\u001b[1myes\u001b[0m')
   assert.equal(shown(bold('yes'), false), 'yes')
   for (const key of ['cxwh_abcdefghijkl', `sk_${'live'}_abcdefghijklmnop`, 'ghp_abcdefghijklmnopqrstuv', `AKIA${'ABCDEFGHIJKLMNOP'}`, 'eyJhbGciOiJF.eyJzdWIiOiJ1.c2lnbmF0dXJl']) assert.equal(shown(`key ${key}.`, false), 'key [hidden].', key)
@@ -162,4 +165,11 @@ test('what is offered after a refusal can be run', () => {
       const next = nextOf({ reason, facts: { what }, next: null })
       if (next) assert.ok(COMMANDS.some(({ name }) => `${next} `.startsWith(`cliux ${name} `)), `${reason}: ${next}`)
     }
+})
+
+test('a program reads what is there, to the letter', async () => {
+  const name = 'Sh\ufdd2o\ufdd8p \u001b[31m'
+  const { out } = await writtenBy(() => ({ name }), ['--json'])
+  assert.equal(JSON.parse(out).data.name, name)
+  assert.doesNotMatch(out, /[\u001b\ufdd0-\ufdef]/)
 })

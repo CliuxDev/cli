@@ -38,11 +38,21 @@ test('with Ctrl+Z all of it is given back, and taken again afterwards', posix, a
 test('who waits for somebody is told that it was stopped, also when something has to be given back', posix, async () => {
   for (const before of [true, false]) {
     const take = `onLeaving(() => say('left'), () => {})`
-    const wait = `orStopped({}, () => new Promise(() => {})).catch((why) => (say(why.reason), process.exit(130)))`
+    const wait = `orStopped({}, () => new Promise(() => {})).catch(async (why) => (await new Promise((done) => setTimeout(done, 50)), say(why.reason), process.exit(130)))`
     assert.deepEqual(await told(before ? `${take}; ${wait}` : `${wait}; ${take}`, ['SIGINT']), { said: 'ready left cancelled', code: 130, signal: null })
   }
 })
 
 test('what was given back already is not given back twice', posix, async () => {
   assert.deepEqual(await told(`onLeaving(() => say('left'), () => {})()`, ['SIGTERM']), { said: 'ready', code: null, signal: 'SIGTERM' })
+})
+
+test('a keyboard that is read key by key is given back when the program is stopped', posix, async () => {
+  const keyboard = `Object.assign(new EventEmitter(), { setRawMode: (on: boolean) => say(on ? 'raw' : 'usual'), resume() {}, pause() {}, ref() {}, unref() {} })`
+  const { said, signal } = await told(`const { keysOf } = await import(${at('keys.ts')}); const { EventEmitter } = await import('node:events'); keysOf(${keyboard} as never, () => {})`, ['SIGTERM'])
+  assert.deepEqual({ said, signal }, { said: 'raw ready usual', signal: 'SIGTERM' })
+})
+
+test('whoever listens for the end themselves hears it once', posix, async () => {
+  assert.deepEqual(await told(`onLeaving(() => say('left'), () => {}); process.on('SIGINT', () => (say('heard'), setTimeout(() => process.exit(0), 100)))`, ['SIGINT']), { said: 'ready left heard', code: 0, signal: null })
 })

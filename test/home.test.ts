@@ -87,18 +87,19 @@ test('Cliux is asked once about each site in the window, and about none that is 
   await new Promise((done) => setTimeout(done, 40))
   assert.equal(it.heard(/websites/), 16)
   // Who passes many asks about the one they stay on, and those around it.
-  for (let i = 0; i < 20; i += 1) await it.press('down')
-  await it.until(/│ {2}Site 21 /)
-  await it.until(/ ● Site 28\b/)
+  for (let i = 0; i < 30; i += 1) await it.press('down')
+  await it.until(/│ {2}Site 31 /)
+  await it.until(/ ● Site 38\b/)
+  await new Promise((done) => setTimeout(done, 40))
   const asked = it.heard(/websites/)
-  assert.ok(asked <= 29, `${asked}`)
+  assert.equal(asked, 32)
   await it.press('up', 'down')
   await new Promise((done) => setTimeout(done, 200))
   assert.equal(it.heard(/websites/), asked)
   // The sign at the edge says that there are more.
-  assert.match(await it.text(), /Site 13 +… │/)
+  assert.match(await it.text(), /Site 23 +… │/)
   await it.press('r')
-  await it.until(/ ● Site 21\b/)
+  await it.until(/ ● Site 31\b/)
   assert.ok(it.heard(/websites/) > asked)
   await it.quit()
 })
@@ -252,7 +253,7 @@ test('a window that changes its size is drawn anew, and one that is too small sa
 })
 
 test('everything has room in every language and size, whatever the sites are called', async () => {
-  const evil = 'Ba\u001b[2Jke\u001b]0;x\u0007ry 漢字漢字 👩\u200d👩\u200d👧 ' + 'long '.repeat(20)
+  const evil = 'Ba\ufdd2\u001b[2Jke\u001b]0;x\u0007ry 漢字漢字 👩\u200d👩\u200d👧 ' + 'long '.repeat(20)
   for (const language of LANGUAGES)
     for (const [columns, rows] of [[60, 16], [80, 24], [120, 30]] as const) {
       const sites = [siteOf(1, { name: evil, agency: evil, websites: [{ id: 'w1', name: evil, address: `https://${'a'.repeat(90)}.example`, published: true }] }), ...Array.from({ length: 30 }, (_, i) => siteOf(i + 2))]
@@ -276,6 +277,14 @@ test('everything has room in every language and size, whatever the sites are cal
       const ours = /\u001b\[(?:[\d;]*m|2K|G|H|A|J|\?25[lh]|\?2026[lh]|\?1049[lh]|\d+;1H)/g
       assert.doesNotMatch(it.on.written().replace(ours, ''), /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/)
     }
+})
+
+test('who leaves does not wait for an answer that is on its way', async () => {
+  const it = await sitting({ answers: { 'GET /sites/s1/websites/w1': () => new Promise<never>(() => {}) } })
+  await it.until(/│ {2}Site 1 [^]*Asking Cliux/)
+  await it.quit()
+  const waiting = it.server.heard.find(({ line }) => line.includes('w1'))!
+  assert.equal(await Promise.race([waiting.over.then(() => 'gone'), new Promise((done) => setTimeout(done, 1000, 'still waits'))]), 'gone')
 })
 
 test('Ctrl+C, and a mistake of ours, give the window back', async () => {

@@ -7,7 +7,8 @@ import fastStringWidth from 'fast-string-width'
   the cursor, rewrite lines above, or turn the reading direction around. None
   of them is let through. Our own bold and colour are written with marks
   that become codes only here, after the cleaning. They are code points that
-  stand for no letter, so nothing anybody wrote has one.
+  stand for no letter. Something from outside that holds one all the same
+  colours itself at most: what it opens is closed where its text ends.
 */
 const OBEYED = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g
 const MARKS = { bold: '\ufdd0', faint: '\ufdd1', bad: '\ufdd2', good: '\ufdd4', changed: '\ufdd5', brand: '\ufdd6', picked: '\ufdd7', end: '\ufdd3' }
@@ -53,10 +54,12 @@ export function withoutSecrets(text: string): string {
 
 /** As it is on screen: what a terminal obeys taken out, a tab as wide as it is counted. */
 const clean = (text: string): string => text.replace(/\r\n/g, '\n').replace(OBEYED, '')
+/** With nothing left open at its end. */
+const closed = (text: string): string => (/[\ufdd0-\ufdd7]/.test(text) && text.match(ANY_MARK)!.at(-1) !== MARKS.end ? text + MARKS.end : text)
 export const unmarked = (text: string): string => text.replace(ANY_MARK, '').replaceAll(HELD, ' ')
 
 export function shown(text: string, colour: Colour): string {
-  return withoutSecrets(clean(text).replaceAll(HELD, ' ')).replace(ANY_MARK, (mark) => (colour === false ? '' : `\u001b[${(mark === MARKS.brand && BRAND[Number(colour)]) || CODES[mark]!}m`))
+  return withoutSecrets(closed(clean(text)).replaceAll(HELD, ' ')).replace(ANY_MARK, (mark) => (colour === false ? '' : `\u001b[${(mark === MARKS.brand && BRAND[Number(colour)]) || CODES[mark]!}m`))
 }
 
 /** The width of a text on screen. */
@@ -117,7 +120,7 @@ const lettersOf = (text: string): string[] => Array.from(new Intl.Segmenter().se
 /** As much of it as fits on one line, with a sign where it goes on. */
 export function cut(text: string, width: number, sign = '...'): string {
   const line = clean(text).replace(/\s+/g, ' ').trim()
-  if (widthOf(line) <= width) return line
+  if (widthOf(line) <= width) return closed(line)
   const [first = ''] = wrappedLine(line.replaceAll(' ', '\u00a0'), Math.max(1, width - widthOf(sign)), /^$/)
   return first.replaceAll('\u00a0', ' ').replace(/\ufdd3?$/, '') + sign + (/[\ufdd0-\ufdd7]/.test(first) ? MARKS.end : '')
 }
