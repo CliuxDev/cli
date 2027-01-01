@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type * as z from 'zod'
+import type { Paper, Said } from './cli/blocks.ts'
 import type { Terminal } from './cli/terminal.ts'
 import type { Reason } from './cli/refusal.ts'
 import type { Language, Words } from './words/index.ts'
@@ -25,6 +26,8 @@ export interface Context {
   json: boolean
   /** The account named with `--profile`, for a command that takes one. */
   profile: string | null
+  /** Where things are said while the command is at work, and what it is waiting for. What came of it is said by `show`. */
+  paper: Paper
   /** With `--json`, one line for each thing that happens in a command that keeps running. */
   event(name: string, data?: Record<string, unknown>): void
 }
@@ -46,7 +49,7 @@ export interface CommandSpec<Input extends z.ZodObject = z.ZodObject, Output ext
   refusals: readonly Reason[]
   examples: readonly string[]
   /** Loaded when the command runs, so the others cost nothing. */
-  work: () => Promise<{ run(input: z.infer<Input>, context: Context): Promise<z.infer<Output>>; show?(result: z.infer<Output>, context: Context): void }>
+  work: () => Promise<{ run(input: z.infer<Input>, context: Context): Promise<z.infer<Output>>; show?(result: z.infer<Output>, context: Context): Said }>
 }
 
 export const command = <I extends z.ZodObject, O extends z.ZodType>(spec: CommandSpec<I, O>): CommandSpec<I, O> => spec

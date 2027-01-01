@@ -3,12 +3,13 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Started, Versions } from '../api/types.ts'
+import { last, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { faint } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/rollback.ts'
 import { settle, settledSaid } from '../project/decision.ts'
 import { whereOf } from '../project/where.ts'
-import { wouldSay } from '../project/would.ts'
+import { wouldBe } from '../project/would.ts'
 import type { Context } from '../registry.ts'
 
 type RolledBack = z.infer<typeof Output>
@@ -26,9 +27,8 @@ export async function run({ version, wait, timeout, open, dryRun, ...named }: z.
   return { to: version, ...(await settle(context, session, where, started, { command: 'rollback', wait, timeout, open })) }
 }
 
-export function show(done: RolledBack, context: Context): void {
-  if (done.state === 'dry_run') wouldSay(context, context.words.would.rollback(done.to))
-  else settledSaid(done, context)
+export const show = (done: RolledBack, context: Context): Said => [
+  ...(done.state === 'dry_run' ? wouldBe(context.words, context.words.would.rollback(done.to)) : settledSaid(done, context)),
   // The one surprise of going back, said while there is time to do something about it.
-  context.terminal.say(faint(context.words.rollback.draftStays))
-}
+  last(faint(context.words.rollback.draftStays)),
+]

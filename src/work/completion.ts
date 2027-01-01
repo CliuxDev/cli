@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type * as z from 'zod'
+import { raw, type Said } from '../cli/blocks.ts'
 import { flagsOf } from '../cli/input.ts'
 import { meaningOf, summaryOf } from '../cli/help.ts'
 import type { output as Output } from '../commands/completion.ts'
@@ -100,4 +101,4 @@ ${[...after]
 }
 
 export const run = async ({ shell }: { shell: Written['shell'] }, { words }: Context): Promise<Written> => ({ shell, script: SCRIPTS[shell](choices(words)) })
-export const show = ({ script }: Written, { terminal }: Context): void => terminal.result(script)
+export const show = ({ script }: Written): Said => [raw(script)]

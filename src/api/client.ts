@@ -20,6 +20,8 @@ interface Asked {
   body?: unknown
   /** The command, for the record the owner of a site reads: 'code push'. */
   command: string
+  /** What somebody is told meanwhile, when it is more than a question. */
+  doing?: string
   /** Good for one try: a second one would only hear that it was used. */
   once?: true
 }
@@ -31,7 +33,13 @@ type Said = { data?: unknown; error?: { code?: string; message?: string; facts?:
  * same each time it is sent, so the server does it once however often it hears
  * it; when no answer comes at all, that is said as what it is.
  */
-export async function ask<T>(context: Context, at: { server: string; key?: string }, line: `${'GET' | 'POST'} /${string}`, asked: Asked): Promise<T> {
+export function ask<T>(context: Context, at: { server: string; key?: string }, line: `${'GET' | 'POST'} /${string}`, asked: Asked): Promise<T> {
+  const { doing } = context.words
+  return context.paper.during(asked.doing ?? (line.startsWith('GET') ? doing.asking : doing.sending), () => answerTo<T>(context, at, line, asked))
+}
+
+async function answerTo<T>(context: Context, at: { server: string; key?: string }, line: string, asked: Asked): Promise<T> {
+  const { paper, words } = context
   const [method, named] = line.split(' ') as ['GET' | 'POST', string]
   const path = named.replace(/\[(\w+)\]/g, (_, name: string) => encodeURIComponent(asked.params![name]!))
   const url = new URL(`${at.server}/api/cli/v1${path}`)
@@ -60,17 +68,21 @@ export async function ask<T>(context: Context, at: { server: string; key?: strin
       const why = whyNot(error)
       if (!NOT_SENT.has(why)) mayHaveArrived = true
       if (tried < tries) {
+        paper.meanwhile(words.doing.again(tried + 1, tries))
         await pause(tried)
         continue
       }
       // One of the tries may have been heard, though the last was not.
       throw new Refusal(method === 'POST' && mayHaveArrived ? 'outcome_unknown' : 'offline', { why })
     }
+    if (tried > 1) paper.meanwhile(null)
     if (answer.ok && said && 'data' in said) return said.data as T
     const refusal = refusalOf(answer, said)
     const wait = said?.error?.retryAfterSeconds ?? Number(answer.headers.get('retry-after') ?? tried)
     if (tried < tries && AGAIN.has(refusal.reason) && wait <= MOST_PAUSE) {
+      paper.meanwhile(words.doing.later(wait))
       await pause(wait)
+      paper.meanwhile(null)
       continue
     }
     throw refusal

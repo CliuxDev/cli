@@ -4,8 +4,9 @@ import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Undone } from '../api/types.ts'
 import { agree } from '../cli/ask.ts'
+import { about, done, onTheWay, rows, text, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { columns, faint, shortly } from '../cli/text.ts'
+import { faint, shortly } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/changes-undo.ts'
 import { couldBeSure, siteOf, sure } from '../project/where.ts'
 import type { Context } from '../registry.ts'
@@ -24,7 +25,7 @@ export async function run({ change, allowLive, dryRun, yes, site }: z.infer<type
     return { state: 'dry_run', ...would }
   }
   const { terminal, words, json } = context
-  if (!json) terminal.say(said({ state: 'dry_run', ...would }, context))
+  context.paper.tell(onTheWay(show({ state: 'dry_run', ...would }, context)))
   if (would.seenAtOnce && !allowLive) {
     if (json || !terminal.asks) throw new Refusal('live_change', { count: would.back }, { data: { state: 'stopped', ...would } })
     await agree(context, { flag: '--allow-live', question: words.undo.questionLive })
@@ -35,10 +36,8 @@ export async function run({ change, allowLive, dryRun, yes, site }: z.infer<type
 
 /** As many as Cliux names. */
 const NAMED = 20
-function said({ state, what, about, back, left, lines }: Done, { words: { undo: say } }: Context): string {
-  const first = [`${about ? `${what}: ${about}` : what}. ${state === 'undone' ? say.back(back) : say.wouldGo(back)}`, left ? say.left(left) : ''].filter(Boolean).join(' ')
-  const to = (text: string | null) => (text === null || text === '' ? say.empty : shortly(text))
-  return [first, ...(lines.length === NAMED ? [say.first(NAMED)] : []), ...(lines.length ? [columns(lines.map(({ name, was, now }) => [shortly(name), `${faint(to(now))} -> ${to(was)}`] as const))] : [])].join('\n')
+export function show({ state, site, what, about: whom, back, left, lines }: Done, { words: { undo: say } }: Context): Said {
+  const first = [`${whom ? `${what}: ${whom}` : what}. ${state === 'undone' ? say.back(back) : say.wouldGo(back)}`, left ? say.left(left) : ''].filter(Boolean).join(' ')
+  const to = (value: string | null) => (value === null || value === '' ? say.empty : shortly(value))
+  return [about(site.name), state === 'undone' ? done(first) : text(first), lines.length === NAMED && text(say.first(NAMED)), lines.length > 0 && rows(lines.map(({ name, was, now }) => [shortly(name), `${faint(to(now))} -> ${to(was)}`] as const))]
 }
-
-export const show = (done: Done, context: Context): void => context.terminal.result(said(done, context))

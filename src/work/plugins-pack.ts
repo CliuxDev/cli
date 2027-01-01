@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import type * as z from 'zod'
+import { done, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { bold } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/plugins-pack.ts'
@@ -34,7 +35,4 @@ export async function run(input: z.infer<typeof Input>, { terminal, words }: Con
   return { ...checked, zip, zipBytes: bytes.length }
 }
 
-export function show(packed: Packed, context: Context): void {
-  showChecked(packed, context)
-  if (packed.zip) context.terminal.result(`${context.words.pack.done} ${bold(relative(context.terminal.cwd, packed.zip))}`)
-}
+export const show = (packed: Packed, context: Context): Said => [...showChecked(packed, context), packed.zip && done(`${context.words.pack.done} ${bold(relative(context.terminal.cwd, packed.zip))}`)]

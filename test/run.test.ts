@@ -6,6 +6,7 @@ import { test } from 'node:test'
 import * as z from 'zod'
 import { flagsOf } from '../src/cli/input.ts'
 import { Refusal } from '../src/cli/refusal.ts'
+import { plainOn } from '../src/cli/plain.ts'
 import { bold, hide, shown } from '../src/cli/text.ts'
 import type { Terminal } from '../src/cli/terminal.ts'
 import { COMMANDS } from '../src/commands/index.ts'
@@ -96,7 +97,7 @@ const trial = (work: () => unknown) =>
 function writtenBy(work: () => unknown, typed: string[]) {
   const folder = emptyFolder()
   let out = ''
-  const terminal: Terminal = { result: (text) => void (out += `${shown(text, false)}\n`), say: (text) => void (out += `${shown(text, false)}\n`), piped: async () => null, asks: false, env: { CLIUX_CONFIG_DIR: folder }, cwd: folder }
+  const terminal: Terminal = { result: (text) => void (out += `${shown(text, false)}\n`), say: (text) => void (out += `${shown(text, false)}\n`), piped: async () => null, asks: false, window: null, paper: (words) => plainOn(terminal, words), env: { CLIUX_CONFIG_DIR: folder }, cwd: folder }
   return run(['commands', ...typed], terminal, { commands: [trial(work)], typedAs: 'cliux' }).then((exit) => ({ exit, out, folder }))
 }
 

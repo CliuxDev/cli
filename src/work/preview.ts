@@ -3,11 +3,12 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Preview, WebsiteStatus } from '../api/types.ts'
-import { bold, faint } from '../cli/text.ts'
+import { about, address, last, type Said } from '../cli/blocks.ts'
+import { faint, nameOf } from '../cli/text.ts'
 import { when } from '../cli/when.ts'
 import type { input as Input, output as Output } from '../commands/preview.ts'
 import { couldBeSure, sure, whereOf } from '../project/where.ts'
-import { wouldSay } from '../project/would.ts'
+import { wouldBe } from '../project/would.ts'
 import type { Context } from '../registry.ts'
 
 type Made = z.infer<typeof Output>
@@ -26,9 +27,7 @@ export async function run({ page, days, yes, dryRun, ...named }: z.infer<typeof 
   return { state: 'done', ...about, ...(await ask<Preview>(context, session, 'POST /sites/[siteId]/websites/[websiteId]/preview', { command: 'preview', params, body: { ...(page === undefined ? {} : { page }), days } })) }
 }
 
-export function show({ website, url, page, until }: Made, context: Context): void {
-  const { terminal, words, language } = context
-  if (!url) return wouldSay(context, words.would.preview(website.name))
-  terminal.result(bold(url))
-  terminal.say(faint(words.preview.about(page!.name, when(until!, language))))
+export function show(made: Made, { words, language }: Context): Said {
+  const { website, url, page, until } = made
+  return [about(nameOf(made)), ...(url ? [address(url), last(faint(words.preview.about(page!.name, when(until!, language))))] : wouldBe(words, words.would.preview(website.name)))]
 }

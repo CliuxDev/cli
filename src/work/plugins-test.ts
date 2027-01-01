@@ -3,13 +3,14 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Tried as Answer } from '../api/types.ts'
+import { about, done, last, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { faint } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/plugins-test.ts'
 import { pluginOf, versionIn } from '../plugin/here.ts'
 import { projectAt } from '../project/file.ts'
 import { allSites, called, couldBeSure, one, sure } from '../project/where.ts'
-import { wouldSay } from '../project/would.ts'
+import { wouldBe } from '../project/would.ts'
 import type { Context } from '../registry.ts'
 
 type Tried = z.infer<typeof Output>
@@ -36,9 +37,7 @@ export async function run({ version: named, site: siteNamed, remove, yes, dryRun
   return { state: 'done', agency: plugin.agency, slug: plugin.slug, ...tried, site: on }
 }
 
-export function show({ state, slug, version, site, on }: Tried, context: Context): void {
-  const { terminal, words } = context
-  if (state === 'dry_run') return wouldSay(context, on ? words.would.tryOut(slug, version, site.name) : words.would.takeOff(slug, site.name))
-  terminal.result(on ? words.plugins.tried(slug, version, site.name) : words.plugins.takenOff(slug, site.name))
-  if (on) terminal.say(faint(words.plugins.whoSees))
+export function show({ state, slug, version, site, on }: Tried, { words }: Context): Said {
+  if (state === 'dry_run') return [about(site.name), ...wouldBe(words, on ? words.would.tryOut(slug, version, site.name) : words.would.takeOff(slug, site.name))]
+  return [about(site.name), done(on ? words.plugins.tried(slug, version, site.name) : words.plugins.takenOff(slug, site.name)), on && last(faint(words.plugins.whoSees))]
 }

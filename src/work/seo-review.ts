@@ -3,7 +3,8 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { SearchReview } from '../api/types.ts'
-import { bad, columns, faint, titled } from '../cli/text.ts'
+import { beside, rows, type Row, type Said } from '../cli/blocks.ts'
+import { bad, faint, titled } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/seo-review.ts'
 import { askEach, manyOf } from '../project/many.ts'
 import { whereOf } from '../project/where.ts'
@@ -24,13 +25,15 @@ export async function run(given: z.infer<typeof Input>, context: Context): Promi
   return { websites: [await reviewOf(siteId, websiteId)], failed: [] }
 }
 
-export function show({ websites, failed }: Reviewed, { terminal, words }: Context): void {
+export function show({ websites, failed }: Reviewed, { words }: Context): Said {
   const { seo: say } = words
-  if (!websites.length && !failed.length) return terminal.say(words.sites.none)
-  for (const one of websites) {
-    // The home page has a name of its own, and an address nobody would look for.
-    const rows = [...one.whole.map(({ message }) => [say.whole, message] as const), ...one.pages.flatMap(({ name, address, found }) => found.map(({ message }, i) => [i ? '' : `${name}  ${faint(address)}`, message] as const))]
-    terminal.result(`${titled(one)}  ${faint(say.reviewed(one.reviewed))}\n${rows.length ? columns(rows) : `  ${say.fine}`}`)
-  }
-  for (const one of failed) terminal.result(`${titled(one)}\n  ${bad(one.message)}`)
+  if (!websites.length && !failed.length) return [beside(words.sites.none)]
+  return [
+    ...websites.map((one) => {
+      // The home page has a name of its own, and an address nobody would look for.
+      const found = [...one.whole.map(({ message }): Row => [say.whole, message, 'warn']), ...one.pages.flatMap(({ name, address, found }) => found.map(({ message }, i): Row => [i ? '' : `${name}  ${faint(address)}`, message, 'warn']))]
+      return rows(found.length ? found : [[say.fine, '', 'good']], { head: `${titled(one)}  ${faint(say.reviewed(one.reviewed))}` })
+    }),
+    ...failed.map((one) => rows([[bad(one.message), '', 'bad']], { head: titled(one) })),
+  ]
 }

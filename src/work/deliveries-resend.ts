@@ -3,8 +3,8 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Deliveries, Resent } from '../api/types.ts'
+import { about, beside, done, onTheWay, rows, text, title, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold, columns } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/deliveries-resend.ts'
 import { upTo } from '../project/many.ts'
 import { couldBeSure, siteOf, sure } from '../project/where.ts'
@@ -37,18 +37,21 @@ export async function run({ deliveries: typed, allFailed, form, site: siteNamed,
   if (dryRun && known.length) couldBeSure(context, session, site)
   if (dryRun || !ids.length) return { state: dryRun ? 'dry_run' : 'done', site, results: told(ids.map((id) => ({ id, outcome: known.some((one) => one.id === id) ? 'again' : 'not_failed' }))) }
 
-  if (!context.json && known.length) context.terminal.say(`${bold(site.name)}\n${columns(known.map((one) => rowOf(one, context)))}\n`)
+  if (known.length) context.paper.tell(onTheWay([title(site.name), rows(known.map((one) => rowOf(one, context)))]))
   await sure(context, session, site, { yes, question: context.words.deliveries.question(ids.length) })
   const results: Resent['results'] = []
   for (let from = 0; from < ids.length; from += AT_ONCE) results.push(...(await ask<Resent>(context, session, 'POST /sites/[siteId]/deliveries/resend', { command: COMMAND, params: { siteId }, body: { deliveries: ids.slice(from, from + AT_ONCE) } })).results)
   return { state: 'done', site, results: told(results) }
 }
 
-export function show({ state, results }: Done, { terminal, words: { deliveries: say } }: Context): void {
-  if (!results.length) return terminal.say(say.noneFailed)
+export function show({ state, site, results }: Done, { words: { deliveries: say } }: Context): Said {
+  if (!results.length) return [about(site.name), beside(say.noneFailed)]
   const again = results.filter(({ outcome }) => outcome === 'again')
-  if (state === 'dry_run' && again.length) terminal.result(columns(again.map(({ id, form, target }) => [id, [form?.name, target].filter(Boolean).join('  ')] as const)))
-  if (again.length || state === 'done') terminal.result(state === 'dry_run' ? say.wouldGo(again.length) : say.again(again.length))
   const left = results.filter(({ outcome }) => outcome !== 'again')
-  if (left.length) terminal.say(columns(left.map(({ id, outcome }) => [id, outcome === 'not_found' ? say.notHere : say.notFailed] as const)))
+  return [
+    about(site.name),
+    state === 'dry_run' && again.length > 0 && rows(again.map(({ id, form, target }) => [id, [form?.name, target].filter(Boolean).join('  '), 'waits'] as const)),
+    state === 'dry_run' ? again.length > 0 && text(say.wouldGo(again.length)) : done(say.again(again.length)),
+    left.length > 0 && rows(left.map(({ id, outcome }) => [id, outcome === 'not_found' ? say.notHere : say.notFailed, 'off'] as const), { to: 'say' }),
+  ]
 }

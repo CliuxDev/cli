@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import type * as z from 'zod'
+import { about, done, onTheWay, rows, text, type Row, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold, columns } from '../cli/text.ts'
+import { nameOf } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/content-pull.ts'
 import { isThere, seenKey, titleOf, type One } from '../content/compare.ts'
 import { FORMS } from '../content/files.ts'
 import { KINDS, ONE_FILE } from '../content/kinds.ts'
 import { begin, look } from '../content/look.ts'
-import { problemsSaid } from '../content/said.ts'
+import { problemRows } from '../content/said.ts'
 import { noteDown, putFields, putFiles, type Put } from '../content/save.ts'
 import type { Context } from '../registry.ts'
 
@@ -77,22 +78,21 @@ async function inCommit(folder: string, files: readonly string[], git: Awaited<R
   return git.committed(files.map((path) => ({ path, rev: revOf(readFileSync(join(folder, path), 'utf8')) })))
 }
 
-export function show({ site, website, entries, without, problems }: Pulled, context: Context): void {
-  const { terminal, words } = context
+export function show({ site, website, entries, without, problems }: Pulled, { words }: Context): Said {
   const say = words.content
-  if (problems.length) return terminal.result(problemsSaid(problems, context))
+  const name = about(nameOf({ site, website }))
+  if (problems.length) return [name, problemRows(problems, words)]
   const conflicts = entries.filter(({ did }) => did === 'conflict')
-  if (conflicts.length) return terminal.result(columns(conflicts.map(({ file, name, why }) => [file, `${name}: ${words.sync.why[why!]}`] as const)))
-  const rows = KINDS.flatMap((kind) => {
+  if (conflicts.length) return [name, rows(conflicts.map(({ file, name: called, why }) => [file, `${called}: ${words.sync.why[why!]}`, 'bad'] as const))]
+  const counted = KINDS.flatMap((kind): Row[] => {
     const own = entries.filter((one) => one.kind === kind)
-    if (!own.length) return without.includes(kind) ? [[say.kinds[kind], say.notHere] as const] : []
+    if (!own.length) return without.includes(kind) ? [[say.kinds[kind], say.notHere, 'off']] : []
     const counts = (['written', 'removed', 'kept', 'same'] as const).flatMap((did) => {
       const count = own.filter((one) => one.did === did).length
       return count ? [did === 'written' && ONE_FILE.includes(kind) ? say.did.whole : say.did[did](count)] : []
     })
-    return [[say.kinds[kind], counts.join(', ')] as const]
+    return [[say.kinds[kind], counts.join(', '), 'good']]
   })
-  terminal.result(rows.length ? `${bold(say.pullTitle(website.name, site.name))}\n${columns(rows)}` : say.nothing)
-  const own = entries.filter(({ did }) => did === 'kept' || did === 'removed')
-  if (own.length) terminal.say(columns(own.map(({ file, name, did }) => [file, `${name}: ${did === 'kept' ? say.kept : say.removed}`] as const)))
+  const own = entries.flatMap(({ file, name: called, did }): Row[] => (did === 'kept' || did === 'removed' ? [[file, `${called}: ${say[did]}`, did === 'kept' ? 'changed' : 'gone']] : []))
+  return [name, ...(counted.length ? [done(say.pullTitle(website.name, site.name)), rows(counted)] : [text(say.nothing)]), ...onTheWay([own.length > 0 && rows(own)])]
 }

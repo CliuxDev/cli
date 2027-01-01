@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { request } from 'node:http'
 import { test } from 'node:test'
 import type { Terminal } from '../src/cli/terminal.ts'
+import { plainOn } from '../src/cli/plain.ts'
 import { shown } from '../src/cli/text.ts'
 import { COMMANDS } from '../src/commands/index.ts'
 import { run } from '../src/run.ts'
@@ -46,6 +47,8 @@ async function started({ cwd, env }: { cwd: string; env: Record<string, string> 
     say: () => {},
     piped: async () => null,
     asks: false,
+    window: null,
+    paper: (words) => plainOn(terminal, words),
     env,
     cwd,
   }

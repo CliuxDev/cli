@@ -4,10 +4,11 @@ import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { VersionMoved } from '../api/types.ts'
 import { agree } from '../cli/ask.ts'
+import { address, done, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
 import type { input as Input, output as Output } from '../commands/plugins-submit.ts'
 import { pluginOf, versionIn } from '../plugin/here.ts'
-import { wouldSay } from '../project/would.ts'
+import { wouldBe } from '../project/would.ts'
 import type { Context } from '../registry.ts'
 
 type Moved = z.infer<typeof Output>
@@ -32,9 +33,8 @@ export async function run({ version: named, yes, dryRun, ...which }: z.infer<typ
 type Missing = { missing: string[]; url: string }
 const missing = (listing: Missing) => new Refusal('listing_incomplete', { url: listing.url, missing: listing.missing.join('\n  ') }, { data: listing })
 
-export function show(moved: Moved | Missing, context: Context): void {
-  const { terminal, words } = context
-  if (!('version' in moved)) return
-  if (moved.state === 'dry_run') return wouldSay(context, words.would.submit(moved.slug, moved.version))
-  terminal.result(`${words.plugins.submitted(moved.slug, moved.version)}\n${moved.url}`)
+export function show(moved: Moved | Missing, { words }: Context): Said {
+  if (!('version' in moved)) return []
+  const { slug, version, state, url } = moved
+  return state === 'dry_run' ? wouldBe(words, words.would.submit(slug, version)) : [done(words.plugins.submitted(slug, version)), address(url)]
 }

@@ -3,9 +3,10 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { WebsiteCode } from '../api/types.ts'
+import { about, done, last, nextIs, patch as patchBlock, type Said } from '../cli/blocks.ts'
 import { compareLines, patchOf } from '../cli/diff.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold, faint } from '../cli/text.ts'
+import { faint, nameOf } from '../cli/text.ts'
 import { when } from '../cli/when.ts'
 import { compare, isReplaceable, wordFor, type One } from '../code/compare.ts'
 import { mapIn, plain, seenOf } from '../code/copy.ts'
@@ -22,7 +23,7 @@ export async function run({ files }: z.infer<typeof Input>, context: Context): P
   const project = projectAt(context.terminal.cwd)
   if (!project) throw new Refusal('not_linked', {}, { next: 'cliux link' })
   const { folder, file } = project
-  const code = await ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: 'code diff', params: { siteId: file.site, websiteId: file.website } })
+  const code = await ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: 'code diff', doing: context.words.doing.reading, params: { siteId: file.site, websiteId: file.website } })
   const all = await compare(code, localCode(folder).files, { map: mapIn(project), seen: session.profile === null ? null : seenOf(folder, file.website), git: await gitAt(folder) })
   const wanted = files.length ? chosen(context, folder, files, all.map(({ path }) => path)) : null
   const ones = all.filter(({ path, state }) => state !== 'same' && (!wanted || wanted.has(path)))
@@ -42,12 +43,19 @@ function patchFor({ path, here, online, state }: One): string {
   return patchOf([`${from[0]}/${path}`, `${to[0]}/${path}`], compareLines(from[1], to[1]))
 }
 
-export function show({ files, replace }: Compared, { terminal, words, language }: Context): void {
+const SIGNS = { here: 'changed', new: 'new', online: 'changed', only_online: 'new', gone: 'gone', both: 'warn', no_page: 'warn' } as const
+
+export function show({ site, website, files, replace }: Compared, { words, language }: Context): Said {
   const say = words.sync
-  if (!files.length) return terminal.result(say.noDifference)
-  for (const { file, state, why, changed, patch } of files) {
-    const who = changed && (state === 'online' || state === 'both') ? say.changedBy(when(changed.at, language), changed.by, changed.from) : ''
-    terminal.result(`${bold(file)}  ${state === 'both' ? say.why[why!] : say.state[state]}${who && `. ${who}`}\n${patch}`)
-  }
-  if (replace) terminal.say(faint(say.replaceWith(replace)))
+  const name = about(nameOf({ site, website }))
+  if (!files.length) return [name, done(say.noDifference)]
+  const all = (...states: Array<(typeof files)[number]['state']>) => files.every(({ state }) => states.includes(state))
+  return [
+    name,
+    ...files.map(({ file, state, why, changed, patch }) => {
+      const who = changed && (state === 'online' || state === 'both') ? say.changedBy(when(changed.at, language), changed.by, changed.from) : ''
+      return patchBlock({ head: file, state: `${state === 'both' ? say.why[why!] : say.state[state]}${who && `. ${who}`}`, patch, sign: SIGNS[state] })
+    }),
+    replace ? last(faint(say.replaceWith(replace))) : all('here', 'new') ? nextIs(words, 'cliux code push') : all('online', 'only_online') && nextIs(words, 'cliux code pull'),
+  ]
 }

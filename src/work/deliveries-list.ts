@@ -3,7 +3,8 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Deliveries } from '../api/types.ts'
-import { bad, bold, columns, faint } from '../cli/text.ts'
+import { beside, last, rows, title, type Row, type Said } from '../cli/blocks.ts'
+import { bad, faint } from '../cli/text.ts'
 import { when } from '../cli/when.ts'
 import type { Delivery, input as Input, output as Output } from '../commands/deliveries-list.ts'
 import { askEach, manyOf, upTo } from '../project/many.ts'
@@ -27,20 +28,18 @@ export async function run({ form, state, limit, ...given }: z.infer<typeof Input
   return { sites: told, failed: failed.map(({ site, reason, message }) => ({ site, reason, message })) }
 }
 
-export function rowOf({ id, form, to, state, tries, why, at }: z.infer<typeof Delivery>, { words: { deliveries: say }, language }: Context): readonly [string, string] {
+export function rowOf({ id, form, to, state, tries, why, at }: z.infer<typeof Delivery>, { words: { deliveries: say }, language }: Context): Row {
   const told = state === 'failed' ? bad(say.failed(tries)) : state === 'sent' ? say.sent : tries ? say.trying(tries) : say.waiting
-  return [id, [form.name, `${say.kinds[to.kind as keyof typeof say.kinds] ?? to.kind} ${to.target}`, `${told}${why ? `. ${why.message}` : ''}`, faint(when(at, language))].join('  ')]
+  return [id, [form.name, `${say.kinds[to.kind as keyof typeof say.kinds] ?? to.kind} ${to.target}`, `${told}${why ? `. ${why.message}` : ''}`, faint(when(at, language))].join('  '), state === 'failed' ? 'bad' : state === 'sent' ? 'good' : 'waits']
 }
 
-export function show({ sites, failed }: Listed, context: Context): void {
-  const { terminal, words } = context
-  const say = words.deliveries
+export function show({ sites, failed }: Listed, context: Context): Said {
+  const say = context.words.deliveries
   const some = sites.filter(({ deliveries }) => deliveries.length)
-  for (const { site, deliveries, more } of some) {
-    terminal.result(`${bold(site.name)}\n${columns(deliveries.map((one) => rowOf(one, context)))}`)
-    if (more) terminal.say(say.more)
-  }
-  for (const { site, message } of failed) terminal.result(`${bold(site.name)}\n  ${bad(message)}`)
-  if (!some.length && !failed.length) terminal.say(say.none)
-  else if (sites.length > some.length) terminal.say(say.noneIn(sites.length - some.length))
+  const alone = sites.length + failed.length === 1
+  return [
+    ...some.flatMap(({ site, deliveries, more }) => [alone && title(site.name), rows(deliveries.map((one) => rowOf(one, context)), alone ? {} : { head: site.name }), more && last(say.more)]),
+    ...failed.map(({ site, message }) => rows([[bad(message), '', 'bad']], { head: site.name })),
+    !some.length && !failed.length ? beside(say.none) : sites.length > some.length && beside(say.noneIn(sites.length - some.length)),
+  ]
 }

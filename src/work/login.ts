@@ -7,10 +7,11 @@ import { change } from '../account/profiles.ts'
 import { serverOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Exchanged } from '../api/types.ts'
+import { address, beside, done, nextIs, type Said } from '../cli/blocks.ts'
 import { openUrl } from '../cli/open-url.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { orStopped } from '../cli/stop.ts'
-import { bold, hide } from '../cli/text.ts'
+import { hide } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/login.ts'
 import type { Context } from '../registry.ts'
 
@@ -19,7 +20,7 @@ type Done = z.infer<typeof Output>
 const MINUTES = 15
 
 export async function run(input: z.infer<typeof Input>, context: Context): Promise<Done> {
-  const { terminal, words, json } = context
+  const { terminal, words, paper } = context
   const server = serverOf(terminal.env)
   await ask(context, { server }, 'GET /about', { command: 'login' })
 
@@ -33,10 +34,10 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
   try {
     const url = `${server}/connect/cli?${new URLSearchParams({ port: String(waiting.port), state: waiting.state, challenge: waiting.challenge, device: hostname().replace(/\.local$/, '').slice(0, 60) })}`
     context.event('open', { url })
-    if (!json) terminal.say(`${words.login.open}\n\n  ${bold(url)}\n\n${words.login.waits}`)
+    paper.tell([beside(words.login.open), address(url, 'say')])
     if (!terminal.env.SSH_CONNECTION && !terminal.env.CI) openUrl(url)
-    const code = await orStopped({}, () => waiting.code)
-    const made = await ask<Exchanged>(context, { server }, 'POST /login/exchange', { command: 'login', body: { code, verifier: waiting.verifier }, once: true })
+    const code = await paper.during(words.login.waits, () => orStopped({}, () => waiting.code), 'aloud')
+    const made = await ask<Exchanged>(context, { server }, 'POST /login/exchange', { command: 'login', doing: words.login.signingIn, body: { code, verifier: waiting.verifier }, once: true })
     hide(made.key)
     const profile = context.profile ?? made.email
     const keptIn = await keepKey(profile, made.key, terminal.env)
@@ -51,7 +52,4 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
   }
 }
 
-export function show(done: Done, { terminal, words }: Context): void {
-  terminal.result(words.login.done(done.email, done.device))
-  if (done.keptIn === 'file') terminal.say(words.login.inFile)
-}
+export const show = ({ email, device, keptIn }: Done, { words }: Context): Said => [done(words.login.done(email, device)), keptIn === 'file' && beside(words.login.inFile), nextIs(words, 'cliux link')]

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type * as z from 'zod'
+import { done, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
 import type { input as Input, output as Output } from '../commands/webhooks-verify.ts'
 import contract from '../../contract/webhook.json' with { type: 'json' }
@@ -34,6 +35,4 @@ async function bodyOf(from: string, { terminal, words }: Context): Promise<Buffe
   return piped
 }
 
-export function show(verified: Verified, { terminal, words }: Context): void {
-  if (verified.valid) terminal.result(words.webhook.valid(verified.ageSeconds ?? 0))
-}
+export const show = ({ valid, ageSeconds }: Verified, { words }: Context): Said => [valid && done(words.webhook.valid(ageSeconds ?? 0))]

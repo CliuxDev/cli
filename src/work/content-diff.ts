@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import type * as z from 'zod'
 import type { ContentData } from '../api/types.ts'
+import { about, done, last, nextIs, patch as patchBlock, type Said } from '../cli/blocks.ts'
 import { compareLines, patchOf } from '../cli/diff.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold, faint } from '../cli/text.ts'
+import { faint, nameOf } from '../cli/text.ts'
 import { wordFor } from '../code/compare.ts'
 import type { input as Input, output as Output } from '../commands/content-diff.ts'
 import { placeOf, titleOf, type One } from '../content/compare.ts'
 import { FORMS } from '../content/files.ts'
 import { KINDS } from '../content/kinds.ts'
 import { begin, look, namedIn } from '../content/look.ts'
-import { problemsSaid } from '../content/said.ts'
+import { problemRows } from '../content/said.ts'
 import type { Context } from '../registry.ts'
 
 type Compared = z.infer<typeof Output>
@@ -46,11 +47,17 @@ function patchFor({ kind, id, here, there, state }: One, place: string): string 
   return patchOf([`${from[0]}/${place}`, `${to[0]}/${place}`], compareLines(from[1], to[1]))
 }
 
-export function show({ entries, replace, problems }: Compared, context: Context): void {
-  const { terminal, words } = context
+const SIGNS = { here: 'changed', new: 'new', online: 'changed', only_online: 'new', gone: 'gone', both: 'warn' } as const
+
+export function show({ site, website, entries, replace, problems }: Compared, { words }: Context): Said {
   const { content: say, sync } = words
-  if (problems.length) return terminal.result(problemsSaid(problems, context))
-  if (!entries.length) return terminal.result(sync.noDifference)
-  for (const { kind, name, file, state, why, patch } of entries) terminal.result(`${bold(`${say.kinds[kind]}: ${name}`)}  ${state === 'both' ? sync.why[why!] : sync.state[state]}\n${faint(file)}\n${patch}`)
-  if (replace) terminal.say(faint(sync.replaceWith(replace, 'content push')))
+  const name = about(nameOf({ site, website }))
+  if (problems.length) return [name, problemRows(problems, words)]
+  if (!entries.length) return [name, done(sync.noDifference)]
+  const all = (...states: Array<(typeof entries)[number]['state']>) => entries.every(({ state }) => states.includes(state))
+  return [
+    name,
+    ...entries.map(({ kind, name: called, file, state, why, patch }) => patchBlock({ head: `${say.kinds[kind]}: ${called}`, state: state === 'both' ? sync.why[why!] : sync.state[state], file, patch, sign: SIGNS[state] })),
+    replace ? last(faint(sync.replaceWith(replace, 'content push'))) : all('here', 'new') ? nextIs(words, 'cliux content push') : all('online', 'only_online') && nextIs(words, 'cliux content pull'),
+  ]
 }

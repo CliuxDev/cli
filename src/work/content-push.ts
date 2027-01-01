@@ -2,18 +2,18 @@
 import type * as z from 'zod'
 import type { Approval } from '../api/types.ts'
 import { agree } from '../cli/ask.ts'
+import { about, beside, done, last, onTheWay, rows, step, text, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold, columns, faint } from '../cli/text.ts'
-import { when as onClock } from '../cli/when.ts'
+import { faint, nameOf } from '../cli/text.ts'
 import { inTheWay } from '../code/blocked.ts'
 import { wordFor } from '../code/compare.ts'
 import type { input as Input, output as Output } from '../commands/content-push.ts'
 import { placeOf, titleOf, type One } from '../content/compare.ts'
 import { SENT_KINDS, type SentKind } from '../content/kinds.ts'
 import { begin, look, namedIn, type Look } from '../content/look.ts'
-import { problemsSaid } from '../content/said.ts'
+import { problemRows } from '../content/said.ts'
 import { askForYes, rehearse, sendAll, type Result, type Results, type Sender } from '../content/send.ts'
-import { isDone, toApprove, whenSettled } from '../project/decision.ts'
+import { decisionSaid, isDone, toApprove, whenSettled } from '../project/decision.ts'
 import { couldBeSure, sure } from '../project/where.ts'
 import type { Context } from '../registry.ts'
 import { blockedOf } from './content-diff.ts'
@@ -85,7 +85,7 @@ export async function run(given: Given, context: Context): Promise<Pushed> {
   const approvals = asks.map((one) => toApprove(context, one, given))
   if (!given.wait) return answer('waiting', plan, approvals)
   for (const { id } of approvals) {
-    const { left } = await whenSettled<Approval>({ minutes: given.timeout, status: 'cliux content diff' }, () => isDone(context, start.session, id, COMMAND))
+    const { left } = await whenSettled<Approval>(context, { minutes: given.timeout, status: 'cliux content diff' }, () => isDone(context, start.session, id, COMMAND))
     // Somebody changed it between the asking and the yes, so it was left as it is.
     for (const [one, result] of plan.did) {
       const why = left.find((each) => each.id === one.id)?.why
@@ -130,10 +130,10 @@ async function planFor(given: Given, context: Context, start: Awaited<ReturnType
 
 /** Whether what takes effect at once may go with it. */
 async function agreed(given: Given, { context, session, it: { online } }: Sender, plan: Plan): Promise<boolean> {
-  const { terminal, words, json } = context
+  const { terminal, words, json, paper } = context
   const going = plan.send.length + plan.waiting.length
   if (!going) return false
-  if (!json) terminal.say(`${bold(words.sync.pushTitle(online.website.name, online.site.name))}\n${listed(answer('dry_run', plan).entries, context)}\n`)
+  paper.tell([about(nameOf(online)), step(words.did.rehearsed), ...onTheWay([text(words.sync.pushTitle(online.website.name, online.site.name)), ...listed(answer('dry_run', plan).entries, context)])])
   const live = [...plan.would.values()].filter(({ when }) => when === 'now').length
   if (live && !given.allowLive) {
     if (json || !terminal.asks) throw new Refusal('live_change', { count: live }, { data: answer('stopped', plan) })
@@ -170,38 +170,33 @@ function answer(state: Pushed['state'], { it, send, waiting, blocked, behind, sa
   }
 }
 
-/** By when visitors see it, which is what somebody wants to know before they say yes. */
-function listed(entries: readonly Entry[], { words: { content: say, sync } }: Context, heads: Record<Entry['when'], string> = say.will): string {
-  return (['now', 'approval', 'publish', 'draft'] as const)
-    .flatMap((when) => {
-      const own = entries.filter((one) => one.when === when)
-      return own.length ? [`${heads[when]}\n${columns(own.map(({ file, name, what }) => [file, `${name}  ${faint(sync.what[what])}`] as const))}`] : []
-    })
-    .join('\n')
-}
+const listed = (entries: readonly Entry[], { words: { content: say, sync } }: Context, heads: Record<Entry['when'], string> = say.will): Said =>
+  (['now', 'approval', 'publish', 'draft'] as const).map((when) => {
+    const own = entries.filter((one) => one.when === when)
+    return own.length > 0 && rows(own.map(({ file, name, what }) => [file, `${name}  ${faint(sync.what[what])}`, what] as const), { head: heads[when] })
+  })
 
-export function show({ state, site, website, entries, refused, behind, blocked, approvals, replace, ignored, without, problems }: Pushed, context: Context): void {
-  const { terminal, words } = context
+export function show({ state, site, website, entries, refused, behind, blocked, approvals, replace, ignored, without, problems }: Pushed, context: Context): Said {
+  const { words, language } = context
   const { content: say, sync } = words
-  if (problems.length) return terminal.result(problemsSaid(problems, context))
-  if (blocked.length) {
-    terminal.result(columns(blocked.map(({ file, name, why }) => [file, `${name}: ${sync.why[why]}`] as const)))
-    if (replace) terminal.say(faint(sync.replaceWith(replace, COMMAND)))
-    return
-  }
+  const name = about(nameOf({ site, website }))
+  if (problems.length) return [name, problemRows(problems, words)]
+  if (blocked.length) return [name, rows(blocked.map(({ file, name: called, why }) => [file, `${called}: ${sync.why[why]}`, 'bad'] as const)), replace && last(faint(sync.replaceWith(replace, COMMAND)))]
   const sent = entries.filter(({ did }) => did !== 'not_sent')
-  if (state === 'dry_run') terminal.result(listed(entries, context) || sync.nothingToSend)
-  else if (sent.length) terminal.result(`${bold(say.sentTitle(website.name, site.name))}\n${listed(sent, context, state === 'live' ? { ...say.done, approval: say.approved } : say.done)}`)
-  else if (state === 'sent') terminal.result(sync.nothingNew(website.name, site.name))
-  if (refused.length) terminal.result(`${bold(say.refused)}\n${columns(refused.map(({ file, name, message }) => [file, `${name}: ${message}`] as const))}`)
-  if (state === 'waiting') {
-    terminal.say(words.publish.approve)
-    for (const { url, until } of approvals) {
-      terminal.result(url)
-      terminal.say(faint(words.publish.openUntil(onClock(until, context.language))))
-    }
-  }
-  if (behind.length) terminal.say(sync.behind(website.name, [...new Set(behind)].join(', '), 'content pull'))
-  if (without.length) terminal.say(say.without(without.map((kind) => say.kinds[kind]).join(', ')))
-  if (ignored.length) terminal.say(say.ignored(ignored.join(', ')))
+  return [
+    name,
+    ...(state === 'dry_run'
+      ? entries.length
+        ? listed(entries, context)
+        : [text(sync.nothingToSend)]
+      : sent.length
+        ? [done(say.sentTitle(website.name, site.name)), ...listed(sent, context, state === 'live' ? { ...say.done, approval: say.approved } : say.done)]
+        : [state === 'sent' && done(sync.nothingNew(website.name, site.name))]),
+    refused.length > 0 && rows(refused.map(({ file, name: called, message }) => [file, `${called}: ${message}`, 'bad'] as const), { head: say.refused }),
+    behind.length > 0 && beside(sync.behind(website.name, [...new Set(behind)].join(', '), 'content pull')),
+    without.length > 0 && beside(say.without(without.map((kind) => say.kinds[kind]).join(', '))),
+    ignored.length > 0 && beside(say.ignored(ignored.join(', '))),
+    ...(state === 'waiting' ? decisionSaid(approvals, words, language) : []),
+    state === 'dry_run' && entries.length > 0 && last(faint(words.would.nothing)),
+  ]
 }

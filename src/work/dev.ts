@@ -5,8 +5,9 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Drawn, OnlineFile, WebsiteCode } from '../api/types.ts'
+import { about, beside, onTheWay } from '../cli/blocks.ts'
 import { Refusal, sentenceOf } from '../cli/refusal.ts'
-import { faint } from '../cli/text.ts'
+import { faint, nameOf } from '../cli/text.ts'
 import { checkCode } from '../code/check.ts'
 import { compare } from '../code/compare.ts'
 import { mapIn, revOf, seenOf } from '../code/copy.ts'
@@ -16,18 +17,18 @@ import { keepOpen } from '../dev/local.ts'
 import { serveSite, type SiteOptions } from '../dev/site.ts'
 import { projectAt } from '../project/file.ts'
 import type { Context } from '../registry.ts'
-import { foundLines } from './code-check.ts'
+import { foundRows } from './code-check.ts'
 
 const PUBLIC = 'code/public/'
 
 export async function run(input: z.infer<typeof Input>, context: Context): Promise<z.infer<typeof Output>> {
-  const { terminal, words, language, json } = context
+  const { terminal, words, language, paper } = context
   const session = await sessionOf(context)
   const project = projectAt(terminal.cwd)
   if (!project) throw new Refusal('not_linked', {}, { next: 'cliux link' })
   const { folder, file } = project
   const params = { siteId: file.site, websiteId: file.website }
-  const readOnline = () => ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: 'dev', params })
+  const readOnline = () => ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: 'dev', doing: context.words.doing.reading, params })
   let online = await readOnline()
   if (!lstatSync(join(folder, 'code'), { throwIfNoEntry: false })?.isDirectory()) throw new Refusal('folder_missing', { folder: 'code' }, { next: 'cliux code pull' })
 
@@ -80,7 +81,7 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
       const refusal = error.reason === 'outcome_unknown' ? new Refusal('offline', error.facts) : error
       const says = sentenceOf(refusal, words)
       context.event('not_shown', { address: `/${address}`, reason: refusal.reason, message: says })
-      if (!json) terminal.say(`/${address}: ${says}`)
+      paper.tell([beside(`/${address}: ${says}`)])
       return { refusal, says, pages: refusal.reason === 'not_found' || refusal.reason === 'cannot' ? online.files.flatMap(({ kind, name, address: at }) => (kind === 'page' && at !== null ? [{ name, address: at }] : [])) : [] }
     }
   }
@@ -93,12 +94,13 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
     return checkCode(files, elementsOf(folder), [...new Set(named)]).errors
   }
   const tell = (errors: ReturnType<typeof problems>) => {
-    if (errors.length && !json) terminal.say(foundLines(errors, words))
+    if (errors.length) paper.tell(onTheWay([foundRows(errors, words, 'bad')]))
   }
 
   const passedOver = new Set<string>()
   const { behind } = await mine()
   const { site, website } = online
+  paper.tell([about(nameOf(online))])
   const url = await keepOpen(context, {
     command: 'dev',
     port: input.port,
@@ -118,7 +120,7 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
           last = now
           const errors = problems()
           context.event('changed', { errors })
-          if (!json) terminal.say(words.local.changed(errors.length))
+          paper.tell([beside(words.local.changed(errors.length))])
           tell(errors)
           return true
         },
@@ -126,7 +128,7 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
           if (passedOver.has(what)) return
           passedOver.add(what)
           context.event('kept', { what })
-          if (!json) terminal.say(words.local.kept(what))
+          paper.tell([beside(words.local.kept(what))])
         },
       })
       tell(problems())

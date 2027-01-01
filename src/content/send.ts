@@ -48,6 +48,7 @@ type How = { dry?: true; commit: string | null; noted?: Array<{ id: string; seen
 async function post({ context, session, it, command, live }: Sender, kind: SentKind, ones: readonly One[], { dry, commit, noted = [] }: How): Promise<Array<[One, Result]>> {
   const { results } = await ask<ContentSent>(context, session, 'POST /sites/[siteId]/websites/[websiteId]/content', {
     command,
+    doing: dry ? context.words.doing.rehearsing : context.words.doing.sendingContent,
     params: { ...it.params },
     body: { kind: asked(kind), entries: ones.map(({ online, local, here }) => ({ id: online?.id ?? null, ...(online ? {} : { key: local!.key }), seen: online?.stamp ?? null, data: here })), noted, dry: dry ?? false, live: live || dry === true, commit },
   })

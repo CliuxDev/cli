@@ -4,16 +4,18 @@ import { resolve } from 'node:path'
 import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
-import type { Plugin, Said, Uploaded as Taken } from '../api/types.ts'
+import type { Plugin, Said as Remark, Uploaded as Taken } from '../api/types.ts'
+import { address, done, last, rows, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold, columns, faint } from '../cli/text.ts'
+import { faint } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/plugins-upload.ts'
 import { checker, folderAt, lookAt } from '../plugin/checker.ts'
 import { agencyOf, namesIn } from '../plugin/here.ts'
 import { manifestIn } from '../plugin/zip.ts'
 import platform from '../../contract/plugin-platform.json' with { type: 'json' }
-import { wouldSay } from '../project/would.ts'
+import { wouldBe } from '../project/would.ts'
 import type { Context } from '../registry.ts'
+import { findingRows } from './plugins-check.ts'
 
 type Uploaded = z.infer<typeof Output>
 type Found = Pick<Uploaded, 'errors' | 'warnings' | 'notes' | 'leftOut' | 'listing'>
@@ -35,14 +37,14 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
       await ask<Plugin>(context, session, 'GET /agencies/[agencyId]/plugins/[slug]', { command: 'plugins upload', params: { agencyId: agency.id, slug } })
       return { ...about, version: itself, state: 'dry_run', url: null, ...found }
     }
-    const { version, state, url, warnings, notes, listing } = await ask<Taken>(context, session, 'POST /agencies/[agencyId]/plugins/[slug]/versions', { command: 'plugins upload', params: { agencyId: agency.id, slug }, body: { zip: zip.toString('base64') } })
+    const { version, state, url, warnings, notes, listing } = await ask<Taken>(context, session, 'POST /agencies/[agencyId]/plugins/[slug]/versions', { command: 'plugins upload', doing: context.words.doing.uploading, params: { agencyId: agency.id, slug }, body: { zip: zip.toString('base64') } })
     return { ...about, version, state, url, ...found, warnings, notes: [...found.notes, ...notes], listing }
   } catch (error) {
     if (!(error instanceof Refusal)) throw error
     // Nothing here has made it a plugin of the agency yet, which is one command away.
     if (error.reason === 'not_found') throw new Refusal('not_found', error.facts, { next: input.slug ? 'cliux plugins list' : `cliux plugins create ${input.source}` })
     if (error.reason !== 'upload_refused') throw error
-    const said = error.data as { errors: Said[]; warnings: Said[]; notes: Said[] }
+    const said = error.data as { errors: Remark[]; warnings: Remark[]; notes: Remark[] }
     throw new Refusal('upload_refused', error.facts, { data: { ...about, version: null, state: null, url: null, listing: null, leftOut: found.leftOut, errors: said.errors, warnings: said.warnings, notes: said.notes } satisfies Uploaded })
   }
 
@@ -65,18 +67,15 @@ function zipped(context: Context, path: string, slug: string | undefined) {
   return { zip, slug: slug ?? names!.slug, version: names?.version ?? null, found: NOTHING }
 }
 
-export function show({ agency, slug, version, state, url, errors, warnings, notes, listing }: Uploaded, context: Context): void {
-  const { terminal, words } = context
-  const part = (title: string, found: Uploaded['errors']) => {
-    if (found.length) terminal.result(`${bold(title)}\n${columns(found.map((one) => [one.code, `${one.file ? `${one.file}: ` : ''}${words.check.finding(one.message)}`] as const))}\n`)
-  }
-  part(words.check.errors, errors)
-  part(words.check.warnings, warnings)
-  part(words.plugins.notes, notes)
-  if (state === 'dry_run') return wouldSay(context, words.would.upload(slug, version ?? '', agency!.name))
-  if (version) {
-    terminal.result(`${words.plugins.uploaded(slug, version, agency!.name)}\n${url}`)
-    if (listing?.missing.length) terminal.say(`${bold(words.plugins.missing)}\n${listing.missing.map((one) => `  ${one}`).join('\n')}\n  ${listing.url}`)
-    terminal.say(faint(words.plugins.thenSubmit))
-  }
+export function show({ agency, slug, version, state, url, errors, warnings, notes, listing }: Uploaded, { words }: Context): Said {
+  const found = [findingRows(words.check.errors, errors, words, 'bad'), findingRows(words.check.warnings, warnings, words, 'warn'), findingRows(words.plugins.notes, notes, words, 'warn')]
+  if (state === 'dry_run') return [...found, ...wouldBe(words, words.would.upload(slug, version ?? '', agency!.name))]
+  if (!version) return found
+  return [
+    ...found,
+    done(words.plugins.uploaded(slug, version, agency!.name)),
+    address(url!),
+    ...(listing?.missing.length ? [rows(listing.missing.map((one) => [one, '', 'warn'] as const), { head: words.plugins.missing, to: 'say' }), address(listing.url, 'say')] : []),
+    last(faint(words.plugins.thenSubmit)),
+  ]
 }

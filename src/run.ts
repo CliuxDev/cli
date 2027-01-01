@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
+import { silentOn } from './cli/blocks.ts'
 import { reportCrash } from './cli/crash.ts'
 import { commandHelp, groupHelp, overview } from './cli/help.ts'
 import { nearest, readInput, splitWords } from './cli/input.ts'
 import { REASONS, Refusal, sentenceOf } from './cli/refusal.ts'
 import type { Terminal } from './cli/terminal.ts'
-import { bad, bold } from './cli/text.ts'
+import { unmarked } from './cli/text.ts'
 import { VERSION } from './version.ts'
 import { takesProfile, type AnyCommand, type Context } from './registry.ts'
 import { isLanguage, LANGUAGES, languageOf, wordsOf } from './words/index.ts'
 
 /** One line of JSON when others follow it, a readable document when it stands alone. */
-const json = (value: unknown, line: boolean) => JSON.stringify(value, null, line ? undefined : 2)
+const json = (value: unknown, line: boolean) => unmarked(JSON.stringify(value, null, line ? undefined : 2))
 
 export interface Program {
   commands: readonly AnyCommand[]
@@ -24,6 +25,7 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
   const { words: typedWords, shared, rest } = splitWords(typed)
   const language = languageOf(shared.lang, terminal.env)
   const words = wordsOf(language)
+  const paper = shared.json ? silentOn(terminal) : terminal.paper(words)
   let told = 0
   const context: Context = {
     terminal,
@@ -32,6 +34,7 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     typedAs: program.typedAs,
     json: shared.json,
     profile: shared.profile,
+    paper,
     event(name, data = {}) {
       told += 1
       if (shared.json) terminal.result(json({ event: name, ...data }, true))
@@ -74,7 +77,10 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     const work = await chosen.work()
     const data = chosen.output.parse(await work.run(input, context))
     if (shared.json) terminal.result(json({ status: 'ok', data }, told > 0))
-    else work.show?.(data, context)
+    else {
+      paper.tell(work.show?.(data, context) ?? [])
+      paper.close()
+    }
     return 0
   } catch (error) {
     const refusal = error instanceof Refusal ? error : new Refusal('unexpected', { report: reportCrash(error, chosen?.name ?? null, terminal.env) })
@@ -84,8 +90,9 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     if (shared.json) {
       terminal.result(json({ status: 'failed', reason: refusal.reason, message, next, retryable, requestId: null, ...(refusal.data === undefined ? {} : { data: refusal.data }) }, told > 0))
     } else {
-      if (refusal.data !== undefined && chosen) (await chosen.work()).show?.(refusal.data as never, context)
-      terminal.say(`${bad(words.failed)} ${message}${next ? `\n${words.next} ${bold(next)}` : ''}`)
+      if (refusal.data !== undefined && chosen) paper.tell((await chosen.work()).show?.(refusal.data as never, context) ?? [])
+      paper.fail({ message, next, stopped: refusal.reason === 'cancelled' })
+      paper.close()
     }
     return exit
   }

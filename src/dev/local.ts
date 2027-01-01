@@ -2,6 +2,7 @@
 import { watch } from 'node:fs'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { beside, done } from '../cli/blocks.ts'
 import { openUrl } from '../cli/open-url.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { bold } from '../cli/text.ts'
@@ -93,7 +94,7 @@ export function closeAll(servers: readonly Server[]): void {
 
 /** Says where the server is and lets it run until it is stopped. `command` is the one to type again with a free port. */
 export async function keepOpen(context: Context, { command, port, open, ready, more, start }: { command: string; port: number | undefined; open: boolean; ready: string; more: string[]; start(): Promise<LocalServer> }): Promise<string> {
-  const { terminal, json } = context
+  const { paper } = context
   let server: LocalServer
   try {
     server = await start()
@@ -102,10 +103,7 @@ export async function keepOpen(context: Context, { command, port, open, ready, m
     throw error
   }
   context.event('ready', { url: server.url })
-  if (!json) {
-    terminal.result(`${ready} ${bold(server.url)}`)
-    for (const line of more) terminal.say(line)
-  }
+  paper.tell([done(`${ready} ${bold(server.url)}`), ...more.map(beside)])
   if (open) openUrl(server.url)
   await new Promise<void>((stopped) => {
     for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => stopped())

@@ -3,7 +3,8 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { Plugins } from '../api/types.ts'
-import { bad, bold, columns } from '../cli/text.ts'
+import { rows, type Row, type Said } from '../cli/blocks.ts'
+import { bad } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/plugins-list.ts'
 import { agencies } from '../plugin/here.ts'
 import { stateSaid } from '../plugin/states.ts'
@@ -22,17 +23,11 @@ export async function run({ agency }: z.infer<typeof Input>, context: Context): 
   return listed
 }
 
-export function show({ agencies: all }: Listed, { terminal, words }: Context): void {
-  const say = words.plugins
-  for (const { agency, terms, plugins } of all) {
-    terminal.result(
-      [
-        bold(agency.name),
-        ...(terms.accepted ? [] : [`  ${bad(say.termsWait(terms.url))}`]),
-        plugins.length
-          ? columns(plugins.map(({ slug, name, state, live, latest }) => [slug, [name, stateSaid(words, 'plugin', state), live && say.liveIs(live), latest && latest.version !== live && `${latest.version} ${stateSaid(words, 'version', latest.state)}`].filter(Boolean).join(', ')] as const))
-          : `  ${say.none}`,
-      ].join('\n')
+export const show = ({ agencies: all }: Listed, { words }: Context): Said =>
+  all.map(({ agency, terms, plugins }) => {
+    const say = words.plugins
+    const some = plugins.map(
+      ({ slug, name, state, live, latest }): Row => [slug, [name, stateSaid(words, 'plugin', state), live && say.liveIs(live), latest && latest.version !== live && `${latest.version} ${stateSaid(words, 'version', latest.state)}`].filter(Boolean).join(', '), live ? 'on' : 'off']
     )
-  }
-}
+    return rows([...(terms.accepted ? [] : [[bad(say.termsWait(terms.url)), '', 'warn'] as const]), ...(some.length ? some : [[say.none, ''] as const])], { head: agency.name })
+  })

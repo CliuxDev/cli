@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { typed } from '../cli/text.ts'
 import { KINDS } from '../content/kinds.ts'
 import type { Words } from './index.ts'
 import { findingInTurkish } from './tr-findings.ts'
@@ -59,6 +60,36 @@ export const tr: Words = {
   yes: 'Evet',
   no: 'Hayır',
 
+  spent: (seconds) => (seconds >= 60 ? `${Math.floor(seconds / 60)} dk ${Math.floor(seconds % 60)} sn` : Number.isInteger(seconds) ? `${seconds} sn` : `${Math.max(0.1, seconds).toFixed(1).replace('.', ',')} sn`),
+
+  asked: {
+    agree: (yes, no) => `${yes} ya da ${no}; oklar ve Enter da olur`,
+    choose: 'Oklarla gezin, Enter ile seçin. Esc durdurur.',
+    find: 'Aramak için yazın. Oklarla gezin, Enter ile seçin. Esc durdurur.',
+    write: 'Enter ile devam edin. Esc durdurur.',
+    search: 'Ara:',
+    nothing: 'Bu adda bir şey yok.',
+    more: (count) => `ve ${count} tane daha`,
+    left: 'durduruldu',
+  },
+
+  doing: {
+    asking: "Cliux'a soruluyor",
+    sending: "Cliux'a iletiliyor",
+    again: (tried, tries) => `Bağlantı koptu. Yeniden deneniyor (${tried}/${tries})`,
+    later: (seconds) => `Cliux meşgul. ${seconds} saniye sonra yeniden denenecek`,
+    each: (at, all, name) => `${at}/${all}: ${name}`,
+    reading: 'Web sitesi okunuyor',
+    sendingCode: 'Kod gönderiliyor',
+    sendingContent: 'İçerik gönderiliyor',
+    rehearsing: "Cliux'ta deneniyor, hiçbir şey değişmiyor",
+    uploading: 'Yükleniyor',
+  },
+  did: {
+    compared: "Cliux'taki ile karşılaştırıldı",
+    rehearsed: "Cliux'ta denendi, hepsi kabul ediliyor",
+  },
+
   help: {
     about: 'Terminalden Cliux: siteleriniz, kodları ve içerikleri, bir de eklentiler.',
     usage: 'Kullanım:',
@@ -69,7 +100,7 @@ export const tr: Words = {
     everywhere: 'Her komutla',
     examples: 'Örnekler',
     unless: 'yazılmazsa:',
-    more: 'Biri hakkında daha fazlası: cliux <komut> --help',
+    more: `Biri hakkında daha fazlası: ${typed('cliux <komut> --help')}`,
     approval: {
       1: 'Okur ya da yalnız bir taslağı veya bu bilgisayarı değiştirir. Hiçbir şey sormaz.',
       2: 'Neyi değiştireceğini gösterir ve sorar; --yes cevap yerine geçer. Bu bilgisayardan bir site ilk kez değiştirilirken site ayrıca sorulur; bunu --yes değil, adıyla verilen `cliux link` cevaplar.',
@@ -316,6 +347,7 @@ export const tr: Words = {
   },
 
   login: {
+    signingIn: 'Giriş yapılıyor',
     open: 'Tarayıcınızda bu sayfa açılıyor. Bu bilgisayarın nerelere erişebileceğini orada seçin:',
     waits: 'Onayınız bekleniyor. Ctrl+C durdurur.',
     done: (email: string, device: string) => `Giriş yapıldı: ${email}. Bu bilgisayarın Cliux'taki adı: "${device}".`,
@@ -323,6 +355,7 @@ export const tr: Words = {
   },
 
   logout: {
+    signingOut: 'Çıkış yapılıyor',
     done: (profile: string) => `Bu bilgisayardaki giriş kapandı: ${profile}`,
     stillOpen: "Cliux'a haber verilemedi. Bu bilgisayarı oradan da kapatın: https://cliux.com/connect/computers",
   },
@@ -346,7 +379,7 @@ export const tr: Words = {
   },
 
   profiles: {
-    none: 'Bu bilgisayarda hesap yok. Giriş yapmak için: cliux login',
+    none: `Bu bilgisayarda hesap yok. Giriş yapmak için: ${typed('cliux login')}`,
     unknown: (name: string) => `Bu bilgisayarda böyle bir hesap yok: ${name}`,
     used: (name: string) => `Sonraki komutlar bu hesabı kullanır: ${name}`,
   },
@@ -535,11 +568,11 @@ export const tr: Words = {
     liveIs: (version) => `${version} yayında`,
     termsWait: (url) => `Ajansın sahibi geliştirici sözleşmesini henüz kabul etmedi: ${url}`,
     created: (name, slug, agency) => `${name} (${slug}) eklentisi oluşturuldu. Ajans: ${agency}`,
-    listingThere: 'Tanıtım metni, görseller ve fiyat orada doldurulur. Kodu göndermek için: cliux plugins upload',
+    listingThere: `Tanıtım metni, görseller ve fiyat orada doldurulur. Kodu göndermek için: ${typed('cliux plugins upload')}`,
     uploaded: (slug, version, agency) => `${slug} ${version} taslak olarak yüklendi. Ajans: ${agency}`,
-    thenSubmit: 'Bir sitede denemek için: cliux plugins test. İncelemeye göndermek için: cliux plugins submit',
+    thenSubmit: `Bir sitede denemek için: ${typed('cliux plugins test')}. İncelemeye göndermek için: ${typed('cliux plugins submit')}`,
     notes: 'Bilmenizde yarar var',
-    noVersions: 'Henüz sürüm yok. Göndermek için: cliux plugins upload',
+    noVersions: `Henüz sürüm yok. Göndermek için: ${typed('cliux plugins upload')}`,
     older: (count) => `ve ${count} eski sürüm`,
     triedOn: (sites) => `denendiği site: ${sites}`,
     missing: 'İncelemeye gönderilmeden önce tamamlanacaklar',
@@ -591,7 +624,7 @@ export const tr: Words = {
     onlyRead: (kind) => `${kind}: burada yalnız okunur. Cliux'ta değiştirin.`,
     noFile: (name, kinds) => `${name}, content/ içinde bir dosya değil; şunlardan biri de değil: ${kinds}.`,
     will: { now: 'Yayın beklemeden hemen geçerli olur:', approval: "Cliux'ta onayınızı bekler, sonra ziyaretçiler görür:", publish: 'Ziyaretçiler bir sonraki yayından sonra görür:', draft: "Taslak olarak kaydedilir, Cliux'ta siz yayınlarsınız:" },
-    done: { now: 'Şu anda geçerli:', approval: 'Onayınızı bekliyor:', publish: 'Ziyaretçiler şundan sonra görür: cliux publish', draft: "Taslak olarak kaydedildi. Cliux'ta siz yayınlarsınız:" },
+    done: { now: 'Şu anda geçerli:', approval: 'Onayınızı bekliyor:', publish: `Ziyaretçiler şundan sonra görür: ${typed('cliux publish')}`, draft: "Taslak olarak kaydedildi. Cliux'ta siz yayınlarsınız:" },
     approved: 'Onaylandı, ziyaretçiler görüyor:',
     sentTitle: (website, site) => `Gönderildi: "${website}" (${site})`,
     question: (count) => `${count} kayıt gönderilsin mi?`,
@@ -630,19 +663,19 @@ export const tr: Words = {
     same: (count) => `${count} dosya zaten aynı.`,
     allSame: (count) => `${count} dosya, hepsi Cliux'taki ile aynı.`,
     noCode: 'Bu web sitesinde henüz kod yok.',
-    empty: 'Kodu olmayan sayfalar ve kodlarının duracağı dosya:',
+    empty: (count, files, more) => `${count} sayfada henüz kod yok: ${files}${more > 0 ? ` ve ${more} sayfa daha (${typed('cliux code pull --json')})` : ''}`,
     state: { here: 'burada değişmiş', new: 'yalnız burada var', online: "Cliux'ta değişmiş, burada değişmemiş", only_online: "yalnız Cliux'ta var", gone: "Cliux'ta artık yok", no_page: 'hiçbir sayfaya ait değil' },
     why: { changed: "hem burada hem Cliux'ta değişmiş", older: "Cliux'a sizde olmayan bir commit'ten gönderilmiş", no_history: 'hangisinin yeni olduğu anlaşılamıyor', gone: "Cliux'ta artık yok", no_page: 'hiçbir sayfaya ait değil' },
     changedBy: (when, by, from) => `Oradaki son değişiklik: ${when}${by ? `, ${by}` : ''}${from === 'cli' ? ', komut satırından' : from === 'panel' ? ', kod panelinden' : ''}`,
     noDifference: "Cliux'takinden farkı yok.",
-    replaceWith: (word, command = 'code push') => `Yine de Cliux'takinin üstüne yazmak için: cliux ${command} --replace-online ${word}`,
+    replaceWith: (word, command = 'code push') => `Yine de Cliux'takinin üstüne yazmak için: ${typed(`cliux ${command} --replace-online ${word}`)}`,
     what: { changed: 'değişti', new: 'yeni', deleted: 'silinecek' },
     question: (count, websites) => `${count} dosya gönderilsin mi? Yer: ${websites}`,
     nothingToSend: 'Gönderilecek bir şey yok.',
     sent: (count, website, site) => `Gönderildi: "${website}" (${site}), ${count} dosya.`,
     nothingNew: (website, site) => `"${website}" (${site}) hepsine zaten sahip.`,
-    behind: (website, files, command = 'code pull') => `"${website}" web sitesinde buradakinden yeni olanlar var, onlara dokunulmadı: ${files}. Getirmek için: cliux ${command}`,
-    notLive: 'Kaydedildi. Ziyaretçiler şundan sonra görür: cliux publish',
+    behind: (website, files, command = 'code pull') => `"${website}" web sitesinde buradakinden yeni olanlar var, onlara dokunulmadı: ${files}. Getirmek için: ${typed(`cliux ${command}`)}`,
+    notLive: `Kaydedildi. Ziyaretçiler şundan sonra görür: ${typed('cliux publish')}`,
     notLiveThere: 'Kaydedildi. Ziyaretçiler şundan sonra görür:',
     noFile: (name) => `Kodun içinde ${name} diye bir dosya yok.`,
     onlyModules: (name) => `${name}: bu yolla yalnız modül gider, yani public/ ya da canvas/ içindeki bir .js dosyası.`,
@@ -703,7 +736,7 @@ Bu, saklamak ve okumak için bir kopyadır. Geri yüklenemez; görseller yalnız
     question: (count) => (count === 1 ? 'Yeniden gönderilsin mi?' : `Bu ${count} gönderim yeniden yapılsın mı?`),
     noneFailed: 'Gitmeyen bir şey yok.',
     wouldGo: (count) => `${count} gönderim yeniden yapılacak.`,
-    again: (count) => `${count} gönderim yeniden yola çıktı. Sonucunu cliux deliveries list gösterir.`,
+    again: (count) => `${count} gönderim yeniden yola çıktı. Sonucunu ${typed('cliux deliveries list')} gösterir.`,
     notFailed: 'başarısız değil: ya gönderildi ya da hâlâ deneniyor',
     notHere: 'bu sitenin değil',
   },
@@ -713,8 +746,8 @@ Bu, saklamak ve okumak için bir kopyadır. Geri yüklenemez; görseller yalnız
     connector: 'Yapay zekâ uygulamasının bağlanacağı adres',
     type: 'Yazılacaklar',
     inside: (app) => `${app} içinde`,
-    beside: 'Terminalde çalışan bir yapay zekâ uygulaması bu programı da kullanabilir. Neler olduğunu cliux commands --json, birinin her şeyini cliux commands <komut> --json anlatır.',
-    alone: 'Terminalde çalışan bir yapay zekâ uygulaması bu programı kullanabilir. Neler olduğunu cliux commands --json, birinin her şeyini cliux commands <komut> --json anlatır.',
+    beside: `Terminalde çalışan bir yapay zekâ uygulaması bu programı da kullanabilir. Neler olduğunu ${typed('cliux commands --json')}, birinin her şeyini ${typed('cliux commands <komut> --json')} anlatır.`,
+    alone: `Terminalde çalışan bir yapay zekâ uygulaması bu programı kullanabilir. Neler olduğunu ${typed('cliux commands --json')}, birinin her şeyini ${typed('cliux commands <komut> --json')} anlatır.`,
   },
 
   webhook: {

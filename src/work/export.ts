@@ -6,8 +6,8 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { SavedPages, WebsiteCode } from '../api/types.ts'
+import { beside, done, facts, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold, columns } from '../cli/text.ts'
 import { dayOf } from '../cli/when.ts'
 import { pageNames, pathsOf, plain } from '../code/copy.ts'
 import { isPlainName } from '../code/files.ts'
@@ -38,13 +38,13 @@ export async function run({ folder: typed, ...named }: z.infer<typeof Input>, co
   const { siteId, websiteId } = await whereOf(context, session, named, COMMAND)
   const params = { siteId, websiteId }
   if (typed) empty(context, typed)
-  if (!context.json) terminal.say(words.archive.first)
+  context.paper.tell([beside(words.archive.first)])
 
   const { first, all: saved } = await upTo(Infinity, (after) => ask<SavedPages>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/pages', { command: COMMAND, params, query: { after } }), ({ pages }) => pages)
   const { site, website } = first
   const at = new Date().toISOString()
   const to = empty(context, typed ?? `cliux-${pageNames(site.name, siteId)[0]}-${dayOf(at)}`)
-  const code = await ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: COMMAND, params }).catch((error: unknown) => {
+  const code = await ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: COMMAND, doing: context.words.doing.reading, params }).catch((error: unknown) => {
     if (error instanceof Refusal && error.reason === 'unsupported_page') return null
     throw error
   })
@@ -108,16 +108,13 @@ function empty({ terminal: { cwd } }: Context, typed: string): string {
   return folder
 }
 
-export function show({ folder, site, website, pages, code, content, without }: Archive, { terminal, words }: Context): void {
+export function show({ folder, site, website, pages, code, content, without }: Archive, { words }: Context): Said {
   const say = words.archive
   const undrawn = pages.filter(({ file }) => !file)
-  terminal.result(
-    `${bold(say.done(website.name, site.name, folder))}\n${columns([
-      [say.pages, String(pages.length - undrawn.length)],
-      [say.code, String(code.length)],
-      ...content.filter(({ count }) => count).map(({ kind, count }) => [words.content.kinds[kind], String(count)] as const),
-    ])}`
-  )
-  if (undrawn.length) terminal.say(say.undrawn(undrawn.map(({ name }) => name).join(', ')))
-  if (without.length) terminal.say(say.without(without.map((one) => (one === 'code' ? say.code : words.content.kinds[one])).join(', ')))
+  return [
+    done(say.done(website.name, site.name, folder)),
+    facts([[say.pages, String(pages.length - undrawn.length)], [say.code, String(code.length)], ...content.filter(({ count }) => count).map(({ kind, count }) => [words.content.kinds[kind], String(count)] as const)]),
+    undrawn.length > 0 && beside(say.undrawn(undrawn.map(({ name }) => name).join(', '))),
+    without.length > 0 && beside(say.without(without.map((one) => (one === 'code' ? say.code : words.content.kinds[one])).join(', '))),
+  ]
 }

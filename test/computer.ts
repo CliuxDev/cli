@@ -5,6 +5,7 @@ import { run } from '../src/run.ts'
 import { PACE } from '../src/api/client.ts'
 import { COMMANDS } from '../src/commands/index.ts'
 import type { Terminal } from '../src/cli/terminal.ts'
+import { plainOn } from '../src/cli/plain.ts'
 import { shown } from '../src/cli/text.ts'
 import { digestOf, fakeCliux, type Answers } from './fake-cliux.ts'
 import { cliux, emptyFolder } from './helper.ts'
@@ -51,6 +52,8 @@ export async function computer(more: Answers = {}) {
       say: () => {},
       piped: async () => null,
       asks: false,
+      window: null,
+      paper: (words) => plainOn(terminal, words),
       env,
       cwd: home,
     }

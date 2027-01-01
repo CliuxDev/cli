@@ -4,6 +4,7 @@ import { forgetKey, keptKey } from '../account/key-store.ts'
 import { change, settingsOf } from '../account/profiles.ts'
 import { serverOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
+import { beside, done, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
 import type { input as Input, output as Output } from '../commands/logout.ts'
 import type { Context } from '../registry.ts'
@@ -23,7 +24,7 @@ export async function run({ all }: z.infer<typeof Input>, context: Context): Pro
   for (const name of names) {
     const { server, kept } = settings.profiles[name]!
     const key = server === serverOf(env) ? await keptKey(name, kept, env) : null
-    const closedOnCliux = key !== null && (await ask(context, { server, key }, 'POST /logout', { command: 'logout' }).then(() => true, (error: unknown) => error instanceof Refusal && error.reason === 'not_signed_in'))
+    const closedOnCliux = key !== null && (await ask(context, { server, key }, 'POST /logout', { command: 'logout', doing: context.words.logout.signingOut }).then(() => true, (error: unknown) => error instanceof Refusal && error.reason === 'not_signed_in'))
     await forgetKey(name, kept, env)
     change(env, (now) => {
       delete now.profiles[name]
@@ -35,9 +36,4 @@ export async function run({ all }: z.infer<typeof Input>, context: Context): Pro
   return { signedOut }
 }
 
-export function show({ signedOut }: Done, { terminal, words }: Context): void {
-  for (const { profile, closedOnCliux } of signedOut) {
-    terminal.result(words.logout.done(profile))
-    if (!closedOnCliux) terminal.say(words.logout.stillOpen)
-  }
-}
+export const show = ({ signedOut }: Done, { words: { logout: say } }: Context): Said => signedOut.flatMap(({ profile, closedOnCliux }) => [done(say.done(profile)), !closedOnCliux && beside(say.stillOpen)])

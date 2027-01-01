@@ -7,9 +7,10 @@ import { sessionOf, type Session } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { CodeSent, WebsiteCode } from '../api/types.ts'
 import { agree } from '../cli/ask.ts'
+import { about, beside, done, last, onTheWay, rows, step, text, type Said } from '../cli/blocks.ts'
 import { compareLines, counted } from '../cli/diff.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold, columns, faint } from '../cli/text.ts'
+import { bad, faint, good, nameOf, typed as marked } from '../cli/text.ts'
 import { when } from '../cli/when.ts'
 import { inTheWay } from '../code/blocked.ts'
 import { checkCode } from '../code/check.ts'
@@ -21,6 +22,7 @@ import type { input as Input, output as Output } from '../commands/code-push.ts'
 import { projectAt, writeProject, type Project } from '../project/file.ts'
 import { allSites, called, couldBeSure, isKnown, remember, sure } from '../project/where.ts'
 import type { Context } from '../registry.ts'
+import { foundRows } from './code-check.ts'
 
 type Given = z.infer<typeof Input>
 type Pushed = z.infer<typeof Output>
@@ -96,10 +98,10 @@ const goingIn = ({ send, remove }: Plan) => send.length + remove.length
 /** A word of a command, so that a shell reads it back as it was. */
 const typed = (word: string) => (/^[\w./-]+$/.test(word) ? word : `'${word.replaceAll("'", `'\\''`)}'`)
 
-function filesIn(folder: string, given: Given, { terminal, words }: Context): Named[] {
+function filesIn(folder: string, given: Given, { paper, words }: Context): Named[] {
   const { files, links } = localCode(folder)
   if (!files.length && !given.deleteModule.length) throw new Refusal('folder_missing', { folder: 'code/' }, { next: 'cliux code pull' })
-  for (const link of links) terminal.say(`${link} ${words.code.rules.link()}`)
+  for (const link of links) paper.warn(`${link} ${words.code.rules.link()}`)
   return files
 }
 
@@ -135,7 +137,7 @@ async function targetsOf({ context, session }: Run, said: readonly string[]): Pr
 
 async function planFor({ context, session, given, folder, project, git, files, many }: Run, target: Plan['target']): Promise<Plan> {
   const { sync: say } = context.words
-  const code = await ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: 'code push', params: { ...target } })
+  const code = await ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: 'code push', doing: context.words.doing.reading, params: { ...target } })
   const map = project?.file.website === target.websiteId ? mapIn(project) : new Map<string, Mapped>()
   const all = await compare(code, files, { map, seen: session.profile === null || !project ? null : seenOf(folder, target.websiteId), git })
   const liesAt = ({ was, path }: One) => was ?? path
@@ -192,8 +194,8 @@ function problemsOf({ files, folder, many }: Run, plans: readonly Plan[]): Pushe
 }
 
 async function agreed({ context, session, given, many }: Run, busy: readonly Plan[]): Promise<void> {
-  const { terminal, words, json } = context
-  if (!json) terminal.say(`${listed(busy.map(saidOf), context)}\n`)
+  const { words, paper } = context
+  paper.tell([...titleOf(busy.map(saidOf)), step(words.did.compared), ...onTheWay(listed(busy.map(saidOf), context))])
   const question = words.sync.question(busy.reduce((sum, plan) => sum + goingIn(plan), 0), busy.map(({ code }) => code.website.name).join(', '))
   if (!many) return sure(context, session, busy[0]!.code.site, { yes: given.yes, question })
   if (!given.yes) await agree(context, { flag: '--yes', question })
@@ -231,6 +233,7 @@ async function post({ context, session, git, files }: Run, { target, code, send,
   const text = (one: One) => ({ code: one.here!, commit: committed.has(diskPath(one)) ? git!.head : null })
   const sent = await ask<CodeSent>(context, session, 'POST /sites/[siteId]/websites/[websiteId]/code', {
     command: 'code push',
+    doing: context.words.doing.sendingCode,
     params: { ...target },
     body: {
       files: [...send.filter(({ online }) => online), ...noted].map((one) => ({ id: one.id, stamp: one.online!.stamp, ...text(one) })),
@@ -273,27 +276,38 @@ function saidOf({ code, send, remove, blocked, same, behind }: Plan): Website {
   }
 }
 
-function listed(websites: readonly Website[], { words: { sync: say } }: Context): string {
-  return websites
-    .filter(({ files }) => files.length)
-    .map(({ site, website, files }) => `${bold(say.pushTitle(website.name, site.name))}\n${columns(files.map(({ file, what, added, removed }) => [file, `${say.what[what]}  ${faint(`+${added} -${removed}`)}`] as const))}`)
-    .join('\n')
-}
+const listed = (websites: readonly Website[], { words: { sync: say } }: Context): Said =>
+  websites.map(
+    ({ site, website, files }) =>
+      files.length > 0 &&
+      rows(
+        files.map(({ file, what, added, removed }) => [file, `${say.what[what]}  ${added ? good(`+${added}`) : faint('+0')} ${removed ? bad(`-${removed}`) : faint('-0')}`, what === 'deleted' ? 'gone' : what] as const),
+        { head: say.pushTitle(website.name, site.name) }
+      )
+  )
+/** One website is named above everything, several each where it is its turn. */
+const titleOf = (websites: readonly Website[]): Said => [websites.length === 1 && about(nameOf(websites[0]!))]
 
-export function show({ state, websites, problems, replace }: Pushed, context: Context): void {
+export function show({ state, websites, problems, replace }: Pushed, context: Context): Said {
   const { terminal, words, language } = context
   const say = words.sync
-  if (problems.length) return terminal.result(`${bold(words.code.errors)}\n${columns(problems.map((one) => [`${one.file}:${one.line}:${one.column}`, (words.code.rules as unknown as Record<string, (facts: typeof one.facts) => string>)[one.rule]!(one.facts)] as const))}\n`)
+  const name = titleOf(websites)
+  if (problems.length) return [...name, foundRows(problems, words, 'bad', words.code.errors)]
   const blocked = websites.flatMap((one) => one.blocked.map((each) => ({ ...each, website: one.website.name })))
-  if (blocked.length) {
-    terminal.result(columns(blocked.map(({ file, why, changed, website }) => [websites.length > 1 ? `${website}: ${file}` : file, `${say.why[why]}${changed ? `. ${say.changedBy(when(changed.at, language), changed.by, changed.from)}` : ''}`] as const)))
-    if (replace) terminal.say(faint(say.replaceWith(replace)))
-    return
-  }
-  if (state === 'dry_run') terminal.result(listed(websites, context) || say.nothingToSend)
-  else for (const { site, website, files } of websites) terminal.result(files.length ? say.sent(files.length, website.name, site.name) : say.nothingNew(website.name, site.name))
-  for (const { behind, website } of websites) if (behind.length) terminal.say(say.behind(website.name, behind.join(', ')))
-  const waits = state === 'sent' ? websites.filter(({ files }) => files.length) : []
-  if (waits.length > 1 || (waits.length && waits[0]!.website.id !== projectAt(terminal.cwd)?.file.website)) terminal.say(`${say.notLiveThere}\n${columns(waits.map(({ site, website }) => [`cliux publish --site ${site.id} --website ${website.id}`, website.name] as const))}`)
-  else if (waits.length) terminal.say(say.notLive)
+  if (blocked.length)
+    return [
+      ...name,
+      rows(blocked.map(({ file, why, changed, website }) => [websites.length > 1 ? `${website}: ${file}` : file, `${say.why[why]}${changed ? `. ${say.changedBy(when(changed.at, language), changed.by, changed.from)}` : ''}`, 'bad'] as const)),
+      replace && last(faint(say.replaceWith(replace))),
+    ]
+  const going = websites.filter(({ files }) => files.length)
+  const waits = state === 'sent' ? going : []
+  const elsewhere = waits.length > 1 || (waits.length && waits[0]!.website.id !== projectAt(terminal.cwd)?.file.website)
+  return [
+    ...name,
+    ...(state !== 'dry_run' ? websites.map(({ site, website, files }) => done(files.length ? say.sent(files.length, website.name, site.name) : say.nothingNew(website.name, site.name))) : going.length ? listed(websites, context) : [text(say.nothingToSend)]),
+    ...websites.map(({ behind, website }) => behind.length > 0 && beside(say.behind(website.name, behind.join(', ')))),
+    state === 'dry_run' && going.length > 0 && last(faint(words.would.nothing)),
+    elsewhere ? rows(waits.map(({ site, website }) => [marked(`cliux publish --site ${site.id} --website ${website.id}`), website.name] as const), { head: say.notLiveThere, to: 'say' }) : waits.length > 0 && last(say.notLive),
+  ]
 }

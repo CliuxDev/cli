@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { waitForYes } from '../src/account/callback.ts'
 import { ask } from '../src/api/client.ts'
+import { silentOn } from '../src/cli/blocks.ts'
+import { wordsOf } from '../src/words/index.ts'
 import { closing, computer, KEY, ME, yes } from './computer.ts'
 import { fakeCliux } from './fake-cliux.ts'
 import { cliux, emptyFolder } from './helper.ts'
@@ -122,7 +124,7 @@ test('a question that only reads is asked again; a change is not done twice, and
   drops = 9
   assert.equal((await it.run('whoami', '--json')).json.reason, 'offline')
 
-  const context = { language: 'en' } as never
+  const context = { language: 'en', words: wordsOf('en'), paper: silentOn({ say() {} }) } as never
   it.server.answers['POST /change'] = () => 'drop'
   await assert.rejects(ask(context, { server: it.server.url }, 'POST /change', { command: 'x' }), { reason: 'outcome_unknown' })
   const keys = it.server.heard.filter((one) => one.line === 'POST /change').map((one) => one.headers['idempotency-key'])

@@ -3,7 +3,7 @@ import type * as z from 'zod'
 import { serverOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { About } from '../api/types.ts'
-import { bold, columns } from '../cli/text.ts'
+import { last, rows, type Said } from '../cli/blocks.ts'
 import type { input as Input, output as Output } from '../commands/agents-setup.ts'
 import type { Context } from '../registry.ts'
 
@@ -30,9 +30,9 @@ export async function run(_: z.infer<typeof Input>, context: Context): Promise<T
   }
 }
 
-export function show({ connector, skills, steps }: Told, { terminal, words: { agents: say } }: Context): void {
-  if (skills) terminal.result(`${bold(say.skills)}\n  https://github.com/${skills}`)
-  if (connector) terminal.result(`${bold(say.connector)}\n  ${connector}`)
-  if (steps.length) terminal.result(`${bold(say.type)}\n${columns(steps.map(({ app, where, run }) => [where === 'chat' ? say.inside(app) : app, run] as const))}`)
-  terminal.say(connector || skills ? say.beside : say.alone)
-}
+export const show = ({ connector, skills, steps }: Told, { words: { agents: say } }: Context): Said => [
+  skills && rows([[`https://github.com/${skills}`, '']], { head: say.skills }),
+  connector && rows([[connector, '']], { head: say.connector }),
+  steps.length > 0 && rows(steps.map(({ app, where, run }) => [where === 'chat' ? say.inside(app) : app, run] as const), { head: say.type }),
+  last(connector || skills ? say.beside : say.alone),
+]

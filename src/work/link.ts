@@ -2,7 +2,9 @@
 import { join, relative } from 'node:path'
 import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
+import { about, beside, done, nextIs, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
+import { nameOf } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/link.ts'
 import { PROJECT_FILE, projectAt, writeProject } from '../project/file.ts'
 import { allSites, pick, remember } from '../project/where.ts'
@@ -26,8 +28,10 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
   return { site: { id, name }, website: { id: website.id, name: website.name }, canWrite: site.canWrite, file: relative(terminal.cwd, join(folder, PROJECT_FILE)) }
 }
 
-export function show({ site, website, canWrite, file }: Linked, { terminal, words }: Context): void {
-  terminal.result(words.link.done(website.name, site.name, file))
-  if (file.startsWith('..')) terminal.say(words.link.above)
-  if (!canWrite) terminal.say(words.link.readOnly)
-}
+export const show = ({ site, website, canWrite, file }: Linked, { words }: Context): Said => [
+  about(nameOf({ site, website })),
+  done(words.link.done(website.name, site.name, file)),
+  file.startsWith('..') && beside(words.link.above),
+  !canWrite && beside(words.link.readOnly),
+  nextIs(words, 'cliux status'),
+]

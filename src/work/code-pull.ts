@@ -6,8 +6,9 @@ import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { WebsiteCode } from '../api/types.ts'
 import { assetUrl } from '../assets.ts'
+import { about, beside, done, nextIs, rows, text, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold, columns, faint } from '../cli/text.ts'
+import { faint, nameOf } from '../cli/text.ts'
 import { compare, type One } from '../code/compare.ts'
 import { keepSeen, mapIn, plain, seenOf, written, type Mapped, type Seen } from '../code/copy.ts'
 import { localCode } from '../code/files.ts'
@@ -32,7 +33,7 @@ export async function run({ overwrite }: z.infer<typeof Input>, context: Context
   if (!project) throw new Refusal('not_linked', {}, { next: 'cliux link' })
   const { folder, file } = project
   const params = { siteId: file.site, websiteId: file.website }
-  const code = await ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: 'code pull', params })
+  const code = await ask<WebsiteCode>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/code', { command: 'code pull', doing: context.words.doing.reading, params })
 
   const map = mapIn(project)
   const [seen, git] = [seenOf(folder, file.website), await gitAt(folder)]
@@ -96,12 +97,22 @@ export async function run({ overwrite }: z.infer<typeof Input>, context: Context
   return { ...pulled, elements: elements !== null }
 }
 
-export function show({ website, site, files, empty }: Pulled, { terminal, words }: Context): void {
+/** So many pages without code are named. */
+const NAMED = 6
+const SIGNS = { written: 'good', removed: 'gone', kept: 'changed', conflict: 'bad' } as const
+
+export function show({ website, site, files, empty }: Pulled, { words }: Context): Said {
   const say = words.sync
-  const changed = files.filter(({ did }) => did !== 'same')
-  if (changed.length) terminal.result(`${bold(say.pullTitle(website.name, site.name))}\n${columns(changed.map(({ file, did, was }) => [file, was && did !== 'conflict' ? say.moved(was) : say.did[did]] as const))}`)
+  const changed = files.flatMap(({ file, did, was }) => (did === 'same' ? [] : [[file, was && did !== 'conflict' ? say.moved(was) : say.did[did], SIGNS[did]] as const]))
   const same = files.length - changed.length
-  if (same) terminal.result(changed.length ? faint(say.same(same)) : say.allSame(same))
-  if (!files.length) terminal.result(say.noCode)
-  if (empty.length) terminal.say(`${say.empty}\n${columns(empty.map(({ file, page }) => [file, page] as const))}`)
+  const stopped = files.some(({ did }) => did === 'conflict')
+  const head = say.pullTitle(website.name, site.name)
+  return [
+    about(nameOf({ site, website })),
+    ...(!changed.length ? [] : stopped ? [rows(changed, { head })] : [done(head), rows(changed)]),
+    same > 0 && (changed.length ? text(faint(say.same(same))) : done(say.allSame(same))),
+    !files.length && text(say.noCode),
+    empty.length > 0 && beside(say.empty(empty.length, empty.slice(0, NAMED).map(({ file }) => file).join(', '), empty.length - NAMED)),
+    !stopped && files.length > 0 && nextIs(words, files.some(({ did }) => did === 'kept') ? 'cliux code diff' : 'cliux dev'),
+  ]
 }

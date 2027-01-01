@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type * as z from 'zod'
+import { done, raw, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
 import type { input as Input, output as Output } from '../commands/webhooks-send.ts'
 import contract from '../../contract/webhook.json' with { type: 'json' }
@@ -66,7 +67,7 @@ function readBody(path: string, typed: string, words: Context['words']): string 
   }
 }
 
-export function show(sent: Sent, { terminal, words }: Context): void {
-  if (sent.sent && sent.status && sent.status < 300) return terminal.result(words.webhook.sent(sent.url, sent.status, sent.milliseconds ?? 0))
-  if (!sent.sent) terminal.result([`POST ${sent.url}`, ...Object.entries(sent.headers).map(([name, value]) => `${name}: ${value}`), '', JSON.stringify(sent.body, null, 2)].join('\n'))
+export function show({ url, sent, status, milliseconds, headers, body }: Sent, { words }: Context): Said {
+  if (!sent) return [raw([`POST ${url}`, ...Object.entries(headers).map(([name, value]) => `${name}: ${value}`), '', JSON.stringify(body, null, 2)].join('\n'))]
+  return [status !== null && status < 300 && done(words.webhook.sent(url, status, milliseconds ?? 0))]
 }

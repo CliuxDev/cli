@@ -3,9 +3,9 @@ import { createHash } from 'node:crypto'
 import { accessSync, constants, existsSync, mkdirSync, readFileSync } from 'node:fs'
 import type * as z from 'zod'
 import { assetUrl } from '../assets.ts'
+import { rows, type Said } from '../cli/blocks.ts'
 import { configFolder } from '../cli/places.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bad, columns } from '../cli/text.ts'
 import type { output as Output } from '../commands/doctor.ts'
 import type { Context } from '../registry.ts'
 import { VERSION } from '../version.ts'
@@ -58,6 +58,4 @@ function canWrite(folder: string): boolean {
   }
 }
 
-export function show({ checks }: Examined, { terminal, words }: Context): void {
-  terminal.result(columns(checks.map((one) => [`${one.ok ? '✓' : bad('✗')} ${(words.doctor as Record<string, string>)[one.name]}`, one.found] as const)))
-}
+export const show = ({ checks }: Examined, { words }: Context): Said => [rows(checks.map(({ name, ok, found }) => [(words.doctor as unknown as Record<string, string>)[name]!, found, ok ? 'good' : 'bad'] as const), { signs: 'always' })]

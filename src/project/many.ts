@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Session } from '../account/session.ts'
 import { Refusal, type Facts } from '../cli/refusal.ts'
+import { nameOf } from '../cli/text.ts'
 import type { Context } from '../registry.ts'
 import { allSites, called, type Named } from './where.ts'
 
@@ -33,18 +34,21 @@ export interface Unanswered extends Target {
  * and nobody else's console waits for them. A site that is closed to this
  * computer does not hide the others; no answer from Cliux at all does.
  */
-export async function askEach<T>({ words }: Context, targets: readonly Target[], question: (target: Target) => Promise<T>): Promise<{ told: T[]; failed: Unanswered[] }> {
+export async function askEach<T>({ words, paper }: Context, targets: readonly Target[], question: (target: Target) => Promise<T>): Promise<{ told: T[]; failed: Unanswered[] }> {
   const told: T[] = []
   const failed: Unanswered[] = []
-  for (const target of targets) {
-    try {
-      told.push(await question(target))
-    } catch (error) {
-      if (!(error instanceof Refusal) || OF_ALL.has(error.reason)) throw error
-      failed.push({ ...target, reason: error.reason, message: (words.refusals[error.reason] as (facts: Facts) => string)(error.facts) })
+  return paper.during(words.doing.asking, async () => {
+    for (const [at, target] of targets.entries()) {
+      paper.meanwhile(words.doing.each(at + 1, targets.length, nameOf(target)))
+      try {
+        told.push(await question(target))
+      } catch (error) {
+        if (!(error instanceof Refusal) || OF_ALL.has(error.reason)) throw error
+        failed.push({ ...target, reason: error.reason, message: (words.refusals[error.reason] as (facts: Facts) => string)(error.facts) })
+      }
     }
-  }
-  return { told, failed }
+    return { told, failed }
+  })
 }
 const OF_ALL = new Set<string>(['not_signed_in', 'cli_closed', 'upgrade_required', 'offline', 'server_away', 'rate_limited'])
 

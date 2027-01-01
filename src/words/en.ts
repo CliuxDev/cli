@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { typed } from '../cli/text.ts'
 import { KINDS } from '../content/kinds.ts'
 
 type Facts = Record<string, string | number>
@@ -68,6 +69,40 @@ export const en = {
   yes: 'Yes',
   no: 'No',
 
+  /** How long something took. */
+  spent: (seconds: number): string => (seconds >= 60 ? `${Math.floor(seconds / 60)} min ${Math.floor(seconds % 60)} s` : Number.isInteger(seconds) ? `${seconds} s` : `${Math.max(0.1, seconds).toFixed(1)} s`),
+
+  /** Under a question, and what came of it. */
+  asked: {
+    agree: (yes: string, no: string) => `${yes} or ${no}, or the arrows and Enter`,
+    choose: 'Arrows and Enter. Esc stops it.',
+    find: 'Write to find one. Arrows and Enter. Esc stops it.',
+    write: 'Enter goes on. Esc stops it.',
+    search: 'Find:',
+    nothing: 'Nothing is called that.',
+    more: (count: number) => `and ${count} more`,
+    left: 'stopped',
+  },
+
+  /** What the program is doing, while somebody waits for it. */
+  doing: {
+    asking: 'Asking Cliux',
+    sending: 'Telling Cliux',
+    again: (tried: number, tries: number) => `The connection broke. Trying again (${tried} of ${tries})`,
+    later: (seconds: number) => `Cliux is busy. Trying again in ${many(seconds, 'second')}`,
+    each: (at: number, all: number, name: string) => `${at} of ${all}: ${name}`,
+    reading: 'Reading the website',
+    sendingCode: 'Sending the code',
+    sendingContent: 'Sending the content',
+    rehearsing: 'Trying it on Cliux, without changing anything',
+    uploading: 'Uploading',
+  },
+  /** The same, when it is over. */
+  did: {
+    compared: 'Compared with Cliux',
+    rehearsed: 'Tried on Cliux, and all of it would be taken',
+  },
+
   help: {
     about: 'Cliux from the terminal: your sites, their code and content, and plugins.',
     usage: 'Usage:',
@@ -78,7 +113,7 @@ export const en = {
     everywhere: 'With every command',
     examples: 'Examples',
     unless: 'if left out:',
-    more: 'More about one: cliux <command> --help',
+    more: `More about one: ${typed('cliux <command> --help')}`,
     /** What the number under `approval` means, for whoever reads the list of commands as a program. */
     approval: {
       1: 'Reads, or changes only a draft or this computer. It asks nothing.',
@@ -326,6 +361,7 @@ export const en = {
   },
 
   login: {
+    signingIn: 'Signing in',
     open: 'Your browser opens this page. Choose there what this computer may reach:',
     waits: 'Waiting for your yes. Ctrl+C stops it.',
     done: (email: string, device: string) => `Signed in as ${email}. On Cliux this computer is called "${device}".`,
@@ -333,6 +369,7 @@ export const en = {
   },
 
   logout: {
+    signingOut: 'Signing out',
     done: (profile: string) => `${profile} is signed out here.`,
     stillOpen: 'Cliux could not be told. Close this computer there as well: https://cliux.com/connect/computers',
   },
@@ -356,7 +393,7 @@ export const en = {
   },
 
   profiles: {
-    none: 'No account on this computer. Sign in with: cliux login',
+    none: `No account on this computer. Sign in with: ${typed('cliux login')}`,
     unknown: (name: string) => `There is no account "${name}" on this computer.`,
     used: (name: string) => `The next commands use ${name}.`,
   },
@@ -546,11 +583,11 @@ export const en = {
     liveIs: (version: string) => `${version} live`,
     termsWait: (url: string) => `The owner has not accepted the developer agreement yet: ${url}`,
     created: (name: string, slug: string, agency: string) => `${name} (${slug}) is now a plugin of ${agency}.`,
-    listingThere: 'Its description, pictures and price are filled in there. Send the code with: cliux plugins upload',
+    listingThere: `Its description, pictures and price are filled in there. Send the code with: ${typed('cliux plugins upload')}`,
     uploaded: (slug: string, version: string, agency: string) => `${slug} ${version} is uploaded to ${agency}, as a draft.`,
-    thenSubmit: 'Try it on a site with: cliux plugins test. Send it for review with: cliux plugins submit',
+    thenSubmit: `Try it on a site with: ${typed('cliux plugins test')}. Send it for review with: ${typed('cliux plugins submit')}`,
     notes: 'Also worth knowing',
-    noVersions: 'No version yet. Send one with: cliux plugins upload',
+    noVersions: `No version yet. Send one with: ${typed('cliux plugins upload')}`,
     older: (count: number) => `and ${many(count, 'older version')}`,
     triedOn: (sites: string) => `tried on ${sites}`,
     missing: 'Missing before a version can be sent for review',
@@ -602,7 +639,7 @@ export const en = {
     onlyRead: (kind: string) => `${kind}: it is only read here. Change it on Cliux.`,
     noFile: (name: string, kinds: string) => `${name} is no file of content/, and none of: ${kinds}.`,
     will: { now: 'Takes effect at once, without a publish:', approval: 'Waits for your approval on Cliux, then visitors see it:', publish: 'Visitors see after the next publish:', draft: 'Saved as a draft, which you publish on Cliux:' },
-    done: { now: 'In effect already:', approval: 'Waits for your approval:', publish: 'Visitors see it after: cliux publish', draft: 'Saved as a draft. You publish it on Cliux:' },
+    done: { now: 'In effect already:', approval: 'Waits for your approval:', publish: `Visitors see it after: ${typed('cliux publish')}`, draft: 'Saved as a draft. You publish it on Cliux:' },
     approved: 'Approved, and visitors see it:',
     sentTitle: (website: string, site: string) => `Sent to "${website}" of ${site}`,
     question: (count: number) => `Send ${many(count, 'entry', 'entries')}?`,
@@ -641,19 +678,19 @@ export const en = {
     same: (count: number) => `${many(count, 'file')} already the same.`,
     allSame: (count: number) => `${many(count, 'file')}, all the same as on Cliux.`,
     noCode: 'This website has no code yet.',
-    empty: 'Pages without code, and the file it would be in:',
+    empty: (count: number, files: string, more: number) => `${many(count, 'page')} ${count === 1 ? 'has' : 'have'} no code yet: ${files}${more > 0 ? ` and ${more} more (${typed('cliux code pull --json')})` : ''}`,
     state: { here: 'changed here', new: 'only here', online: 'changed on Cliux, not here', only_online: 'only on Cliux', gone: 'no longer on Cliux', no_page: 'belongs to no page' },
     why: { changed: 'changed here and on Cliux', older: 'was sent to Cliux from a commit you do not have', no_history: 'cannot be told apart from an older one', gone: 'no longer on Cliux', no_page: 'belongs to no page' },
     changedBy: (when: string, by: string | null, from: string | null) => `Changed there on ${when}${by ? ` by ${by}` : ''}${from === 'cli' ? ', from the command line' : from === 'panel' ? ', in the code panel' : ''}`,
     noDifference: 'Nothing differs from what is on Cliux.',
-    replaceWith: (word: string, command = 'code push') => `To write yours over what is on Cliux all the same: cliux ${command} --replace-online ${word}`,
+    replaceWith: (word: string, command = 'code push') => `To write yours over what is on Cliux all the same: ${typed(`cliux ${command} --replace-online ${word}`)}`,
     what: { changed: 'changed', new: 'new', deleted: 'deleted' },
     question: (count: number, websites: string) => `Send ${many(count, 'file')} to ${websites}?`,
     nothingToSend: 'Nothing would be sent.',
     sent: (count: number, website: string, site: string) => `Sent to "${website}" of ${site}: ${many(count, 'file')}.`,
     nothingNew: (website: string, site: string) => `"${website}" of ${site} has all of it already.`,
-    behind: (website: string, files: string, command = 'code pull') => `Newer on "${website}" than here, and left alone: ${files}. Bring them with: cliux ${command}`,
-    notLive: 'It is saved. Visitors see it after: cliux publish',
+    behind: (website: string, files: string, command = 'code pull') => `Newer on "${website}" than here, and left alone: ${files}. Bring them with: ${typed(`cliux ${command}`)}`,
+    notLive: `It is saved. Visitors see it after: ${typed('cliux publish')}`,
     notLiveThere: 'It is saved. Visitors see it after:',
     noFile: (name: string) => `There is no file ${name} in the code.`,
     onlyModules: (name: string) => `${name}: only a module, a .js file in public/ or canvas/, can go this way.`,
@@ -714,7 +751,7 @@ This is a copy to keep and to read. It cannot be put back, and pictures are in i
     question: (count: number) => `Send ${count === 1 ? 'it' : `these ${count}`} again?`,
     noneFailed: 'Nothing failed.',
     wouldGo: (count: number) => `${count} would be sent again.`,
-    again: (count: number) => `${count} on the way again. cliux deliveries list shows what comes of it.`,
+    again: (count: number) => `${count} on the way again. ${typed('cliux deliveries list')} shows what comes of it.`,
     notFailed: 'did not fail: it is sent already, or is still being tried',
     notHere: 'is not of this site',
   },
@@ -724,8 +761,8 @@ This is a copy to keep and to read. It cannot be put back, and pictures are in i
     connector: 'The address an AI app connects to',
     type: 'What to type',
     inside: (app: string) => `in ${app}`,
-    beside: 'An AI app that works in a terminal can use this program as well. cliux commands --json tells it what there is, and cliux commands <command> --json all about one.',
-    alone: 'An AI app that works in a terminal can use this program. cliux commands --json tells it what there is, and cliux commands <command> --json all about one.',
+    beside: `An AI app that works in a terminal can use this program as well. ${typed('cliux commands --json')} tells it what there is, and ${typed('cliux commands <command> --json')} all about one.`,
+    alone: `An AI app that works in a terminal can use this program. ${typed('cliux commands --json')} tells it what there is, and ${typed('cliux commands <command> --json')} all about one.`,
   },
 
   webhook: {

@@ -3,6 +3,7 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { WebsiteStatus } from '../api/types.ts'
+import { address, type Said } from '../cli/blocks.ts'
 import { openUrl } from '../cli/open-url.ts'
 import { Refusal } from '../cli/refusal.ts'
 import type { input as Input, output as Output } from '../commands/open.ts'
@@ -21,6 +22,4 @@ export async function run({ what, ...named }: z.infer<typeof Input>, context: Co
   return { url }
 }
 
-export function show({ url }: Opened, { terminal }: Context): void {
-  terminal.result(url)
-}
+export const show = ({ url }: Opened): Said => [address(url)]

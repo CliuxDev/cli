@@ -3,12 +3,13 @@ import type * as z from 'zod'
 import { sessionOf } from '../account/session.ts'
 import { ask } from '../api/client.ts'
 import type { PluginMade } from '../api/types.ts'
+import { address, done, last, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
 import { faint } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/plugins-create.ts'
 import { folderAt } from '../plugin/checker.ts'
 import { agencyOf, pluginIn } from '../plugin/here.ts'
-import { wouldSay } from '../project/would.ts'
+import { wouldBe } from '../project/would.ts'
 import type { Context } from '../registry.ts'
 
 type Created = z.infer<typeof Output>
@@ -24,9 +25,5 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
   return { agency, state: 'draft', ...(await ask<PluginMade>(context, session, 'POST /agencies/[agencyId]/plugins', { command: 'plugins create', params: { agencyId: agency.id }, body: { slug, name } })) }
 }
 
-export function show({ agency, slug, name, url }: Created, context: Context): void {
-  const { terminal, words } = context
-  if (!url) return wouldSay(context, words.would.create(name, slug, agency.name))
-  terminal.result(`${words.plugins.created(name, slug, agency.name)}\n${url}`)
-  terminal.say(faint(words.plugins.listingThere))
-}
+export const show = ({ agency, slug, name, url }: Created, { words }: Context): Said =>
+  url ? [done(words.plugins.created(name, slug, agency.name)), address(url), last(faint(words.plugins.listingThere))] : wouldBe(words, words.would.create(name, slug, agency.name))

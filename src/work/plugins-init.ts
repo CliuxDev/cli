@@ -4,8 +4,9 @@ import { join, relative, resolve } from 'node:path'
 import type * as z from 'zod'
 import { assetPath } from '../assets.ts'
 import { ask, choose } from '../cli/ask.ts'
+import { done, rows, type Said } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold } from '../cli/text.ts'
+import { typed } from '../cli/text.ts'
 import type { input as Input, output as Output } from '../commands/plugins-init.ts'
 import platform from '../../contract/plugin-platform.json' with { type: 'json' }
 import type { Context } from '../registry.ts'
@@ -67,8 +68,8 @@ export async function run(input: z.infer<typeof Input>, context: Context): Promi
 const named = (manifest: string, slug: string, name: string) =>
   manifest.replace(/("slug": )"[^"]*"/, (_, key: string) => key + JSON.stringify(slug)).replace(/("(?:name|title)": )"[^"]*"/g, (_, key: string) => key + JSON.stringify(name))
 
-export function show(started: Started, { terminal, words, typedAs }: Context): void {
+export function show(started: Started, { terminal, words, typedAs }: Context): Said {
   const folder = relative(terminal.cwd, started.folder)
-  terminal.result(words.init.done(started.name, folder || '.'))
-  terminal.say(`\n${words.init.next}\n${[...(folder ? [`cd ${/^[\w./-]+$/.test(folder) ? folder : JSON.stringify(folder)}`] : []), `${typedAs} plugins dev`, `${typedAs} plugins pack`].map((line) => `  ${bold(line)}`).join('\n')}`)
+  const steps = [folder && `cd ${/^[\w./-]+$/.test(folder) ? folder : JSON.stringify(folder)}`, `${typedAs} plugins dev`, `${typedAs} plugins pack`].filter(Boolean)
+  return [done(words.init.done(started.name, folder || '.')), rows(steps.map((one) => [typed(one), ''] as const), { head: words.init.next, to: 'say' })]
 }

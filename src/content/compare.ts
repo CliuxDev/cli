@@ -29,7 +29,7 @@ export async function onlineContent(context: Context, session: Session, params: 
     let after: string | undefined
     try {
       do {
-        const page: ContentPage = await ask<ContentPage>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/content', { command, params: { ...params }, query: { kind: asked(kind), after } })
+        const page: ContentPage = await ask<ContentPage>(context, session, 'GET /sites/[siteId]/websites/[websiteId]/content', { command, doing: context.words.doing.reading, params: { ...params }, query: { kind: asked(kind), after } })
         Object.assign(online, { site: page.site, website: page.website })
         if (page.collections) online.collections = page.collections
         entries.push(...page.entries)

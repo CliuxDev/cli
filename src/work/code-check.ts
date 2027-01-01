@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type * as z from 'zod'
+import { beside, done, rows, text, type Block, type Said, type Sign } from '../cli/blocks.ts'
 import { Refusal } from '../cli/refusal.ts'
-import { bold, columns, faint } from '../cli/text.ts'
+import { faint } from '../cli/text.ts'
 import { checkCode } from '../code/check.ts'
 import { codeFiles, elementsOf } from '../code/files.ts'
 import type { output as Output, Found } from '../commands/code-check.ts'
@@ -23,16 +24,12 @@ export async function run(input: { folder: string }, { terminal }: Context): Pro
 }
 
 /** Where each stands and what it is. */
-export const foundLines = (found: readonly Found[], { code: { rules } }: Words): string =>
-  columns(found.map((one) => [`${one.file}:${one.line}:${one.column}`, (rules as unknown as Record<string, (facts: Found['facts']) => string>)[one.rule]!(one.facts)] as const))
+export const foundRows = (found: readonly Found[], { code: { rules } }: Words, sign: Sign, head = ''): Block =>
+  rows(found.map((one) => [`${one.file}:${one.line}:${one.column}`, (rules as unknown as Record<string, (facts: Found['facts']) => string>)[one.rule]!(one.facts), sign] as const), { head })
 
-export function show(checked: Checked, { terminal, words }: Context): void {
-  const say = words.code
-  const part = (title: string, found: Found[]) => {
-    if (found.length) terminal.result(`${bold(title)}\n${foundLines(found, words)}\n`)
-  }
-  part(say.errors, checked.errors)
-  part(say.warnings, checked.warnings)
-  if (!checked.elements && checked.files) terminal.say(faint(say.noElements))
-  if (checked.clean) terminal.result(checked.files ? say.clean(checked.files) : say.nothing)
-}
+export const show = ({ errors, warnings, elements, files, clean }: Checked, { words }: Context): Said => [
+  errors.length > 0 && foundRows(errors, words, 'bad', words.code.errors),
+  warnings.length > 0 && foundRows(warnings, words, 'warn', words.code.warnings),
+  !elements && files > 0 && beside(faint(words.code.noElements)),
+  clean && (files ? done(words.code.clean(files)) : text(words.code.nothing)),
+]
