@@ -17,7 +17,8 @@ const READS = ['POST /sites/[siteId]/websites/[websiteId]/code/draw']
 const SRC = new URL('../src/', import.meta.url)
 const asked = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .filter((file) => file.endsWith('.ts'))
-  .flatMap((file) => [...readFileSync(new URL(file.replaceAll('\\', '/'), SRC), 'utf8').matchAll(/\bask(?:<[^>]*>)?\([^)]*?'((?:GET|POST) \/[^']*)'/g)].map(([, line]) => ({ file, line: line! })))
+  .map((file) => file.replaceAll('\\', '/'))
+  .flatMap((file) => [...readFileSync(new URL(file, SRC), 'utf8').matchAll(/\bask(?:<[^>]*>)?\([^)]*?'((?:GET|POST) \/[^']*)'/g)].map(([, line]) => ({ file, line: line! })))
 
 test('every request this program makes is one the server takes', () => {
   assert.ok(asked.length > 4)

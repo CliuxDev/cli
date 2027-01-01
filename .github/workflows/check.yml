@@ -26,5 +26,6 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
+      # What a browser needs of the system is missing on Linux alone.
+      - run: npx playwright install ${{ runner.os == 'Linux' && '--with-deps' || '' }} --only-shell chromium
       - run: npm run check
