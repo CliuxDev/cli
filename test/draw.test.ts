@@ -94,7 +94,7 @@ test('a yes or a no is a key away, and only the answer stays', async () => {
     const { context, person, text: seen, on } = drawing()
     const answer = agree(context, { flag: '--yes', question: 'Send 2 files?' }).then(() => true, (error) => (assert.equal((error as Refusal).reason, 'cancelled'), false))
     await later(5)
-    assert.match(await seen(), /^◆ {2}Cliux\n│\n\? {2}Send 2 files\?\n│ {2}○ Yes {4}● No\n│\n│ {2}y or n, or the arrows and Enter$/)
+    assert.match(await seen(), /^◆ {2}Cliux\n│\n\? {2}Send 2 files\?\n│ {2}○ Yes {4}● No\n│\n│ {2}y is yes, n is no\. Enter takes the one that is marked\.$/)
     assert.equal(person.isRaw(), true)
     await person.press(...keys)
     assert.equal(await answer, agreed, keys.join(' '))

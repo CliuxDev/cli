@@ -10,6 +10,7 @@ import { wholeOn } from '../cli/screen.ts'
 import { faint } from '../cli/text.ts'
 import { MOVE, type Window } from '../cli/window.ts'
 import { projectAt } from '../project/file.ts'
+import { unsentIn } from '../project/unsent.ts'
 import { allSites } from '../project/where.ts'
 import type { Context } from '../registry.ts'
 import { JOBS, jobsOf, typedFor, whyNot, type Job } from './jobs.ts'
@@ -138,12 +139,13 @@ export function home(context: Context, window: Window, run: (typed: readonly str
       draw()
       let seen: Seen | null = null
       try {
-        seen = { status: await ask<WebsiteStatus>(quiet, session, 'GET /sites/[siteId]/websites/[websiteId]', { command: 'status', params: { siteId: site.id, websiteId: id } }), why: null, at: window.now() }
+        const [status, unsent] = await Promise.all([ask<WebsiteStatus>(quiet, session, 'GET /sites/[siteId]/websites/[websiteId]', { command: 'status', params: { siteId: site.id, websiteId: id } }), state.linked === id ? unsentIn(quiet, session, id) : []])
+        seen = { status, why: null, unsent, at: window.now() }
       } catch (error) {
         if (!(error instanceof Refusal) || gone.signal.aborted) throw error
         if (AWAY.has(error.reason)) alone = true
         if (OF_ALL.has(error.reason)) refused(error)
-        else seen = { status: null, why: sentenceOf(error, words), at: window.now() }
+        else seen = { status: null, why: sentenceOf(error, words), unsent: [], at: window.now() }
       }
       set({ asking: new Set([...state.asking].filter((one) => one !== id)), ...(seen ? { seen: new Map([...state.seen, [id, seen]]) } : {}), trouble: null })
       draw()

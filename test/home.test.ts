@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import type { WebsiteStatus } from '../src/api/types.ts'
 import { drawnOn } from '../src/cli/draw.ts'
 import type { Terminal } from '../src/cli/terminal.ts'
+import { revOf } from '../src/code/copy.ts'
 import { COMMANDS } from '../src/commands/index.ts'
 import { JOBS, typedFor } from '../src/home/jobs.ts'
 import { WAYS } from '../src/home/view.ts'
@@ -41,7 +42,10 @@ async function sitting({ sites = [siteOf(1), siteOf(2), siteOf(3)], statuses = {
   const on = screen({ columns, rows, keyboard: person.keys })
   const cwd = emptyFolder()
   mkdirSync(join(cwd, '.git'))
-  for (const [file, text] of Object.entries(folder)) writeFileSync(join(cwd, file), text)
+  for (const [file, text] of Object.entries(folder)) {
+    mkdirSync(dirname(join(cwd, file)), { recursive: true })
+    writeFileSync(join(cwd, file), text)
+  }
   const { CI: _, ...own } = it.env as Record<string, string>
   const terminal: Terminal = { result: () => assert.fail('something was written past the window'), say: () => assert.fail('something was written past the window'), piped: async () => null, asks: true, env: { ...own, ...env }, cwd, window: on.window, paper: (words) => drawnOn(on.window, words) }
   let exit: number | null = null
@@ -306,4 +310,19 @@ test('only somebody at a window of some size gets it', async () => {
   assert.match(await small.text(), /Usage: cliux <command>/)
   assert.doesNotMatch(small.on.written(), /\?1049h/)
   assert.ok(!existsSync(join(small.cwd, 'cliux.json')))
+})
+
+test('code of this folder that was not sent is shown, and p says to send it first', async () => {
+  const [old, now] = ['const a = 1\n', 'const a = 2\n']
+  const folder = { 'cliux.json': JSON.stringify({ version: 1, site: 's1', website: 'w1', code: { 'code/pages/home.js': 'page:p1' } }), '.cliux/seen.json': JSON.stringify({ version: 1, websites: { w1: { 'page:p1': { rev: revOf(old), commit: null } } } }), 'code/pages/home.js': now }
+  const answers: Answers = { 'GET /sites/s1/websites/w1/code': () => ({ data: { site: { id: 's1', name: 'Site 1' }, website: { id: 'w1', name: 'Site 1' }, files: [{ id: 'page:p1', kind: 'page', name: 'Home', address: '', code: old, rev: revOf(old), stamp: 'x', changed: null, sent: null }] } }) }
+  for (const [language, head, first] of [['en', /Not sent from this folder/, /not sent yet\. First: s/], ['tr', /Bu klasörde gönderilmemiş/, /henüz gönderilmedi\. Önce: s/]] as const)
+    for (const columns of [60, 100]) {
+      const it = await sitting({ sites: [siteOf(1)], folder, answers, language, columns, rows: 16 })
+      assert.match(await it.until(head), /code\/pages\/home\.js/)
+      await it.press('p')
+      await it.until(first)
+      assert.equal(it.heard(/publish/), 0)
+      await it.quit()
+    }
 })

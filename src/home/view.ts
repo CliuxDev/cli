@@ -73,7 +73,7 @@ function panel(state: State, look: Look, width: number, room: number): string[] 
   const { home: say, status: says } = words
   const item = chosen(state)
   if (!item) return []
-  const { status, why } = state.seen.get(item.website.id) ?? {}
+  const { status, why, unsent = [] } = state.seen.get(item.website.id) ?? {}
   const website = status?.website ?? item.website
   const live = website.published ? `${good(signs.on)} ${says.live}` : `${faint(signs.off)} ${says.neverLive}`
   const top = [withAside(bold(cut(named(item), width - widthOf(live) - 2, signs.more)), live, width), ...[website.address, item.site.agency].filter((one) => one !== null).map((one) => faint(cut(one, width, signs.more))), '']
@@ -91,7 +91,7 @@ function panel(state: State, look: Look, width: number, room: number): string[] 
   ]
   const after = [
     ...(status.domains.some(({ state: one }) => one !== 'working') ? ['', bold(says.domains), ...signed(status.domains.map(({ domain, state: one }) => [domain, (says.domainStates as Record<string, string>)[one] ?? one, one === 'working' ? 'good' : 'warn'] as const))] : []),
-    ...(state.linked === item.website.id ? ['', faint(say.linked)] : []),
+    ...(unsent.length ? ['', bold(say.unsent), ...signed([[unsent[0]!, '', 'changed']]), ...(unsent.length > 1 ? [`  ${faint(words.asked.more(unsent.length - 1))}`] : [])] : state.linked === item.website.id ? ['', faint(say.linked)] : []),
     ...(item.site.canWrite ? [] : ['', faint(say.onlyLook)]),
   ]
   const changes = status.changes === null ? [`${signOf('warn', signs)} ${says.notLive}: ${says.unknown}`] : waits ? [bold(says.notLive), ...signed(changesRows(status.changes, words))] : [`${signOf('good', signs)} ${say.allLive}`]

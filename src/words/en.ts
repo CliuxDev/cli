@@ -85,7 +85,7 @@ export const en = {
 
   /** Under a question, and what came of it. */
   asked: {
-    agree: (yes: string, no: string) => `${yes} or ${no}, or the arrows and Enter`,
+    agree: (yes: string, no: string) => `${yes} is yes, ${no} is no. Enter takes the one that is marked.`,
     choose: 'Arrows and Enter. Esc stops it.',
     find: 'Write to find one. Arrows and Enter. Esc stops it.',
     write: 'Enter goes on. Esc stops it.',
@@ -456,6 +456,9 @@ export const en = {
     yesterday: (time: string) => `yesterday, ${time}`,
     allLive: 'Everything that is saved is live.',
     linked: 'This folder is for this website.',
+    unsent: 'Not sent from this folder',
+    codeFirst: 'The code of this folder is not sent yet. First: s',
+    contentFirst: 'Content here is not sent yet: cliux content push',
     onlyLook: 'You may only look at this site from here.',
     notLinked: 'This folder is not for this website. In the folder of its code: cliux link',
     neverLive: 'It is not live yet, so there is nothing to open.',
@@ -475,6 +478,8 @@ export const en = {
     domains: 'Domains',
     waiting: 'Waits for you',
     nothing: 'nothing, all of it is live',
+    here: 'This folder',
+    unsent: (file: string, more: number) => `not sent yet: ${file}${more ? ` and ${many(more, 'more file', 'more files')}` : ''}`,
     unknown: 'could not be found out now',
     live: 'live',
     neverLive: 'not live yet',
@@ -511,6 +516,7 @@ export const en = {
     waits: 'Waiting for your decision. Ctrl+C stops the waiting, not the request.',
     openUntil: (until: string) => `Open until ${until}`,
     unchanged: (website: string) => `Everything saved on "${website}" is live already.`,
+    unsent: 'Changed in this folder, but not sent to Cliux:',
     running: 'It is on its way. Waiting until visitors see it.',
     started: (version: number) => `Version ${version} is on its way.`,
     live: (version: number | null, address: string | null) => `${version === null ? 'It' : `Version ${version}`} is live.${address ? ` ${address}` : ''}`,

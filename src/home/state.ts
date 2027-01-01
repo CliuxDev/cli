@@ -13,6 +13,8 @@ export interface Item {
 export interface Seen {
   status: WebsiteStatus | null
   why: string | null
+  /** Files of this folder that were changed and not sent, when it is for this website. */
+  unsent: readonly string[]
   at: number
 }
 /** A way on from where there is no list: a command, or to try again. */

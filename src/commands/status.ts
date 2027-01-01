@@ -20,6 +20,8 @@ export const output = z.object({
   websites: z.array(Status),
   /** Of many: the ones that gave no answer. */
   failed: z.array(unanswered),
+  /** Files of this folder that were changed and not sent to Cliux: none of what is said above is about them. Only of one website, in its folder, and never in a build. */
+  unsent: z.array(z.string()),
 })
 
 export const status = command({

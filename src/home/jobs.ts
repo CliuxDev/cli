@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Words } from '../words/index.ts'
+import { sendsThem } from '../project/unsent.ts'
 import { waitingIn, type Item, type State } from './state.ts'
 
 /*
@@ -28,11 +29,11 @@ const OF_A_FOLDER = new Set<Job>(['diff', 'push'])
 
 /** Why it cannot be done with this one now, or null when it can. */
 export function whyNot(job: Job, item: Item, { seen, linked }: Pick<State, 'seen' | 'linked'>, { home: say }: Words): string | null {
-  const status = seen.get(item.website.id)?.status
+  const { status, unsent = [] } = seen.get(item.website.id) ?? {}
   if (CHANGES.has(job) && !item.site.canWrite) return say.onlyLook
   if (OF_A_FOLDER.has(job) && linked !== item.website.id) return say.notLinked
   if (job === 'site' && !(status?.website ?? item.website).address) return say.neverLive
-  if (job === 'publish' && status?.changes && status.website.published && !waitingIn(status)) return say.allLive
+  if (job === 'publish' && status?.changes && status.website.published && !waitingIn(status)) return !unsent.length ? say.allLive : sendsThem(unsent) === 'cliux code push' ? say.codeFirst : say.contentFirst
   return null
 }
 

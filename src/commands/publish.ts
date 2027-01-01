@@ -4,7 +4,8 @@ import { command } from '../registry.ts'
 import { Changes, named, place, settled, waiting } from './shapes.ts'
 
 export const input = z.object({ ...waiting, dryRun: z.boolean().default(false), ...place })
-export const output = z.object({ site: named, website: named.extend({ address: z.string().nullable() }), changes: Changes, ...settled, state: z.enum([...settled.state.options, 'unchanged']) })
+/** `unsent`: files of this folder that were changed and not sent to Cliux, so they are not in it. */
+export const output = z.object({ unsent: z.array(z.string()), site: named, website: named.extend({ address: z.string().nullable() }), changes: Changes, ...settled, state: z.enum([...settled.state.options, 'unchanged']) })
 
 export const publish = command({
   name: 'publish',
