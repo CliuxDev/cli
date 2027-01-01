@@ -49,6 +49,10 @@ cliux dev --open
 
 The website opens at an address of your own computer with your files in it, and follows every change you save. When it is right, `cliux code push` sends it, and `cliux publish` hands you the link that puts it live. `cliux code check` looks for mistakes, with or without an account.
 
+**All your sites at a glance**: `cliux` alone.
+
+Your sites are on the left, and what waits to be published is beside them. The arrows choose one, and a key does the rest: `p` publishes, `o` opens the website, `e` its editor, `?` shows every key. Each key runs a command you could have typed, so a publish is confirmed on Cliux from here as well.
+
 **A form delivery**, tried against your own program:
 
 ```bash
@@ -69,6 +73,8 @@ Every command is in [docs/commands.md](docs/commands.md).
 It speaks English and Turkish: the language of your computer, or `--lang tr`. The names of commands and everything in `--json` are English in both.
 
 ## For scripts and AI agents
+
+What is written to a file, to another program or in a build is plain text without lines or colours. `CLIUX_PLAIN=1` asks for the same at a terminal, which also suits a screen reader. `NO_COLOR` leaves out only the colours.
 
 `--json` gives one document with a `reason` that does not change, `cliux commands --json` lists the commands, and `cliux commands <command> --json` tells all about one. See [how a command answers](docs/commands.md#how-a-command-answers).
 

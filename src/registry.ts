@@ -28,6 +28,8 @@ export interface Context {
   profile: string | null
   /** Where things are said while the command is at work, and what it is waiting for. What came of it is said by `show`. */
   paper: Paper
+  /** When nobody waits for the answers any more. */
+  stopped?: AbortSignal
   /** With `--json`, one line for each thing that happens in a command that keeps running. */
   event(name: string, data?: Record<string, unknown>): void
 }

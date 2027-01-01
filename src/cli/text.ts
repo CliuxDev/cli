@@ -77,7 +77,7 @@ export function wrapped(text: string, width: number): string[] {
 
 /** What is cut can neither be opened nor copied, so an address or a path is left whole for the terminal to fold. */
 const WHOLE = /^["(]?(?:https?:\/\/|\/\w|[A-Za-z]:\\)/
-function wrappedLine(line: string, width: number): string[] {
+function wrappedLine(line: string, width: number, whole = WHOLE): string[] {
   const indent = /^ */.exec(unmarked(line))![0].slice(0, Math.floor(width / 2))
   const room = width - indent.length
   const lines: string[] = []
@@ -102,7 +102,7 @@ function wrappedLine(line: string, width: number): string[] {
     else if (part[0] === ' ') end()
     else {
       if (wide > indent.length) end()
-      for (const letter of more > room && !WHOLE.test(part) ? lettersOf(part) : [part]) {
+      for (const letter of more > room && !whole.test(part) ? lettersOf(part) : [part]) {
         const one = widthOf(letter)
         if (wide + one > width && wide > indent.length) end()
         put(letter, one)
@@ -118,7 +118,7 @@ const lettersOf = (text: string): string[] => Array.from(new Intl.Segmenter().se
 export function cut(text: string, width: number, sign = '...'): string {
   const line = clean(text).replace(/\s+/g, ' ').trim()
   if (widthOf(line) <= width) return line
-  const [first = ''] = wrappedLine(line.replaceAll(' ', '\u00a0'), Math.max(1, width - widthOf(sign)))
+  const [first = ''] = wrappedLine(line.replaceAll(' ', '\u00a0'), Math.max(1, width - widthOf(sign)), /^$/)
   return first.replaceAll('\u00a0', ' ').replace(/\ufdd3?$/, '') + sign + (/[\ufdd0-\ufdd7]/.test(first) ? MARKS.end : '')
 }
 

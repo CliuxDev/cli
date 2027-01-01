@@ -31,7 +31,7 @@ export function screen({ columns = 80, rows = 24, depth = 24, env = {}, keyboard
     async lines() {
       await new Promise<void>((done) => terminal.write('', done))
       const { active } = terminal.buffer
-      const all = Array.from({ length: active.length }, (_, at) => active.getLine(at)!).map((line) => ({ text: line.translateToString(true), goesOn: line.isWrapped }))
+      const all = Array.from({ length: active.length }, (_, at) => active.getLine(at)!).map((line) => ({ text: line.translateToString(true, 0, terminal.cols), goesOn: line.isWrapped }))
       while (all.length && !all.at(-1)!.text) all.pop()
       return all
     },

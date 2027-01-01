@@ -440,6 +440,30 @@ export const en = {
     parts: { details: 'name, description or icon', look: 'colors', header: 'the header', footer: 'the footer', menu: 'the menu', phone: 'the phone bar', social: 'social links', code: 'code' },
   },
 
+  /** What `cliux` alone opens: the sites, and what can be done with each. */
+  home: {
+    sites: (count: number) => many(count, 'site'),
+    loading: 'Getting your sites',
+    welcome: 'You are not signed in yet.',
+    none: 'This computer was given no site. Sign in again and choose which it may reach.',
+    small: (columns: number, rows: number) => `This window is too small. It takes ${columns} columns and ${rows} lines.`,
+    never: 'never',
+    today: (time: string) => `today, ${time}`,
+    yesterday: (time: string) => `yesterday, ${time}`,
+    allLive: 'Everything that is saved is live.',
+    linked: 'This folder is for this website.',
+    onlyLook: 'You may only look at this site from here.',
+    notLinked: 'This folder is not for this website. In the folder of its code: cliux link',
+    neverLive: 'It is not live yet, so there is nothing to open.',
+    again: 'r asks again.',
+    back: 'Enter goes back to your sites. q leaves.',
+    arrows: 'up, down',
+    jobs: { publish: 'Publish', site: 'Open the website', console: 'Open its console', editor: 'Open its editor', preview: 'Make a preview link', diff: 'Compare its code', push: 'Send its code' },
+    short: { publish: 'publish', push: 'send code', site: 'open' },
+    keys: { move: 'Another site', choose: 'choose', search: 'find', jobs: 'what to do', again: 'Ask again', help: 'keys', quit: 'leave', back: 'back', go: 'go', take: 'done' },
+    ways: { login: 'Sign in', choose: 'Sign in again and choose sites', plugin: 'Try a plugin, without an account', commands: 'See every command', again: 'Try again', doctor: 'Look at this computer' },
+  },
+
   status: {
     published: 'Published',
     notLive: 'Not live yet',

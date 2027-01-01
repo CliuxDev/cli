@@ -202,6 +202,7 @@ test('lines end between words, keep their colour and their indent', () => {
   assert.deepEqual(wrapped('', 5), [''])
   for (const width of [1, 2, 3, 7, 20]) for (const line of wrapped(`  ${faint('İstanbul’da')}   bir fırın, ${bold('ekmek')} 🍞🍞🍞`, width)) assert.ok(widthOf(line) <= Math.max(width, 3), `${width}: ${unmarked(line)}`)
   assert.equal(unmarked(cut('a long name of a site', 10, '…')), 'a long na…')
+  assert.equal(unmarked(cut('https://cliux.com/connect', 10, '…')), 'https://c…')
   assert.equal(shown(bold(`a ${faint('b')} c`), true), '\u001b[1ma \u001b[2mb\u001b[0m\u001b[1m c\u001b[0m')
 })
 

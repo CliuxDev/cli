@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { randomUUID } from 'node:crypto'
+import { setTimeout } from 'node:timers/promises'
 import { REASONS, Refusal, type Reason } from '../cli/refusal.ts'
 import type { Context } from '../registry.ts'
 import { VERSION } from '../version.ts'
@@ -39,7 +40,7 @@ export function ask<T>(context: Context, at: { server: string; key?: string }, l
 }
 
 async function answerTo<T>(context: Context, at: { server: string; key?: string }, line: string, asked: Asked): Promise<T> {
-  const { paper, words } = context
+  const { paper, words, stopped } = context
   const [method, named] = line.split(' ') as ['GET' | 'POST', string]
   const path = named.replace(/\[(\w+)\]/g, (_, name: string) => encodeURIComponent(asked.params![name]!))
   const url = new URL(`${at.server}/api/cli/v1${path}`)
@@ -62,14 +63,15 @@ async function answerTo<T>(context: Context, at: { server: string; key?: string 
     let said: Said | null
     try {
       // A key follows no redirect to anywhere.
-      answer = await fetch(url, { method, headers, ...(body === undefined ? {} : { body }), redirect: 'error', signal: AbortSignal.timeout(TIMEOUT + Math.ceil((body?.length ?? 0) / BYTES_A_MILLISECOND)) })
+      answer = await fetch(url, { method, headers, ...(body === undefined ? {} : { body }), redirect: 'error', signal: AbortSignal.any([AbortSignal.timeout(TIMEOUT + Math.ceil((body?.length ?? 0) / BYTES_A_MILLISECOND)), ...(stopped ? [stopped] : [])]) })
       said = (await answer.json().catch(() => null)) as Said | null
     } catch (error) {
+      if (stopped?.aborted) throw error
       const why = whyNot(error)
       if (!NOT_SENT.has(why)) mayHaveArrived = true
       if (tried < tries) {
         paper.meanwhile(words.doing.again(tried + 1, tries))
-        await pause(tried)
+        await pause(tried, stopped)
         continue
       }
       // One of the tries may have been heard, though the last was not.
@@ -81,7 +83,7 @@ async function answerTo<T>(context: Context, at: { server: string; key?: string 
     const wait = said?.error?.retryAfterSeconds ?? Number(answer.headers.get('retry-after') ?? tried)
     if (tried < tries && AGAIN.has(refusal.reason) && wait <= MOST_PAUSE) {
       paper.meanwhile(words.doing.later(wait))
-      await pause(wait)
+      await pause(wait, stopped)
       paper.meanwhile(null)
       continue
     }
@@ -92,7 +94,7 @@ async function answerTo<T>(context: Context, at: { server: string; key?: string 
 /** The connection was never made. */
 const NOT_SENT = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'ENETUNREACH', 'EHOSTUNREACH'])
 const AGAIN = new Set<Reason>(['rate_limited', 'busy', 'server_away'])
-export const pause = (seconds: number) => new Promise((done) => setTimeout(done, seconds * PACE.second))
+export const pause = (seconds: number, signal?: AbortSignal) => setTimeout(seconds * PACE.second, undefined, signal ? { signal } : {})
 
 function whyNot(error: unknown): string {
   const { name, message, cause } = error as Error & { cause?: { code?: string; message?: string } }

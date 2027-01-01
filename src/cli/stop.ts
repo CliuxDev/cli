@@ -9,7 +9,8 @@ export async function orStopped<T>(facts: Record<string, string | number>, work:
   })
   // Nobody may be listening at the moment it comes.
   stopped.catch(() => {})
-  process.once('SIGINT', stop)
+  // Not once: whoever gives the terminal back has to see that somebody is listening (`leave.ts`).
+  process.on('SIGINT', stop)
   try {
     return await Promise.race([work(stopped), stopped])
   } finally {

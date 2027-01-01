@@ -8,6 +8,8 @@ This is the source of the command line of Cliux. If you only want to use it, rea
 |---|---|
 | `src/commands/*.ts` | Each command, defined once: its name, input, output, what it may refuse. Help, completion, the checks of the input and `docs/commands.md` come from there |
 | `src/work/*.ts` | What a command does. Loaded only when it runs |
+| `src/home/` | What `cliux` alone opens. It does nothing itself: a key runs a command through `run` |
+| `src/cli/blocks.ts` | What a command says is a list of blocks. `draw.ts` draws them for a person, `plain.ts` writes them for everything else |
 | `src/words/` | Every sentence a person reads, English and Turkish |
 | `src/cli/refusal.ts` | The reasons. Their names never change |
 | `src/dev/`, `src/page/` | `plugins dev`: the server, the bridge to the plugin, and the page |

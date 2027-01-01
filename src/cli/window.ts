@@ -43,10 +43,10 @@ export interface Window {
   onResize(then: () => void): () => void
 }
 
-const UNICODE = { brand: '◆', rail: '│', end: '└', ok: '✓', no: '✗', on: '●', off: '○', at: '›', more: '…', dot: '·', line: '─', turn: ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'] }
+const UNICODE = { brand: '◆', rail: '│', end: '└', ok: '✓', no: '✗', on: '●', off: '○', at: '›', more: '…', dot: '·', line: '─', tee: '┬', foot: '┴', turn: ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'] }
 export type Signs = typeof UNICODE
 /** For a terminal that draws only letters. */
-const LETTERS: Signs = { brand: '*', rail: '|', end: '+', ok: '+', no: 'x', on: '*', off: 'o', at: '>', more: '...', dot: '-', line: '-', turn: ['-', '\\', '|', '/'] }
+const LETTERS: Signs = { brand: '*', rail: '|', end: '+', ok: '+', no: 'x', on: '*', off: 'o', at: '>', more: '...', dot: '-', line: '-', tee: '+', foot: '+', turn: ['-', '\\', '|', '/'] }
 
 type Env = Readonly<Record<string, string | undefined>>
 

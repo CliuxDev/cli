@@ -59,7 +59,13 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     const found = commandIn(typedWords, commands)
     if (!found) {
       if (!typedWords.length && !rest.length) {
-        return help(terminal.window ? overview(commands, words) : everything(commands, words))
+        const { window } = terminal
+        if (window?.keyboard && terminal.asks && !shared.json && !shared.help) {
+          const { fits, home } = await import('./home/index.ts')
+          const flags = [...(shared.lang === null ? [] : ['--lang', shared.lang]), ...(shared.profile === null ? [] : ['--profile', shared.profile])]
+          if (fits(window)) return await home(context, window, (typed) => run(typed, terminal, program), flags)
+        }
+        return help(window ? overview(commands, words) : everything(commands, words))
       }
       const group = commands.filter((one) => one.name.startsWith(`${typedWords[0]} `))
       if (group.length && typedWords.length === 1) {
