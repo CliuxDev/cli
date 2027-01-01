@@ -78,6 +78,8 @@ async function answerTo<T>(context: Context, at: { server: string; key?: string 
       throw new Refusal(method === 'POST' && mayHaveArrived ? 'outcome_unknown' : 'offline', { why })
     }
     if (tried > 1) paper.meanwhile(null)
+    const newest = answer.headers.get('cliux-cli-latest')
+    if (newest) context.newest(newest)
     if (answer.ok && said && 'data' in said) return said.data as T
     const refusal = refusalOf(answer, said)
     const wait = said?.error?.retryAfterSeconds ?? Number(answer.headers.get('retry-after') ?? tried)

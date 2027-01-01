@@ -5,7 +5,8 @@ import { commandHelp, everything, groupHelp, overview } from './cli/help.ts'
 import { nearest, readInput, splitWords } from './cli/input.ts'
 import { nextOf, REASONS, Refusal, sentenceOf } from './cli/refusal.ts'
 import type { Terminal } from './cli/terminal.ts'
-import { unmarked } from './cli/text.ts'
+import { faint, held, unmarked, wrapped } from './cli/text.ts'
+import { isNewer, toldToday, updateOf } from './cli/update.ts'
 import { VERSION } from './version.ts'
 import { takesProfile, type AnyCommand, type Context } from './registry.ts'
 import { isLanguage, LANGUAGES, languageOf, wordsOf } from './words/index.ts'
@@ -17,6 +18,8 @@ export interface Program {
   commands: readonly AnyCommand[]
   /** How the next command is typed by whoever ran this one. */
   typedAs: string
+  /** Where the program lies, by which it is known how it was installed. */
+  path?: string
 }
 
 /** Runs what was typed and answers with the exit code. Nothing in here ends the process. */
@@ -34,6 +37,12 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     return 0
   }
   let told = 0
+  let newest: string | null = null
+  /** For a person who looks at the window, after everything else: it is never in the way of a program or of an answer. */
+  const speakOfNewest = () => {
+    if (newest === null || shared.json || !terminal.window || !isNewer(newest, VERSION) || toldToday(terminal.env)) return
+    terminal.window.write(`\n${wrapped(faint(words.newer(newest, held(context.update))), Math.min(terminal.window.columns, 100) - 1).join('\n')}\n`)
+  }
   const context: Context = {
     terminal,
     words,
@@ -42,6 +51,8 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     json: shared.json,
     profile: shared.profile,
     paper,
+    update: updateOf(program.path ?? process.argv[1] ?? ''),
+    newest: (version) => void (newest = version),
     event(name, data = {}) {
       told += 1
       if (shared.json) terminal.result(json({ event: name, ...data }, true))
@@ -63,7 +74,11 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
         if (window?.keyboard && terminal.asks && !shared.json && !shared.help) {
           const { fits, home } = await import('./home/index.ts')
           const flags = [...(shared.lang === null ? [] : ['--lang', shared.lang]), ...(shared.profile === null ? [] : ['--profile', shared.profile])]
-          if (fits(window)) return await home(context, window, (typed) => run(typed, terminal, program), flags)
+          if (fits(window)) {
+            const exit = await home(context, window, (typed) => run(typed, terminal, program), flags)
+            speakOfNewest()
+            return exit
+          }
         }
         return help(window ? overview(commands, words) : everything(commands, words))
       }
@@ -86,6 +101,7 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     else {
       paper.tell(work.show?.(data, context) ?? [])
       paper.close()
+      speakOfNewest()
     }
     return 0
   } catch (error) {
@@ -98,8 +114,9 @@ export async function run(typed: readonly string[], terminal: Terminal, program:
     } else {
       if (refusal.data !== undefined && chosen) paper.tell((await chosen.work()).show?.(refusal.data as never, context) ?? [])
       // A program is told only what was worked out for this very case.
-      paper.fail({ message, next: next ?? nextOf(refusal), stopped: refusal.reason === 'cancelled' })
+      paper.fail({ message, next: next ?? (refusal.reason === 'upgrade_required' ? context.update : nextOf(refusal)), stopped: refusal.reason === 'cancelled' })
       paper.close()
+      speakOfNewest()
     }
     return exit
   }

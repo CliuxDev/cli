@@ -291,6 +291,8 @@ export const tr: Words = {
     notTogether: (one, other) => `${one} ile ${other} birlikte kullanılamaz.`,
   },
 
+  newer: (version, how) => `Cliux ${version} çıktı. Almak için: ${how}`,
+
   refusals: {
     usage: ({ what }) => String(what),
     cancelled: ({ waits }) => (waits ? `Beklemeyi durdurdunuz. İstenen iş sürüyor. Durumunu görmek için: ${waits}` : 'Durdurdunuz. Hiçbir şey değişmedi.'),

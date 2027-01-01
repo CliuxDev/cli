@@ -9,12 +9,19 @@
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 22.12 or newer.
+With [Homebrew](https://brew.sh), on a Mac or on Linux. It brings what is needed, and completion with Tab:
+
+```bash
+brew install cliuxcom/tap/cliux
+```
+
+With npm, on any system. You need [Node.js](https://nodejs.org) 22.12 or newer:
 
 ```bash
 npm install --global @cliux/cli
-cliux --help
 ```
+
+Then `cliux` alone shows where to begin.
 
 Or without installing anything:
 
@@ -64,7 +71,7 @@ Every command is in [docs/commands.md](docs/commands.md).
 ## What it does on your computer
 
 - It sends no statistics and has none.
-- It never updates itself, and nothing runs when it is installed.
+- It never updates itself, and nothing runs when it is installed. When an answer of Cliux says that a newer version is out, you are told once a day, with the command that gets it. Nothing is asked for that.
 - It reads and writes in the folder you name. `plugins dev` keeps what your plugin saved in `.cliux/` there.
 - `dev` and `plugins dev` listen on `127.0.0.1` only. Nobody else in your network can open them.
 - `dev` sends your code to Cliux to have the page drawn, and Cliux saves none of it. What you try on the page, a form or an order, stays on your computer.

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Refusal } from '../cli/refusal.ts'
+import { updateOf } from '../cli/update.ts'
 import { writeInside } from '../project/inside.ts'
 import { KINDS, type Kind } from './kinds.ts'
 
@@ -18,7 +19,7 @@ export type Versions = Partial<Record<Kind, Record<string, string>>>
 export function versionsOf(text: string): Versions {
   const read = JSON.parse(text) as { format?: unknown } & Versions
   if (typeof read.format !== 'number') throw new Error('format')
-  if (read.format > FORMAT) throw new Refusal('project_invalid', { file: VERSIONS, why: `format ${read.format} > ${FORMAT}` }, { next: 'npm install -g @cliux/cli' })
+  if (read.format > FORMAT) throw new Refusal('project_invalid', { file: VERSIONS, why: `format ${read.format} > ${FORMAT}` }, { next: updateOf(process.argv[1] ?? '') })
   return Object.fromEntries(KINDS.map((kind) => [kind, Object.fromEntries(Object.entries(read[kind] ?? {}).filter(([, rev]) => typeof rev === 'string'))]))
 }
 

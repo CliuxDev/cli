@@ -1,7 +1,7 @@
 {
   "name": "@cliux/cli",
   "version": "1.0.0",
-  "description": "Cliux from the terminal: build plugins, check page code, try form deliveries.",
+  "description": "Cliux from the terminal: your sites, their code and content, and plugins.",
   "keywords": ["cliux", "cli", "website", "plugin"],
   "homepage": "https://cliux.com",
   "bugs": "https://github.com/Cliuxcom/cli/issues",

@@ -3,6 +3,7 @@
   "headers": {
     "command": "cliux-command",
     "idempotency": "idempotency-key",
+    "latest": "cliux-cli-latest",
     "agent": "^cliux-cli\\/(\\d+\\.\\d+\\.\\d+)(?:[-+][\\w.-]+)?(?: |$)"
   },
   "refusals": {

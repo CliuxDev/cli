@@ -30,6 +30,10 @@ export interface Context {
   paper: Paper
   /** When nobody waits for the answers any more. */
   stopped?: AbortSignal
+  /** What gets the newest version of this program, by the way it was installed. */
+  update: string
+  /** An answer of Cliux said which version is the newest. */
+  newest(version: string): void
   /** With `--json`, one line for each thing that happens in a command that keeps running. */
   event(name: string, data?: Record<string, unknown>): void
 }

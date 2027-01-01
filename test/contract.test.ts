@@ -30,7 +30,7 @@ test('every "no" of the server has a name and a sentence here', () => {
 
 test('the headers are the ones the server reads', () => {
   const client = readFileSync(new URL('../src/api/client.ts', import.meta.url), 'utf8').toLowerCase()
-  for (const name of [api.headers.command, api.headers.idempotency]) assert.ok(client.includes(`'${name}'`), name)
+  for (const name of [api.headers.command, api.headers.idempotency, api.headers.latest]) assert.ok(client.includes(`'${name}'`), name)
   assert.match('cliux-cli/1.2.3 (darwin; arm64) node/24.0.0', new RegExp(api.headers.agent))
 })
 

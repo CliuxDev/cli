@@ -308,6 +308,9 @@ export const en = {
     notTogether: (one: string, other: string) => `${one} and ${other} do not go together.`,
   },
 
+  /** After everything else, at most once a day. `how` is a command. */
+  newer: (version: string, how: string) => `Cliux ${version} is out. To get it: ${how}`,
+
   refusals: {
     usage: ({ what }: Facts) => String(what),
     cancelled: ({ waits }: Facts): string => (waits ? `You stopped the waiting. What was asked for goes on. To see where it is: ${waits}` : 'You stopped it. Nothing was changed.'),

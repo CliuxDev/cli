@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// Packs both packages for a tag, into release/:  GITHUB_REF_NAME=v1.0.0 node tools/release.mjs
+// Packs both packages for a tag, and writes the formula of Homebrew, into release/:  GITHUB_REF_NAME=v1.0.0 node tools/release.mjs
 //
 // `npm run check` has to have run: it builds what is packed here. The same
 // commit gives the same bytes, so anybody can compare what is on npm.
@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { formula } from './formula.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const OUT = join(ROOT, 'release')
@@ -38,6 +39,7 @@ for (const name of PACKAGES) {
   sums.push(`${createHash('sha256').update(readFileSync(join(OUT, file))).digest('hex')}  ${file}`)
   told += `### ${packed.id}\n\n${packed.files.length} files, ${packed.unpackedSize} bytes, ${packed.integrity}\n\n\`\`\`\n${packed.files.map(({ path }) => path).join('\n')}\n\`\`\`\n\n`
 }
+writeFileSync(join(OUT, 'cliux.rb'), formula({ version: tag.slice(1), sha256: sums[0].split(' ')[0] }))
 writeFileSync(join(OUT, 'SHA256SUMS'), `${sums.join('\n')}\n`)
 console.log(told)
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, told)

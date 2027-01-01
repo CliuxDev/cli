@@ -4,13 +4,16 @@
 
 ```bash
 npm install --global @cliux/cli
-cliux --help
+cliux
 ```
+
+Or with Homebrew: `brew install cliuxcom/tap/cliux`.
 
 It needs Node.js 22.12 or newer, brings no other package along, runs nothing when it is installed, and sends no statistics.
 
 | | |
 |---|---|
+| `cliux` | Your sites, what waits to be published, and a key for what is done most |
 | `cliux plugins init` | A new plugin that works from the first minute |
 | `cliux plugins dev` | Your plugin on this computer, without an account and without the internet |
 | `cliux plugins check`, `pack` | What the upload would say, and the ZIP for it |
