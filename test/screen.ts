@@ -75,7 +75,7 @@ function asDrawn(plain: string, { failed, publish, login, help }: Words): string
 }
 
 /** What is left whole, and folded by the terminal itself. */
-const WHOLE = /^["(]?(?:https?:\/\/|\/\w)/
+const WHOLE = /^["(]?(?:https?:\/\/|\/\w|[A-Za-z]:\\)/
 const over = (before: string, after: string) => !WHOLE.test(`${before.split(' ').at(-1)}${after.split(' ')[0]}`)
 const wordsIn = (text: string) => text.split(/\s+/).filter((word) => /[\p{L}\d]/u.test(word))
 

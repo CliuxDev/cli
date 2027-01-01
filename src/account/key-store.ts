@@ -28,9 +28,9 @@ const SERVICE = 'cliux'
 const PLAIN = /^[\w@.+-]{1,512}$/
 
 /** Runs a program of the system without a shell. Null when it is not there, fails or takes too long. */
-function told(program: string, args: string[], given = ''): Promise<string | null> {
+function told(program: string, args: string[], given = '', env = process.env): Promise<string | null> {
   return new Promise((done) => {
-    const child = spawn(program, args, { cwd: ELSEWHERE, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true })
+    const child = spawn(program, args, { cwd: ELSEWHERE, env, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true })
     let said = ''
     const late = setTimeout(() => child.kill(), 10_000)
     child.stdout.on('data', (part) => (said += part))
@@ -72,7 +72,9 @@ const inFile = (path: string): Store => ({
 
 const PROTECT = '[Console]::In.ReadToEnd().Trim() | ConvertTo-SecureString -AsPlainText -Force | ConvertFrom-SecureString'
 const UNPROTECT = "[System.Net.NetworkCredential]::new('', ([Console]::In.ReadToEnd().Trim() | ConvertTo-SecureString)).Password"
-const powershell = (script: string, given: string) => told(ofWindows('WindowsPowerShell\\v1.0\\powershell.exe'), ['-NoProfile', '-NonInteractive', '-Command', script], given)
+/** A newer PowerShell somebody typed `cliux` in hands on where its own modules lie, and the one of Windows cannot load those. */
+const withoutModules = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== 'psmodulepath'))
+const powershell = (script: string, given: string) => told(ofWindows('WindowsPowerShell\\v1.0\\powershell.exe'), ['-NoProfile', '-NonInteractive', '-Command', script], given, withoutModules())
 /** Windows keeps no secret of ours itself: it encrypts one for this person on this machine, and we keep that. */
 const windows = (path: string): Store => {
   const file = inFile(path)

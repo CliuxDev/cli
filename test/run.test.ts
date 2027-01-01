@@ -113,7 +113,7 @@ test('a fault of the program becomes a report on this computer, without secrets'
   assert.equal(exit, 1)
   const { reason, message } = JSON.parse(out)
   assert.equal(reason, 'unexpected')
-  const report = readFileSync(/\/\S+\.txt/.exec(message)![0], 'utf8')
+  const report = readFileSync(/(?:[A-Za-z]:\\|\/)\S+\.txt/.exec(message)![0], 'utf8')
   assert.match(report, /TypeError: no such thing: \[hidden\]/)
   assert.match(report, /command: commands/)
 })
