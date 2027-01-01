@@ -113,9 +113,9 @@ test('every step of others is named by its commit, here and in what we hand out'
 test('nothing but the last step of a version can reach npm, and it holds no secret', () => {
   const release = read('.github/workflows/release.yml')
   const [pack, stage] = release.split(/^  stage:\n/m) as [string, string]
-  for (const text of [release, read('.github/workflows/check.yml')]) assert.doesNotMatch(text, /pull_request_target|secrets\.|NODE_AUTH_TOKEN|^\s+cache:/m)
+  for (const text of [release, read('.github/workflows/check.yml'), read('.github/workflows/formula.yml')]) assert.doesNotMatch(text, /pull_request_target|secrets\.|NODE_AUTH_TOKEN|^\s+cache:/m)
   assert.match(pack, /^permissions: \{\}$/m)
-  assert.doesNotMatch(pack, /id-token|npm (?:stage )?publish/)
+  for (const text of [pack, read('.github/workflows/check.yml'), read('.github/workflows/formula.yml')]) assert.doesNotMatch(text, /id-token|contents: write|npm (?:stage )?publish/)
   assert.match(stage, /environment: npm\n\s+permissions:\n\s+id-token: write\n\s+steps:/)
   assert.match(stage, /npm stage publish/)
   assert.doesNotMatch(stage, /npm publish|checkout@|npm ci/)
