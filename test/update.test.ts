@@ -14,8 +14,8 @@ import { screen } from './screen.ts'
 
 test('what gets the newest version is said by the way this one was installed', () => {
   for (const [path, typed] of [
-    ['/opt/homebrew/Cellar/cliux/1.0.0/libexec/lib/node_modules/@cliux/cli/dist/cliux.js', 'brew upgrade cliuxcom/tap/cliux'],
-    ['/home/linuxbrew/.linuxbrew/Cellar/cliux/1.0.0/libexec/lib/node_modules/@cliux/cli/dist/cliux.js', 'brew upgrade cliuxcom/tap/cliux'],
+    ['/opt/homebrew/Cellar/cliux/1.0.0/libexec/lib/node_modules/@cliux/cli/dist/cliux.js', 'brew upgrade cliuxdev/tap/cliux'],
+    ['/home/linuxbrew/.linuxbrew/Cellar/cliux/1.0.0/libexec/lib/node_modules/@cliux/cli/dist/cliux.js', 'brew upgrade cliuxdev/tap/cliux'],
     ['/Users/a/.npm/_npx/0123/node_modules/@cliux/cli/dist/cliux.js', 'npx @cliux/cli@latest'],
     ['/Users/a/Library/pnpm/global/5/node_modules/@cliux/cli/dist/cliux.js', 'pnpm add --global @cliux/cli@latest'],
     ['/Users/a/.bun/install/global/node_modules/@cliux/cli/dist/cliux.js', 'bun add --global @cliux/cli@latest'],
@@ -69,11 +69,11 @@ test('a person at a window hears of a newer version after everything else, and a
   const program = await typed('whoami', '--json')
   assert.doesNotMatch(program.seen + program.out, /9\.1\.0/)
   assert.doesNotMatch((await it.run('whoami')).err, /9\.1\.0/)
-  assert.match((await typed('whoami')).seen, /\n\nCliux 9\.1\.0 is out\. To get it: brew upgrade cliuxcom\/tap\/cliux$/)
+  assert.match((await typed('whoami')).seen, /\n\nCliux 9\.1\.0 is out\. To get it: brew upgrade cliuxdev\/tap\/cliux$/)
   assert.doesNotMatch((await typed('whoami')).seen, /9\.1\.0/)
   assert.ok(JSON.parse(readFileSync(join(it.home, 'state/update.json'), 'utf8')).at > 0)
   // Too old to go on: then it is what to do next.
   it.server.answers['GET /me'] = () => ({ status: 426, error: { code: 'upgrade_required', facts: { minimum: '2.0.0' } } })
   const old = await typed('whoami')
-  assert.match(old.seen, /too old for Cliux now[^]*Next: brew upgrade cliuxcom\/tap\/cliux/)
+  assert.match(old.seen, /too old for Cliux now[^]*Next: brew upgrade cliuxdev\/tap\/cliux/)
 })

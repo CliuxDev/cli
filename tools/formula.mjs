@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// The formula of `brew install cliuxcom/tap/cliux`, for one version: the package
+// The formula of `brew install cliuxdev/tap/cliux`, for one version: the package
 // as it lies on npm, held to its digest. `release.mjs` writes it beside the
-// packages, and it goes to github.com/Cliuxcom/homebrew-tap as Formula/cliux.rb
+// packages, and it goes to github.com/CliuxDev/homebrew-tap as Formula/cliux.rb
 // once that version is on npm.
 export const formula = ({ version, sha256, url = `https://registry.npmjs.org/@cliux/cli/-/cli-${version}.tgz` }) => `class Cliux < Formula
   include Language::Node::Shebang

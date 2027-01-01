@@ -34,7 +34,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: Cliuxcom/cli@v1.0.0
+      - uses: CliuxDev/cli@v1.0.0
         with:
           token: ${{ secrets.CLIUX_TOKEN }}
           run: |
@@ -73,7 +73,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: Cliuxcom/cli@v1.0.0
+      - uses: CliuxDev/cli@v1.0.0
         with:
           token: ${{ secrets.CLIUX_TOKEN }}
           run: |
@@ -94,7 +94,7 @@ When the review is through, `cliux plugins publish` on your own computer hands y
 
 It installs the version of `@cliux/cli` that belongs to it, so a build does not change on its own. What each command said is on the page of the run.
 
-A tag can be moved, a commit cannot. To be sure that nobody changes the step under you, write the commit in place of the tag: `Cliuxcom/cli@<commit> # v1.0.0`.
+A tag can be moved, a commit cannot. To be sure that nobody changes the step under you, write the commit in place of the tag: `CliuxDev/cli@<commit> # v1.0.0`.
 
 ## Anywhere else
 

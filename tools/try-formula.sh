@@ -8,10 +8,10 @@
 set -euo pipefail
 release=$(cd "$1" && pwd)
 export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_ANALYTICS=1
-tap=cliuxcom/trial
+tap=cliuxdev/trial
 
 brew tap-new --no-git "$tap" > /dev/null
-file="$(brew --repository)/Library/Taps/cliuxcom/homebrew-trial/Formula/cliux.rb"
+file="$(brew --repository)/Library/Taps/cliuxdev/homebrew-trial/Formula/cliux.rb"
 mkdir -p "$(dirname "$file")"
 cp "$release/cliux.rb" "$file"
 # An older Homebrew asks for no trust.

@@ -26,6 +26,7 @@ for (const name of PACKAGES) {
   if (`v${version}` !== tag) stop(`The tag is ${tag} and packages/${name} is ${version}.`)
 }
 if (!readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8').includes(`\n## ${tag.slice(1)}\n`)) stop(`CHANGELOG.md does not say what ${tag.slice(1)} changed.`)
+if (/is on its way/.test(readFileSync(join(ROOT, 'README.md'), 'utf8'))) stop('README.md still says that the version is on its way. Take the note and the line about the source out.')
 if (spawnSync('git', ['merge-base', '--is-ancestor', 'HEAD', 'origin/main'], { cwd: ROOT }).status !== 0) stop('This commit is not on main.')
 
 rmSync(OUT, { recursive: true, force: true })

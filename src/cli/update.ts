@@ -13,7 +13,7 @@ import type { Terminal } from './terminal.ts'
 const PACKAGE = '@cliux/cli@latest'
 /** The folders each of them installs into, as they stand in a path. */
 const WAYS: ReadonlyArray<readonly [folder: string, typed: string]> = [
-  ['/Cellar/cliux/', 'brew upgrade cliuxcom/tap/cliux'],
+  ['/Cellar/cliux/', 'brew upgrade cliuxdev/tap/cliux'],
   ['/_npx/', `npx ${PACKAGE}`],
   ['/pnpm/', `pnpm add --global ${PACKAGE}`],
   ['/.bun/install/global/', `bun add --global ${PACKAGE}`],

@@ -14,4 +14,4 @@ Go on with [`@cliux/cli`](https://www.npmjs.com/package/@cliux/cli), which shows
 npx @cliux/cli plugins dev --open
 ```
 
-It needs Node.js 22.12 or newer. Source, issues and security: [github.com/Cliuxcom/cli](https://github.com/Cliuxcom/cli).
+It needs Node.js 22.12 or newer. Source, issues and security: [github.com/CliuxDev/cli](https://github.com/CliuxDev/cli).

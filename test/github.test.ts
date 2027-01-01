@@ -103,11 +103,11 @@ test('it says what is missing before it installs anything', async () => {
 test('every step of others is named by its commit, here and in what we hand out', () => {
   const own = readdirSync(join(ROOT, '.github/workflows')).map((file) => `.github/workflows/${file}`)
   for (const file of [...own, 'docs/github.md']) {
-    const steps = [...read(file).matchAll(/uses: (\S+)(.*)/g)].filter(([, step]) => !step!.startsWith('Cliuxcom/cli@'))
+    const steps = [...read(file).matchAll(/uses: (\S+)(.*)/g)].filter(([, step]) => !step!.startsWith('CliuxDev/cli@'))
     assert.ok(steps.length, file)
     for (const [, step, note] of steps) assert.match(`${step}${note}`, /^[\w-]+\/[\w-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/, `${file}: ${step}`)
   }
-  assert.deepEqual([...new Set([...read('docs/github.md').matchAll(/Cliuxcom\/cli@(v[\d.]+)|@cliux\/cli@([\d.]+)/g)].map(([, tag, exact]) => tag?.slice(1) ?? exact))], [version])
+  assert.deepEqual([...new Set([...read('docs/github.md').matchAll(/CliuxDev\/cli@(v[\d.]+)|@cliux\/cli@([\d.]+)/g)].map(([, tag, exact]) => tag?.slice(1) ?? exact))], [version])
 })
 
 test('nothing but the last step of a version can reach npm, and it holds no secret', () => {

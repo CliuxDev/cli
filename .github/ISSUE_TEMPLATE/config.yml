@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: A security problem
-    url: https://github.com/Cliuxcom/cli/blob/main/SECURITY.md
+    url: https://github.com/CliuxDev/cli/blob/main/SECURITY.md
     about: Please write to us instead of opening an issue.
   - name: My account, my site or a payment
     url: https://cliux.com/company/contact
