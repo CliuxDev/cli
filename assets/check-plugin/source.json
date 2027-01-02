@@ -1,7 +1,7 @@
 {
   "from": "Written once, in the repository of Cliux's own plugin guide, and copied here to the byte. Change it there.",
   "files": {
-    "check-plugin.mjs": "b118616805166bd55b3c411d45a5bd52b89d770637d6bb69f556be553973eb4b",
+    "check-plugin.mjs": "a15b5def9e7d2577b4467ff1468500dbdb2019e76bf9a25aff8930fb53da323c",
     "plugin-rules.json": "479ea468678a336a0f0bdfaa56c33f2607d1e798ac4d7608d0c6dc7ac7e8da19"
   }
 }

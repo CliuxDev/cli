@@ -223,7 +223,7 @@ const scriptEnd = () => /<\/script(?=[\t\n\f\r />])/gi
 function marksOf(html) {
   const out = []
   let left = 8 * html.length + 100_000
-  for (let at = html.indexOf('<'); at >= 0; at = html.indexOf('<', at + 1)) {
+  for (const { index: at } of html.matchAll(/</g)) {
     TAG_NAME.lastIndex = at + 1
     const name = TAG_NAME.exec(html)?.[0]
     if (!name) continue
@@ -265,7 +265,11 @@ const asGoneTo = (address) => address.replace(/[\t\n\r]/g, '').replace(/^[\0- ]+
 const WORDS = /^(?:title|alt|label|placeholder|value|content|summary|aria-.*|data-.*)$/
 
 /** The types a browser runs. Any other makes the text of a script plain data. */
-const RUNS = /^(?:|module|importmap|speculationrules|(?:text|application)\/(?:x-)?(?:java|ecma)script|text\/(?:javascript1\.[0-5]|jscript|livescript))$/
+const SCRIPT_TYPES = new Set([
+  '', 'module', 'importmap', 'speculationrules', 'text/jscript', 'text/livescript',
+  ...[0, 1, 2, 3, 4, 5].map((version) => `text/javascript1.${version}`),
+  ...['java', 'ecma'].flatMap((language) => ['text/', 'text/x-', 'application/', 'application/x-'].map((kind) => `${kind}${language}script`)),
+])
 
 /** What a browser may run or load out of a page, wherever in it that stands. */
 function runningIn(html) {
@@ -273,7 +277,7 @@ function runningIn(html) {
   if (!marks) return null
   const ends = [...html.matchAll(scriptEnd())].map((end) => end.index)
   const found = { inline: false, sources: [], handler: false, javascript: false, refresh: false, frame: false }
-  // In a drawing a script is loaded by its href, and one with a src runs its own text.
+  // Inside an <svg> the address of a script stands in href. Its src means nothing there: what is written between the tags runs.
   const drawing = marks.some((mark) => mark.name === 'svg' || mark.name.endsWith(':svg'))
   let next = 0
   for (const { name, attributes, end } of marks) {
@@ -286,7 +290,7 @@ function runningIn(html) {
     if (name !== 'script' && !name.endsWith(':script')) continue
     const src = attributes.get('src')
     for (const source of [src, attributes.get('href'), attributes.get('xlink:href')]) if (source) found.sources.push(asGoneTo(source))
-    if ((src !== undefined && !drawing) || found.inline || !RUNS.test((attributes.get('type') ?? '').trim().toLowerCase())) continue
+    if ((src !== undefined && !drawing) || found.inline || !SCRIPT_TYPES.has((attributes.get('type') ?? '').trim().toLowerCase())) continue
     while (next > 0 && ends[next - 1] >= end) next -= 1
     while (next < ends.length && ends[next] < end) next += 1
     const text = nextOf(/\S/g, html, end)
